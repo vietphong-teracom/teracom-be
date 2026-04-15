@@ -34,6 +34,9 @@ export class PresignUploadResponseDto {
   @ApiProperty({ description: 'Public URL của file sau khi upload thành công' })
   publicUrl: string;
 
+  @ApiProperty({ description: 'Content-Type đã được ký vào signature — client PHẢI gửi đúng header này khi PUT', example: 'image/jpeg' })
+  contentType: string;
+
   @ApiProperty({ description: 'Thời gian hết hạn của uploadUrl (giây)', example: 300 })
   expiresIn: number;
 }

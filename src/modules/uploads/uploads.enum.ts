@@ -2,6 +2,8 @@ export enum UploadFolder {
   NEWS = 'news',
   CAREERS = 'careers',
   AVATARS = 'avatars',
+  LEADERSHIP = 'leadership',
+  PARTNERS = 'partners',
   CONTACTS = 'contacts',
   GENERAL = 'general',
 }
@@ -26,4 +28,16 @@ export const ALLOWED_DOCUMENT_TYPES = [
 export const ALLOWED_ALL_TYPES = [
   ...ALLOWED_IMAGE_TYPES,
   ...ALLOWED_DOCUMENT_TYPES,
+];
+
+/**
+ * Các folder được phép đọc công khai (không cần auth).
+ * careers/ và contacts/ giữ private vì chứa CV và form đính kèm.
+ */
+export const PUBLIC_FOLDERS: UploadFolder[] = [
+  UploadFolder.NEWS,
+  UploadFolder.AVATARS,
+  UploadFolder.LEADERSHIP,
+  UploadFolder.PARTNERS,
+  UploadFolder.GENERAL,
 ];

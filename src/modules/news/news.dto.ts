@@ -11,7 +11,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { PaginationDto } from '../../base/base.dto';
 import { NewsBlockType, NewsStatus } from './news.enum';
 
@@ -174,6 +174,11 @@ export class NewsFilterDto extends PaginationDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
+  @Transform(({ value }) => {
+    if (value === 'true' || value === true) return true;
+    if (value === 'false' || value === false) return false;
+    return value;
+  })
   @IsBoolean()
   isFeatured?: boolean;
 
@@ -187,6 +192,34 @@ export class NewsFilterDto extends PaginationDto {
   @IsOptional()
   @IsString()
   lang?: string;
+}
+
+export class PublicNewsFilterDto extends PaginationDto {
+  @ApiProperty({ required: false, description: 'vi | en | ja', example: 'vi' })
+  @IsOptional()
+  @IsString()
+  lang?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === 'true' || value === true) return true;
+    if (value === 'false' || value === false) return false;
+    return value;
+  })
+  @IsBoolean()
+  isFeatured?: boolean;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  categoryId?: number;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  search?: string;
 }
 
 // ─── Category ─────────────────────────────────────────────────────────────────

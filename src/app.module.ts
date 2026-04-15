@@ -12,9 +12,11 @@ import { UsersModule } from './modules/users/users.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
 import { NewsModule } from './modules/news/news.module';
+import { LeadershipModule } from './modules/leadership/leadership.module';
 import { ContactsModule } from './modules/contacts/contacts.module';
 import { CareersModule } from './modules/careers/careers.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
+import { PartnersModule } from './modules/partners/partners.module';
 
 @Module({
   imports: [
@@ -26,9 +28,11 @@ import { UploadsModule } from './modules/uploads/uploads.module';
     RolesModule,
     PermissionsModule,
     NewsModule,
+    LeadershipModule,
     ContactsModule,
     CareersModule,
     UploadsModule,
+    PartnersModule,
   ],
   controllers: [AppController],
   providers: [

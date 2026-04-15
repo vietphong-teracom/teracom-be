@@ -8,6 +8,7 @@ import {
   NewsCategoryController,
   NewsController,
   NewsTagController,
+  PublicNewsController,
 } from './news.controller';
 
 @Module({
@@ -21,7 +22,7 @@ import {
       NewsTag,
     ]),
   ],
-  controllers: [NewsController, NewsCategoryController, NewsTagController],
+  controllers: [NewsController, NewsCategoryController, NewsTagController, PublicNewsController],
   providers: [NewsService],
   exports: [NewsService],
 })

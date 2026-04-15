@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { BaseService } from '../../shared/base.service';
 import { PaginationResponseDto } from '../../base/base.dto';
 import { transMessage } from '../../shared/tran-message';
@@ -21,7 +21,9 @@ import {
   CreateNewsTagDto,
   UpdateNewsTagDto,
   NewsTagFilterDto,
+  PublicNewsFilterDto,
 } from './news.dto';
+import { NewsStatus } from './news.enum';
 
 @Injectable()
 export class NewsService extends BaseService {
@@ -48,19 +50,13 @@ export class NewsService extends BaseService {
     const lang = filter.lang ?? 'vi';
     const query = this.newsRepo
       .createQueryBuilder('n')
-      .leftJoinAndSelect(
-        'n.translations',
-        't',
-        't.lang = :lang',
-        { lang },
-      )
-      .where('n.deleted_at IS NULL');
+      .leftJoinAndSelect('n.translations', 't', 't.lang = :lang', { lang });
 
     if (filter.status) {
       query.andWhere('n.status = :status', { status: filter.status });
     }
     if (filter.isFeatured !== undefined) {
-      query.andWhere('n.is_featured = :isFeatured', { isFeatured: filter.isFeatured });
+      query.andWhere('n.isFeatured = :isFeatured', { isFeatured: filter.isFeatured });
     }
     if (filter.categoryId) {
       query
@@ -74,8 +70,8 @@ export class NewsService extends BaseService {
     query
       .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 10))
       .take(filter.limit ?? 10)
-      .orderBy('n.published_at', 'DESC')
-      .addOrderBy('n.created_at', 'DESC');
+      .orderBy('n.publishedAt', 'DESC')
+      .addOrderBy('n.createdAt', 'DESC');
 
     const [data, total] = await query.getManyAndCount();
     return this.paginate(data, total, filter.page, filter.limit);
@@ -90,7 +86,6 @@ export class NewsService extends BaseService {
       .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
       .leftJoinAndSelect('n.tags', 'tag')
       .where('n.id = :id', { id })
-      .andWhere('n.deleted_at IS NULL')
       .orderBy('b.order', 'ASC')
       .getOne();
 
@@ -127,10 +122,10 @@ export class NewsService extends BaseService {
     });
 
     if (dto.categoryIds?.length) {
-      news.categories = await this.categoryRepo.findByIds(dto.categoryIds);
+      news.categories = await this.categoryRepo.find({ where: { id: In(dto.categoryIds) } });
     }
     if (dto.tagIds?.length) {
-      news.tags = await this.tagRepo.findByIds(dto.tagIds);
+      news.tags = await this.tagRepo.find({ where: { id: In(dto.tagIds) } });
     }
 
     const saved = await this.newsRepo.save(news);
@@ -178,12 +173,12 @@ export class NewsService extends BaseService {
 
     if (dto.categoryIds !== undefined) {
       news.categories = dto.categoryIds.length
-        ? await this.categoryRepo.findByIds(dto.categoryIds)
+        ? await this.categoryRepo.find({ where: { id: In(dto.categoryIds) } })
         : [];
     }
     if (dto.tagIds !== undefined) {
       news.tags = dto.tagIds.length
-        ? await this.tagRepo.findByIds(dto.tagIds)
+        ? await this.tagRepo.find({ where: { id: In(dto.tagIds) } })
         : [];
     }
 
@@ -221,6 +216,59 @@ export class NewsService extends BaseService {
     await this.newsRepo.increment({ id }, 'viewCount', 1);
   }
 
+  // ─── Public (website) ──────────────────────────────────────────────────────
+
+  async findPublishedList(
+    filter: PublicNewsFilterDto,
+  ): Promise<PaginationResponseDto<News>> {
+    const lang = filter.lang ?? 'vi';
+    const query = this.newsRepo
+      .createQueryBuilder('n')
+      .leftJoinAndSelect('n.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('n.categories', 'cat')
+      .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
+      .leftJoinAndSelect('n.tags', 'tag')
+      .andWhere('n.status = :status', { status: NewsStatus.PUBLISHED });
+
+    if (filter.isFeatured !== undefined) {
+      query.andWhere('n.isFeatured = :isFeatured', { isFeatured: filter.isFeatured });
+    }
+    if (filter.categoryId) {
+      query.andWhere('cat.id = :categoryId', { categoryId: filter.categoryId });
+    }
+    if (filter.search) {
+      query.andWhere('t.title ILIKE :search', { search: `%${filter.search}%` });
+    }
+
+    query
+      .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 10))
+      .take(filter.limit ?? 10)
+      .orderBy('n.publishedAt', 'DESC')
+      .addOrderBy('n.createdAt', 'DESC');
+
+    const [data, total] = await query.getManyAndCount();
+    return this.paginate(data, total, filter.page, filter.limit);
+  }
+
+  async findPublishedOne(id: number, lang: string): Promise<News> {
+    const news = await this.findOne(id, lang);
+    if (news.status !== NewsStatus.PUBLISHED) {
+      throw new NotFoundException(transMessage(lang, 'NEWS.NOT_FOUND'));
+    }
+    return news;
+  }
+
+  async findPublishedBySlug(slug: string, lang: string): Promise<News> {
+    const translation = await this.translationRepo.findOne({
+      where: { slug },
+      relations: ['news'],
+    });
+    if (!translation?.news) {
+      throw new NotFoundException(transMessage(lang, 'NEWS.NOT_FOUND'));
+    }
+    return this.findPublishedOne(translation.news.id, lang);
+  }
+
   // ─── Category ──────────────────────────────────────────────────────────────
 
   async findAllCategories(
@@ -229,11 +277,10 @@ export class NewsService extends BaseService {
     const lang = filter.lang ?? 'vi';
     const query = this.categoryRepo
       .createQueryBuilder('c')
-      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
-      .where('c.deleted_at IS NULL');
+      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang });
 
     if (filter.parentId !== undefined) {
-      query.andWhere('c.parent_id = :parentId', { parentId: filter.parentId });
+      query.andWhere('c.parentId = :parentId', { parentId: filter.parentId });
     }
     if (filter.search) {
       query.andWhere('t.name ILIKE :search', { search: `%${filter.search}%` });
@@ -330,12 +377,11 @@ export class NewsService extends BaseService {
 
   async findAllTags(filter: NewsTagFilterDto): Promise<PaginationResponseDto<NewsTag>> {
     const query = this.tagRepo
-      .createQueryBuilder('t')
-      .where('t.deleted_at IS NULL');
+      .createQueryBuilder('t');
 
     if (filter.search) {
       query.andWhere(
-        '(t.name_vi ILIKE :search OR t.name_en ILIKE :search OR t.slug ILIKE :search)',
+        '(t.nameVi ILIKE :search OR t.nameEn ILIKE :search OR t.slug ILIKE :search)',
         { search: `%${filter.search}%` },
       );
     }
@@ -343,7 +389,7 @@ export class NewsService extends BaseService {
     query
       .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 10))
       .take(filter.limit ?? 10)
-      .orderBy('t.created_at', 'DESC');
+      .orderBy('t.createdAt', 'DESC');
 
     const [data, total] = await query.getManyAndCount();
     return this.paginate(data, total, filter.page, filter.limit);

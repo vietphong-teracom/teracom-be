@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
+import { Public } from '../../decorators/public.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { NewsService } from './news.service';
@@ -23,6 +24,7 @@ import {
   NewsCategoryFilterDto,
   NewsFilterDto,
   NewsTagFilterDto,
+  PublicNewsFilterDto,
   UpdateNewsCategoryDto,
   UpdateNewsDto,
   UpdateNewsTagDto,
@@ -34,7 +36,7 @@ import {
 @ApiTags('News')
 @ApiBearerAuth()
 export class NewsController {
-  constructor(private readonly service: NewsService) {}
+  constructor(private readonly service: NewsService) { }
 
   @Get()
   @ApiOperation({ summary: 'Danh sách bài viết (có phân trang, lọc)' })
@@ -97,9 +99,10 @@ export class NewsController {
 @ApiTags('News Categories')
 @ApiBearerAuth()
 export class NewsCategoryController {
-  constructor(private readonly service: NewsService) {}
+  constructor(private readonly service: NewsService) { }
 
   @Get()
+  @Public()
   @ApiOperation({ summary: 'Danh sách danh mục' })
   async findAll(@Query() filter: NewsCategoryFilterDto, @Language() lang: string) {
     const pagination = await this.service.findAllCategories(filter);
@@ -107,6 +110,7 @@ export class NewsCategoryController {
   }
 
   @Get(':id')
+  @Public()
   @ApiOperation({ summary: 'Lấy danh mục theo ID' })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -152,9 +156,10 @@ export class NewsCategoryController {
 @ApiTags('News Tags')
 @ApiBearerAuth()
 export class NewsTagController {
-  constructor(private readonly service: NewsService) {}
+  constructor(private readonly service: NewsService) { }
 
   @Get()
+  @Public()
   @ApiOperation({ summary: 'Danh sách thẻ' })
   async findAll(@Query() filter: NewsTagFilterDto, @Language() lang: string) {
     const pagination = await this.service.findAllTags(filter);
@@ -162,6 +167,7 @@ export class NewsTagController {
   }
 
   @Get(':id')
+  @Public()
   @ApiOperation({ summary: 'Lấy thẻ theo ID' })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -198,5 +204,41 @@ export class NewsTagController {
   ) {
     await this.service.softDeleteTag(id, lang);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
+
+// ─── Public (website) ──────────────────────────────────────────────────────────
+
+@Controller('public/news')
+@ApiTags('Public News')
+export class PublicNewsController {
+  constructor(private readonly service: NewsService) { }
+
+  @Get()
+  @Public()
+  @ApiOperation({ summary: 'Danh sách bài viết đã xuất bản (dành cho website)' })
+  async findAll(@Query() filter: PublicNewsFilterDto, @Language() lang: string) {
+    const pagination = await this.service.findPublishedList(filter);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+  }
+
+  @Get('slug/:slug')
+  @Public()
+  @ApiOperation({ summary: 'Chi tiết bài viết theo slug (dành cho website)' })
+  async findBySlug(@Param('slug') slug: string, @Language() lang: string) {
+    const data = await this.service.findPublishedBySlug(slug, lang);
+    await this.service.incrementViewCount(data.id);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Get(':id')
+  @Public()
+  @ApiOperation({ summary: 'Chi tiết bài viết theo ID (dành cho website)' })
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+  ) {
+    const data = await this.service.findPublishedOne(id, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 }

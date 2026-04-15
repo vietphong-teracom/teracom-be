@@ -11,6 +11,7 @@ import { extname } from 'path';
 import {
   ALLOWED_ALL_TYPES,
   ALLOWED_DOCUMENT_TYPES,
+  PUBLIC_FOLDERS,
   UploadFolder,
 } from './uploads.enum';
 import {
@@ -57,9 +58,37 @@ export class UploadsService implements OnModuleInit {
       } else {
         this.logger.log(`Bucket "${this.bucket}" ready`);
       }
+      await this.applyPublicReadPolicy();
     } catch (err) {
       this.logger.error(`MinIO init error: ${err.message}`);
     }
+  }
+
+  /**
+   * Set bucket policy: cho phép đọc công khai các folder trong PUBLIC_FOLDERS.
+   * careers/ và contacts/ vẫn private — dùng presignedGetObject để truy cập.
+   */
+  private async applyPublicReadPolicy(): Promise<void> {
+    const resources = PUBLIC_FOLDERS.map(
+      (folder) => `arn:aws:s3:::${this.bucket}/${folder}/*`,
+    );
+
+    const policy = {
+      Version: '2012-10-17',
+      Statement: [
+        {
+          Effect: 'Allow',
+          Principal: { AWS: ['*'] },
+          Action: ['s3:GetObject'],
+          Resource: resources,
+        },
+      ],
+    };
+
+    await this.client.setBucketPolicy(this.bucket, JSON.stringify(policy));
+    this.logger.log(
+      `Public read policy applied for folders: ${PUBLIC_FOLDERS.join(', ')}`,
+    );
   }
 
   async presignUpload(dto: PresignUploadDto): Promise<PresignUploadResponseDto> {
@@ -104,6 +133,7 @@ export class UploadsService implements OnModuleInit {
       uploadUrl,
       fileKey,
       publicUrl: `${this.publicBase}/${fileKey}`,
+      contentType,
       expiresIn: this.expiresIn,
     };
   }

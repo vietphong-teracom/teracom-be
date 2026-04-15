@@ -1,0 +1,107 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Language } from '../../decorators/language.decorator';
+import { Public } from '../../decorators/public.decorator';
+import { buildPaginate, buildSuccess } from '../../shared/response.helper';
+import { transMessage } from '../../shared/tran-message';
+import { PartnersService } from './partners.service';
+import {
+  CreatePartnerDto,
+  UpdatePartnerDto,
+  PartnerFilterDto,
+  PublicPartnerFilterDto,
+} from './partners.dto';
+
+// ─── Admin ────────────────────────────────────────────────────────────────────
+
+@Controller('partners')
+@ApiTags('Partners')
+@ApiBearerAuth()
+export class PartnersController {
+  constructor(private readonly service: PartnersService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Danh sách đối tác (admin)' })
+  async findAll(@Query() filter: PartnerFilterDto, @Language() lang: string) {
+    const pagination = await this.service.findAll(filter);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Chi tiết đối tác (admin)' })
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+  ) {
+    const data = await this.service.findOne(id, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Thêm đối tác mới' })
+  async create(@Body() body: CreatePartnerDto, @Language() lang: string) {
+    const data = await this.service.create(body, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Cập nhật thông tin đối tác' })
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdatePartnerDto,
+    @Language() lang: string,
+  ) {
+    const data = await this.service.update(id, body, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
+  }
+
+  @Patch(':id/order')
+  @ApiOperation({ summary: 'Cập nhật thứ tự hiển thị đối tác' })
+  async updateOrder(
+    @Param('id', ParseIntPipe) id: number,
+    @Body('order', ParseIntPipe) order: number,
+    @Language() lang: string,
+  ) {
+    const data = await this.service.updateOrder(id, order, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Xóa mềm đối tác' })
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+  ) {
+    await this.service.softDelete(id, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
+
+// ─── Public (website) ─────────────────────────────────────────────────────────
+
+@Controller('public/partners')
+@ApiTags('Public Partners')
+export class PublicPartnersController {
+  constructor(private readonly service: PartnersService) {}
+
+  @Get()
+  @Public()
+  @ApiOperation({ summary: 'Danh sách đối tác (website) – chỉ active, sắp theo order' })
+  async findAll(@Query() filter: PublicPartnerFilterDto, @Language() lang: string) {
+    const pagination = await this.service.findPublicList(filter);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+  }
+}
