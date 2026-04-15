@@ -1,0 +1,58 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Public } from '../../decorators/public.decorator';
+import { Language } from '../../decorators/language.decorator';
+import { buildSuccess } from '../../shared/response.helper';
+import { transMessage } from '../../shared/tran-message';
+import { UploadsService } from './uploads.service';
+import { PresignDownloadDto, PresignUploadDto } from './uploads.dto';
+
+@Controller('uploads')
+@ApiTags('Uploads')
+@ApiBearerAuth()
+export class UploadsController {
+  constructor(private readonly service: UploadsService) {}
+
+  @Post('presign')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Lấy presigned PUT URL để upload file lên MinIO',
+    description: `
+**Flow upload:**
+1. Gọi API này để lấy \`uploadUrl\` và \`fileKey\`
+2. Client dùng \`uploadUrl\` để PUT file trực tiếp lên MinIO (không qua backend)
+3. Lưu \`fileKey\` hoặc \`publicUrl\` vào database
+
+**Lưu ý:** \`uploadUrl\` có hiệu lực trong \`expiresIn\` giây (mặc định 300s)
+    `,
+  })
+  async presignUpload(@Body() body: PresignUploadDto, @Language() lang: string) {
+    const data = await this.service.presignUpload(body);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Post('presign/download')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Lấy presigned GET URL để xem/tải file (dùng cho file private)',
+  })
+  async presignDownload(@Body() body: PresignDownloadDto, @Language() lang: string) {
+    const url = await this.service.presignDownload(body);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), { url });
+  }
+
+  @Delete(':fileKey(*)')
+  @ApiOperation({ summary: 'Xóa file khỏi MinIO theo fileKey (admin)' })
+  async deleteFile(@Param('fileKey') fileKey: string, @Language() lang: string) {
+    await this.service.deleteFile(fileKey);
+    return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}

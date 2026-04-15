@@ -1,0 +1,46 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { UploadFolder } from './uploads.enum';
+
+export class PresignUploadDto {
+  @ApiProperty({ example: 'avatar.jpg', description: 'Tên file gốc (bao gồm extension)' })
+  @IsString()
+  @IsNotEmpty()
+  fileName: string;
+
+  @ApiProperty({ example: 'image/jpeg', description: 'MIME type của file' })
+  @IsString()
+  @IsNotEmpty()
+  contentType: string;
+
+  @ApiProperty({
+    enum: UploadFolder,
+    default: UploadFolder.GENERAL,
+    required: false,
+    description: 'Thư mục lưu trữ trong bucket',
+  })
+  @IsOptional()
+  @IsEnum(UploadFolder)
+  folder?: UploadFolder;
+}
+
+export class PresignUploadResponseDto {
+  @ApiProperty({ description: 'Presigned PUT URL — client dùng để upload file trực tiếp lên MinIO' })
+  uploadUrl: string;
+
+  @ApiProperty({ description: 'Object key trong bucket (dùng để tham chiếu sau khi upload)' })
+  fileKey: string;
+
+  @ApiProperty({ description: 'Public URL của file sau khi upload thành công' })
+  publicUrl: string;
+
+  @ApiProperty({ description: 'Thời gian hết hạn của uploadUrl (giây)', example: 300 })
+  expiresIn: number;
+}
+
+export class PresignDownloadDto {
+  @ApiProperty({ description: 'Object key của file cần lấy URL xem' })
+  @IsString()
+  @IsNotEmpty()
+  fileKey: string;
+}

@@ -1,0 +1,311 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { BaseService } from '../../shared/base.service';
+import { PaginationResponseDto } from '../../base/base.dto';
+import { transMessage } from '../../shared/tran-message';
+import { Career, CareerTranslation, JobApplication } from './careers.entity';
+import { CareerCategory, CareerCategoryTranslation } from './career-category.entity';
+import {
+  CareerFilterDto,
+  CreateCareerCategoryDto,
+  CreateCareerDto,
+  CreateJobApplicationDto,
+  JobApplicationFilterDto,
+  UpdateCareerCategoryDto,
+  UpdateCareerDto,
+  UpdateJobApplicationDto,
+} from './careers.dto';
+
+@Injectable()
+export class CareersService extends BaseService {
+  constructor(
+    @InjectRepository(Career)
+    private readonly careerRepo: Repository<Career>,
+    @InjectRepository(CareerTranslation)
+    private readonly translationRepo: Repository<CareerTranslation>,
+    @InjectRepository(CareerCategory)
+    private readonly categoryRepo: Repository<CareerCategory>,
+    @InjectRepository(CareerCategoryTranslation)
+    private readonly categoryTranslationRepo: Repository<CareerCategoryTranslation>,
+    @InjectRepository(JobApplication)
+    private readonly applicationRepo: Repository<JobApplication>,
+  ) {
+    super();
+  }
+
+  // ─── Career Category ───────────────────────────────────────────────────────
+
+  async findAllCategories(lang = 'vi'): Promise<CareerCategory[]> {
+    return this.categoryRepo
+      .createQueryBuilder('c')
+      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
+      .where('c.deleted_at IS NULL')
+      .orderBy('c.order', 'ASC')
+      .getMany();
+  }
+
+  async findOneCategory(id: number, lang: string): Promise<CareerCategory> {
+    const category = await this.categoryRepo.findOne({
+      where: { id, deletedAt: null },
+      relations: ['translations'],
+    });
+    if (!category) {
+      throw new NotFoundException(transMessage(lang, 'CAREERS.CATEGORY_NOT_FOUND'));
+    }
+    return category;
+  }
+
+  async createCategory(dto: CreateCareerCategoryDto, lang: string): Promise<CareerCategory> {
+    for (const t of dto.translations) {
+      const exists = await this.categoryTranslationRepo.findOne({ where: { slug: t.slug } });
+      if (exists) {
+        throw new BadRequestException(transMessage(lang, 'CAREERS.CATEGORY_ALREADY_EXISTS'));
+      }
+    }
+    const category = this.categoryRepo.create({ order: dto.order ?? 0 });
+    const saved = await this.categoryRepo.save(category);
+
+    const translations = dto.translations.map((t) =>
+      this.categoryTranslationRepo.create({ ...t, categoryId: saved.id }),
+    );
+    await this.categoryTranslationRepo.save(translations);
+    return this.findOneCategory(saved.id, lang);
+  }
+
+  async updateCategory(id: number, dto: UpdateCareerCategoryDto, lang: string): Promise<CareerCategory> {
+    const category = await this.categoryRepo.findOne({ where: { id, deletedAt: null } });
+    if (!category) {
+      throw new NotFoundException(transMessage(lang, 'CAREERS.CATEGORY_NOT_FOUND'));
+    }
+    if (dto.translations?.length) {
+      for (const t of dto.translations) {
+        const existing = await this.categoryTranslationRepo.findOne({ where: { slug: t.slug } });
+        if (existing && existing.categoryId !== id) {
+          throw new BadRequestException(transMessage(lang, 'CAREERS.CATEGORY_ALREADY_EXISTS'));
+        }
+        await this.categoryTranslationRepo.upsert(
+          { ...t, categoryId: id },
+          { conflictPaths: ['categoryId', 'lang'] },
+        );
+      }
+    }
+    if (dto.order !== undefined) {
+      category.order = dto.order;
+      await this.categoryRepo.save(category);
+    }
+    return this.findOneCategory(id, lang);
+  }
+
+  async softDeleteCategory(id: number, lang: string): Promise<void> {
+    const category = await this.categoryRepo.findOne({ where: { id, deletedAt: null } });
+    if (!category) {
+      throw new NotFoundException(transMessage(lang, 'CAREERS.CATEGORY_NOT_FOUND'));
+    }
+    await this.categoryRepo.softDelete(id);
+  }
+
+  // ─── Career ────────────────────────────────────────────────────────────────
+
+  async findAll(filter: CareerFilterDto): Promise<PaginationResponseDto<Career>> {
+    const lang = filter.lang ?? 'vi';
+    const query = this.careerRepo
+      .createQueryBuilder('c')
+      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('c.category', 'cat')
+      .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
+      .where('c.deleted_at IS NULL');
+
+    if (filter.status) {
+      query.andWhere('c.status = :status', { status: filter.status });
+    }
+    if (filter.jobType) {
+      query.andWhere('c.job_type = :jobType', { jobType: filter.jobType });
+    }
+    if (filter.categoryId) {
+      query.andWhere('c.category_id = :categoryId', { categoryId: filter.categoryId });
+    }
+    if (filter.isFeatured !== undefined) {
+      query.andWhere('c.is_featured = :isFeatured', { isFeatured: filter.isFeatured });
+    }
+    if (filter.search) {
+      query.andWhere('t.title ILIKE :search', { search: `%${filter.search}%` });
+    }
+
+    query
+      .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 10))
+      .take(filter.limit ?? 10)
+      .orderBy('c.is_featured', 'DESC')
+      .addOrderBy('c.created_at', 'DESC');
+
+    const [data, total] = await query.getManyAndCount();
+    return this.paginate(data, total, filter.page, filter.limit);
+  }
+
+  async findOne(id: number, lang: string): Promise<Career> {
+    const career = await this.careerRepo
+      .createQueryBuilder('c')
+      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('c.category', 'cat')
+      .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
+      .where('c.id = :id', { id })
+      .andWhere('c.deleted_at IS NULL')
+      .getOne();
+
+    if (!career) {
+      throw new NotFoundException(transMessage(lang, 'CAREERS.NOT_FOUND'));
+    }
+    return career;
+  }
+
+  async findBySlug(slug: string, lang: string): Promise<Career> {
+    const translation = await this.translationRepo.findOne({
+      where: { slug },
+      relations: ['career'],
+    });
+    if (!translation?.career) {
+      throw new NotFoundException(transMessage(lang, 'CAREERS.NOT_FOUND'));
+    }
+    return this.findOne(translation.career.id, lang);
+  }
+
+  async create(dto: CreateCareerDto, lang: string): Promise<Career> {
+    for (const t of dto.translations) {
+      const exists = await this.translationRepo.findOne({ where: { slug: t.slug } });
+      if (exists) {
+        throw new BadRequestException(transMessage(lang, 'CAREERS.ALREADY_EXISTS'));
+      }
+    }
+
+    const career = this.careerRepo.create({
+      categoryId: dto.categoryId,
+      status: dto.status,
+      jobType: dto.jobType,
+      salaryMin: dto.salaryMin,
+      salaryMax: dto.salaryMax,
+      salaryCurrency: dto.salaryCurrency ?? 'USD',
+      openings: dto.openings ?? 1,
+      deadline: dto.deadline,
+      isFeatured: dto.isFeatured ?? false,
+    });
+    const saved = await this.careerRepo.save(career);
+
+    const translations = dto.translations.map((t) =>
+      this.translationRepo.create({ ...t, careerId: saved.id }),
+    );
+    await this.translationRepo.save(translations);
+
+    return this.findOne(saved.id, lang);
+  }
+
+  async update(id: number, dto: UpdateCareerDto, lang: string): Promise<Career> {
+    const career = await this.careerRepo.findOne({ where: { id, deletedAt: null } });
+    if (!career) {
+      throw new NotFoundException(transMessage(lang, 'CAREERS.NOT_FOUND'));
+    }
+
+    if (dto.translations?.length) {
+      for (const t of dto.translations) {
+        const existing = await this.translationRepo.findOne({ where: { slug: t.slug } });
+        if (existing && existing.careerId !== id) {
+          throw new BadRequestException(transMessage(lang, 'CAREERS.ALREADY_EXISTS'));
+        }
+        await this.translationRepo.upsert(
+          { ...t, careerId: id },
+          { conflictPaths: ['careerId', 'lang'] },
+        );
+      }
+    }
+
+    Object.assign(career, {
+      categoryId: dto.categoryId ?? career.categoryId,
+      status: dto.status ?? career.status,
+      jobType: dto.jobType ?? career.jobType,
+      salaryMin: dto.salaryMin ?? career.salaryMin,
+      salaryMax: dto.salaryMax ?? career.salaryMax,
+      salaryCurrency: dto.salaryCurrency ?? career.salaryCurrency,
+      openings: dto.openings ?? career.openings,
+      deadline: dto.deadline ?? career.deadline,
+      isFeatured: dto.isFeatured ?? career.isFeatured,
+    });
+    await this.careerRepo.save(career);
+
+    return this.findOne(id, lang);
+  }
+
+  async softDelete(id: number, lang: string): Promise<void> {
+    const career = await this.careerRepo.findOne({ where: { id, deletedAt: null } });
+    if (!career) {
+      throw new NotFoundException(transMessage(lang, 'CAREERS.NOT_FOUND'));
+    }
+    await this.careerRepo.softDelete(id);
+  }
+
+  // ─── Job Application ───────────────────────────────────────────────────────
+
+  async findAllApplications(filter: JobApplicationFilterDto): Promise<PaginationResponseDto<JobApplication>> {
+    const query = this.applicationRepo
+      .createQueryBuilder('a')
+      .leftJoinAndSelect('a.career', 'c')
+      .leftJoinAndSelect('c.translations', 't', "t.lang = 'vi'")
+      .where('a.deleted_at IS NULL');
+
+    if (filter.status) {
+      query.andWhere('a.status = :status', { status: filter.status });
+    }
+    if (filter.careerId) {
+      query.andWhere('a.career_id = :careerId', { careerId: filter.careerId });
+    }
+    if (filter.search) {
+      query.andWhere(
+        '(a.full_name ILIKE :search OR a.email ILIKE :search OR a.phone ILIKE :search)',
+        { search: `%${filter.search}%` },
+      );
+    }
+
+    query
+      .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 10))
+      .take(filter.limit ?? 10)
+      .orderBy('a.created_at', 'DESC');
+
+    const [data, total] = await query.getManyAndCount();
+    return this.paginate(data, total, filter.page, filter.limit);
+  }
+
+  async findOneApplication(id: number, lang: string): Promise<JobApplication> {
+    const application = await this.applicationRepo.findOne({
+      where: { id, deletedAt: null },
+      relations: ['career', 'career.translations'],
+    });
+    if (!application) {
+      throw new NotFoundException(transMessage(lang, 'CAREERS.APPLICATION_NOT_FOUND'));
+    }
+    return application;
+  }
+
+  async createApplication(dto: CreateJobApplicationDto, lang: string): Promise<JobApplication> {
+    if (dto.careerId) {
+      const career = await this.careerRepo.findOne({ where: { id: dto.careerId, deletedAt: null } });
+      if (!career) {
+        throw new NotFoundException(transMessage(lang, 'CAREERS.NOT_FOUND'));
+      }
+    }
+    const application = this.applicationRepo.create(dto);
+    return this.applicationRepo.save(application);
+  }
+
+  async updateApplication(id: number, dto: UpdateJobApplicationDto, lang: string): Promise<JobApplication> {
+    const application = await this.findOneApplication(id, lang);
+    Object.assign(application, dto);
+    return this.applicationRepo.save(application);
+  }
+
+  async softDeleteApplication(id: number, lang: string): Promise<void> {
+    await this.findOneApplication(id, lang);
+    await this.applicationRepo.softDelete(id);
+  }
+}

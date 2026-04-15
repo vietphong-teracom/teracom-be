@@ -1,0 +1,27 @@
+# Những điều KHÔNG làm
+
+## Code
+
+- **Không để business logic trong controller** — controller chỉ nhận request, gọi service, trả response
+- **Không inject `Repository` trực tiếp từ module khác** — phải dùng service được export
+- **Không để entity tạo relation vòng tròn** — dùng `forwardRef()` khi thực sự cần
+- **Không để nhiều entity của cùng 1 domain ở các module khác nhau**
+
+## Database
+
+- **Không dùng `synchronize: true`** sau khi có dữ liệu thật
+- **Không sửa tay file migration** đã chạy trên môi trường thật
+- **Không tạo migration thủ công** — luôn dùng `npm run db:generate`
+- **Không xoá file migration** để "undo" — dùng `db:revert`
+
+## Security / Config
+
+- **Không commit file `.env`** vào git
+- **Không hardcode secret** (JWT key, password, ...) trong source code
+- **Không dùng `--no-verify`** khi commit trừ khi được chỉ định rõ ràng
+
+## Response
+
+- **Không trả response tuỳ tiện** từ controller — luôn dùng `buildSuccess()` / `buildPaginate()` từ `shared/response.helper.ts`
+- **Không throw lỗi dạng string thuần** — dùng exception class từ `@nestjs/common`
+- **Không bỏ qua `transMessage()`** cho message lỗi — message phải hỗ trợ i18n

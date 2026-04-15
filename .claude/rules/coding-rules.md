@@ -1,0 +1,146 @@
+# Coding Rules (Teracom Standard)
+
+## Module
+
+- Mỗi feature nằm trong `src/modules/<feature>/` (kebab-case, số nhiều)
+- Controller chỉ nhận request → gọi service → trả response. **Không có business logic.**
+- Import Repository từ module khác phải đi qua service được export, không inject trực tiếp.
+- Export service nếu module khác cần dùng.
+
+## Entity
+
+```typescript
+@Entity('table_name')           // snake_case, số nhiều
+export class FeatureName extends BaseEntity {
+  @PrimaryGeneratedColumn('increment')
+  id: number;
+
+  @Column({ name: 'column_name', type: '...', nullable: false })
+  camelCaseProperty: string;
+
+  @ManyToOne(() => OtherEntity)
+  @JoinColumn({ name: 'foreign_key_id' })
+  relation: OtherEntity;
+}
+```
+
+- Luôn `extends BaseEntity`
+- Tên bảng DB: `snake_case`, số nhiều
+- Tên cột DB: `snake_case`; property TypeScript: `camelCase`
+- Trường JSONB phức tạp → dùng interface riêng trong `*.interface.ts`
+
+## DTO
+
+```typescript
+// 1 file chứa TẤT CẢ DTO của module
+export class FeatureCreateDto { ... }
+export class FeatureUpdateDto extends PartialType(FeatureCreateDto) { ... }
+export class FeatureResponseDto { ... }
+export class FeatureFilterDto extends PaginationDto { ... }
+```
+
+- Mọi field có `@ApiProperty` để hiển thị trên Swagger
+- Dùng `class-validator` decorators (`@IsString`, `@IsNotEmpty`, ...)
+- Dùng `@Type(() => Number)` khi nhận số từ query string
+
+## Service
+
+```typescript
+@Injectable()
+export class FeatureService extends BaseService {
+  constructor(
+    @InjectRepository(Feature)
+    private readonly repo: Repository<Feature>,
+    private readonly transactionService: TransactionService,
+  ) {
+    super();
+  }
+
+  async findAll(filter: FeatureFilterDto): Promise<PaginationResponseDto<Feature>> {
+    const [data, total] = await this.repo.findAndCount({ ... });
+    return this.paginate(data, total, filter.page, filter.limit);
+  }
+}
+```
+
+- Extends `BaseService`, dùng `this.paginate()` cho danh sách phân trang
+- Throw `NotFoundException`, `BadRequestException` từ `@nestjs/common`
+- Dùng `transMessage(lang, 'DOMAIN.KEY')` cho message lỗi
+
+## Controller
+
+```typescript
+@Controller('feature-name')   // kebab-case, số nhiều
+@ApiTags('Feature Name')
+@ApiBearerAuth()
+export class FeatureController {
+  constructor(private readonly service: FeatureService) {}
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  create(@Body() body: FeatureCreateDto, @Language() lang: string) {
+    return this.service.create(body, lang);
+  }
+
+  @Get(':id')
+  findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @UserProfile() user: UserProfileDto,
+  ) {
+    return this.service.findOne(id, user.id, lang);
+  }
+}
+```
+
+## Module file
+
+```typescript
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([MainEntity]),
+    OtherFeatureModule,
+  ],
+  controllers: [FeatureController],
+  providers: [FeatureService],
+  exports: [FeatureService],
+})
+export class FeatureModule {}
+```
+
+## Cron Service
+
+```typescript
+@Injectable()
+export class FeatureCronService {
+  private readonly logger = new Logger(FeatureCronService.name);
+
+  @Cron(CronExpression.EVERY_DAY_AT_1AM)
+  async handleJob(): Promise<void> {
+    const lockKey = `cron_lock:<job>:${today}`;
+    const locked = await this.redis.set(lockKey, '1', 'EX', 300, 'NX');
+    if (!locked) return; // Đã có instance khác chạy
+    // ...logic
+  }
+}
+```
+
+## WebSocket Gateway
+
+```typescript
+@WebSocketGateway({ cors: { origin: '*' }, namespace: 'feature' })
+export class FeatureGateway implements OnGatewayConnection, OnGatewayDisconnect {
+  @WebSocketServer()
+  server: Server;
+
+  private userSockets: Map<number, Set<string>> = new Map();
+}
+```
+
+## Global registrations
+
+| Cơ chế | Nơi đăng ký |
+|---|---|
+| `AnyExceptionFilter` | `APP_FILTER` provider trong AppModule |
+| `JwtAuthGuard` | `APP_GUARD` provider trong AppModule |
+| `LoggingInterceptor` | `app.useGlobalInterceptors()` trong main.ts |
+| `ValidationPipe` | `app.useGlobalPipes()` trong main.ts |

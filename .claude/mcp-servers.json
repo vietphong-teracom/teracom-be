@@ -1,0 +1,10 @@
+{
+  "postgres": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "@modelcontextprotocol/server-postgres",
+      "postgresql://greentalk:qV4KaRJh1hxyIMeX@125.212.225.148:5342/greentalk_claudebuild"
+    ]
+  }
+}

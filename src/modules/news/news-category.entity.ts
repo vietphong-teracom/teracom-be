@@ -1,0 +1,61 @@
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  Unique,
+} from 'typeorm';
+import { BaseEntity } from '../../base/base.entity';
+
+@Entity('news_categories')
+export class NewsCategory extends BaseEntity {
+  @PrimaryGeneratedColumn('increment')
+  id: number;
+
+  @Column({ name: 'parent_id', type: 'int', nullable: true })
+  parentId: number;
+
+  @ManyToOne(() => NewsCategory, (c) => c.children, { nullable: true })
+  @JoinColumn({ name: 'parent_id' })
+  parent: NewsCategory;
+
+  @OneToMany(() => NewsCategory, (c) => c.parent)
+  children: NewsCategory[];
+
+  @Column({ name: 'order', type: 'int', default: 0 })
+  order: number;
+
+  @OneToMany(() => NewsCategoryTranslation, (t) => t.category, { cascade: true })
+  translations: NewsCategoryTranslation[];
+}
+
+@Entity('news_category_translations')
+@Unique(['categoryId', 'lang'])
+export class NewsCategoryTranslation {
+  @PrimaryGeneratedColumn('increment')
+  id: number;
+
+  @Column({ name: 'category_id', type: 'int' })
+  categoryId: number;
+
+  @ManyToOne(() => NewsCategory, (c) => c.translations, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'category_id' })
+  category: NewsCategory;
+
+  @Column({ name: 'lang', type: 'varchar', length: 5 })
+  lang: string;
+
+  @Column({ name: 'slug', type: 'varchar', unique: true })
+  slug: string;
+
+  @Column({ name: 'name', type: 'varchar', length: 255 })
+  name: string;
+
+  @Column({ name: 'meta_title', type: 'varchar', length: 70, nullable: true })
+  metaTitle: string;
+
+  @Column({ name: 'meta_description', type: 'varchar', length: 500, nullable: true })
+  metaDescription: string;
+}

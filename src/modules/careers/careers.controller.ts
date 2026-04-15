@@ -1,0 +1,243 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Public } from '../../decorators/public.decorator';
+import { Language } from '../../decorators/language.decorator';
+import { buildPaginate, buildSuccess } from '../../shared/response.helper';
+import { transMessage } from '../../shared/tran-message';
+import { CareersService } from './careers.service';
+import {
+  CareerFilterDto,
+  CreateCareerCategoryDto,
+  CreateCareerDto,
+  CreateJobApplicationDto,
+  JobApplicationFilterDto,
+  PresignCvDto,
+  UpdateCareerCategoryDto,
+  UpdateCareerDto,
+  UpdateJobApplicationDto,
+} from './careers.dto';
+import { UploadsService } from '../uploads/uploads.service';
+import { UploadFolder } from '../uploads/uploads.enum';
+
+// ─── Career Category ───────────────────────────────────────────────────────────
+
+@Controller('career-categories')
+@ApiTags('Career Categories')
+export class CareerCategoryController {
+  constructor(private readonly service: CareersService) {}
+
+  @Get()
+  @Public()
+  @ApiOperation({ summary: 'Danh sách danh mục tuyển dụng (public)' })
+  async findAll(@Query('lang') lang = 'vi') {
+    const data = await this.service.findAllCategories(lang);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Get(':id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Chi tiết danh mục' })
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+  ) {
+    const data = await this.service.findOneCategory(id, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Post()
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Tạo danh mục tuyển dụng (admin)' })
+  async create(@Body() body: CreateCareerCategoryDto, @Language() lang: string) {
+    const data = await this.service.createCategory(body, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
+  }
+
+  @Patch(':id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Cập nhật danh mục (admin)' })
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateCareerCategoryDto,
+    @Language() lang: string,
+  ) {
+    const data = await this.service.updateCategory(id, body, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
+  }
+
+  @Delete(':id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Xóa mềm danh mục (admin)' })
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+  ) {
+    await this.service.softDeleteCategory(id, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
+
+// ─── Career ────────────────────────────────────────────────────────────────────
+
+@Controller('careers')
+@ApiTags('Careers')
+export class CareersController {
+  constructor(private readonly service: CareersService) {}
+
+  @Get()
+  @Public()
+  @ApiOperation({ summary: 'Danh sách vị trí tuyển dụng (public)' })
+  async findAll(@Query() filter: CareerFilterDto, @Language() lang: string) {
+    const pagination = await this.service.findAll(filter);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+  }
+
+  @Get('by-slug/:slug')
+  @Public()
+  @ApiOperation({ summary: 'Lấy vị trí tuyển dụng theo slug (public)' })
+  async findBySlug(@Param('slug') slug: string, @Language() lang: string) {
+    const data = await this.service.findBySlug(slug, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Get(':id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Lấy vị trí tuyển dụng theo ID (admin)' })
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+  ) {
+    const data = await this.service.findOne(id, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Post()
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Tạo vị trí tuyển dụng (admin)' })
+  async create(@Body() body: CreateCareerDto, @Language() lang: string) {
+    const data = await this.service.create(body, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
+  }
+
+  @Patch(':id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Cập nhật vị trí tuyển dụng (admin)' })
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateCareerDto,
+    @Language() lang: string,
+  ) {
+    const data = await this.service.update(id, body, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
+  }
+
+  @Delete(':id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Xóa mềm vị trí tuyển dụng (admin)' })
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+  ) {
+    await this.service.softDelete(id, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
+
+// ─── Job Application ───────────────────────────────────────────────────────────
+
+@Controller('job-applications')
+@ApiTags('Job Applications')
+export class JobApplicationController {
+  constructor(
+    private readonly service: CareersService,
+    private readonly uploadsService: UploadsService,
+  ) {}
+
+  @Post('presign-cv')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Lấy presigned PUT URL để upload CV (public)',
+    description: `
+**Chỉ chấp nhận:** .pdf, .doc, .docx, .xls, .xlsx
+
+**Flow:**
+1. Gọi endpoint này để lấy \`uploadUrl\`, \`fileKey\`, \`publicUrl\`
+2. Client PUT file binary trực tiếp lên \`uploadUrl\` (không qua backend)
+3. Khi submit form, gửi \`fileKey\`, \`publicUrl\`, \`fileName\` trong body \`POST /job-applications\`
+    `,
+  })
+  async presignCv(@Body() body: PresignCvDto, @Language() lang: string) {
+    const data = await this.uploadsService.presignDocument(
+      body.fileName,
+      body.contentType,
+      UploadFolder.CAREERS,
+    );
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Post()
+  @Public()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Nộp hồ sơ ứng tuyển (public)' })
+  async create(@Body() body: CreateJobApplicationDto, @Language() lang: string) {
+    const data = await this.service.createApplication(body, lang);
+    return buildSuccess(transMessage(lang, 'CAREERS.APPLICATION_SUBMITTED'), data);
+  }
+
+  @Get()
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Danh sách hồ sơ ứng tuyển (admin)' })
+  async findAll(@Query() filter: JobApplicationFilterDto, @Language() lang: string) {
+    const pagination = await this.service.findAllApplications(filter);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+  }
+
+  @Get(':id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Chi tiết hồ sơ ứng tuyển (admin)' })
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+  ) {
+    const data = await this.service.findOneApplication(id, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Patch(':id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Cập nhật trạng thái hồ sơ (admin)' })
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateJobApplicationDto,
+    @Language() lang: string,
+  ) {
+    const data = await this.service.updateApplication(id, body, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
+  }
+
+  @Delete(':id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Xóa mềm hồ sơ (admin)' })
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+  ) {
+    await this.service.softDeleteApplication(id, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
