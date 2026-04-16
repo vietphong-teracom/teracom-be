@@ -17,6 +17,7 @@ import { ContactsModule } from './modules/contacts/contacts.module';
 import { CareersModule } from './modules/careers/careers.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
 import { PartnersModule } from './modules/partners/partners.module';
+import { ProductModule } from './modules/products/product.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { PartnersModule } from './modules/partners/partners.module';
     CareersModule,
     UploadsModule,
     PartnersModule,
+    ProductModule,
   ],
   controllers: [AppController],
   providers: [
