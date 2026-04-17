@@ -33,4 +33,4 @@ COPY --from=builder /app/.env ./
 USER appuser
 
 # Set the default command
-CMD ["node", "dist/src/main.js"]
+CMD ["node", "dist/main.js"]
