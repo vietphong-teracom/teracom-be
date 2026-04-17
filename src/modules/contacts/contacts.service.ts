@@ -16,10 +16,11 @@ export class ContactsService extends BaseService {
     super();
   }
 
-  async findAll(filter: ContactFilterDto): Promise<PaginationResponseDto<Contact>> {
+  async findAll(filter: ContactFilterDto, siteId: number): Promise<PaginationResponseDto<Contact>> {
     const query = this.repo
       .createQueryBuilder('c')
-      .where('c.deleted_at IS NULL');
+      .where('c.siteId = :siteId', { siteId })
+      .andWhere('c.deleted_at IS NULL');
 
     if (filter.isRead !== undefined) {
       query.andWhere('c.is_read = :isRead', { isRead: filter.isRead });
@@ -40,33 +41,33 @@ export class ContactsService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findOne(id: number, lang: string): Promise<Contact> {
-    const contact = await this.repo.findOne({ where: { id, deletedAt: null } });
+  async findOne(id: number, lang: string, siteId: number): Promise<Contact> {
+    const contact = await this.repo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!contact) {
       throw new NotFoundException(transMessage(lang, 'CONTACTS.NOT_FOUND'));
     }
     return contact;
   }
 
-  async create(dto: CreateContactDto): Promise<Contact> {
-    const contact = this.repo.create(dto);
+  async create(dto: CreateContactDto, siteId: number): Promise<Contact> {
+    const contact = this.repo.create({ ...dto, siteId });
     return this.repo.save(contact);
   }
 
-  async update(id: number, dto: UpdateContactDto, lang: string): Promise<Contact> {
-    const contact = await this.findOne(id, lang);
+  async update(id: number, dto: UpdateContactDto, lang: string, siteId: number): Promise<Contact> {
+    const contact = await this.findOne(id, lang, siteId);
     Object.assign(contact, dto);
     return this.repo.save(contact);
   }
 
-  async markAsRead(id: number, lang: string): Promise<Contact> {
-    const contact = await this.findOne(id, lang);
+  async markAsRead(id: number, lang: string, siteId: number): Promise<Contact> {
+    const contact = await this.findOne(id, lang, siteId);
     contact.isRead = true;
     return this.repo.save(contact);
   }
 
-  async softDelete(id: number, lang: string): Promise<void> {
-    await this.findOne(id, lang);
+  async softDelete(id: number, lang: string, siteId: number): Promise<void> {
+    await this.findOne(id, lang, siteId);
     await this.repo.softDelete(id);
   }
 }

@@ -31,6 +31,7 @@ import {
 } from './product.dto';
 import { Language } from '../../decorators/language.decorator';
 import { Public } from '../../decorators/public.decorator';
+import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 
 // ─── CMS: Product ─────────────────────────────────────────────────────────────
@@ -42,21 +43,33 @@ export class ProductController {
   constructor(private readonly service: ProductService) {}
 
   @Get()
-  async findAll(@Query() filter: ProductFilterDto, @Language() lang: string) {
-    const result = await this.service.findAll(filter);
+  async findAll(
+    @Query() filter: ProductFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const result = await this.service.findAll(filter, siteId);
     return buildPaginate('OK', result);
   }
 
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
-    const result = await this.service.findOne(id, lang);
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const result = await this.service.findOne(id, lang, siteId);
     return buildSuccess('OK', result);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async create(@Body() body: CreateProductDto, @Language() lang: string) {
-    const result = await this.service.create(body, lang);
+  async create(
+    @Body() body: CreateProductDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const result = await this.service.create(body, lang, siteId);
     return buildSuccess('OK', result);
   }
 
@@ -65,14 +78,19 @@ export class ProductController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateProductDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const result = await this.service.update(id, body, lang);
+    const result = await this.service.update(id, body, lang, siteId);
     return buildSuccess('OK', result);
   }
 
   @Delete(':id')
-  async remove(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
-    await this.service.softDelete(id, lang);
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    await this.service.softDelete(id, lang, siteId);
     return buildSuccess('OK');
   }
 }
@@ -86,21 +104,33 @@ export class ProductChallengeController {
   constructor(private readonly service: ProductService) {}
 
   @Get()
-  async findAll(@Query() filter: ProductChallengeFilterDto, @Language() lang: string) {
-    const result = await this.service.findAllChallenges(filter);
+  async findAll(
+    @Query() filter: ProductChallengeFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const result = await this.service.findAllChallenges(filter, siteId);
     return buildPaginate('OK', result);
   }
 
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
-    const result = await this.service.findOneChallenge(id, lang);
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const result = await this.service.findOneChallenge(id, lang, siteId);
     return buildSuccess('OK', result);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async create(@Body() body: CreateProductChallengeDto, @Language() lang: string) {
-    const result = await this.service.createChallenge(body, lang);
+  async create(
+    @Body() body: CreateProductChallengeDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const result = await this.service.createChallenge(body, lang, siteId);
     return buildSuccess('OK', result);
   }
 
@@ -109,8 +139,9 @@ export class ProductChallengeController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateProductChallengeDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const result = await this.service.updateChallenge(id, body, lang);
+    const result = await this.service.updateChallenge(id, body, lang, siteId);
     return buildSuccess('OK', result);
   }
 
@@ -119,14 +150,19 @@ export class ProductChallengeController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: ReorderDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const result = await this.service.updateChallengeOrder(id, body.order, lang);
+    const result = await this.service.updateChallengeOrder(id, body.order, lang, siteId);
     return buildSuccess('OK', result);
   }
 
   @Delete(':id')
-  async remove(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
-    await this.service.softDeleteChallenge(id, lang);
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    await this.service.softDeleteChallenge(id, lang, siteId);
     return buildSuccess('OK');
   }
 }
@@ -140,21 +176,33 @@ export class ProductSolutionController {
   constructor(private readonly service: ProductService) {}
 
   @Get()
-  async findAll(@Query() filter: ProductSolutionFilterDto, @Language() lang: string) {
-    const result = await this.service.findAllSolutions(filter);
+  async findAll(
+    @Query() filter: ProductSolutionFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const result = await this.service.findAllSolutions(filter, siteId);
     return buildPaginate('OK', result);
   }
 
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
-    const result = await this.service.findOneSolution(id, lang);
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const result = await this.service.findOneSolution(id, lang, siteId);
     return buildSuccess('OK', result);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async create(@Body() body: CreateProductSolutionDto, @Language() lang: string) {
-    const result = await this.service.createSolution(body, lang);
+  async create(
+    @Body() body: CreateProductSolutionDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const result = await this.service.createSolution(body, lang, siteId);
     return buildSuccess('OK', result);
   }
 
@@ -163,8 +211,9 @@ export class ProductSolutionController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateProductSolutionDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const result = await this.service.updateSolution(id, body, lang);
+    const result = await this.service.updateSolution(id, body, lang, siteId);
     return buildSuccess('OK', result);
   }
 
@@ -173,14 +222,19 @@ export class ProductSolutionController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: ReorderDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const result = await this.service.updateSolutionOrder(id, body.order, lang);
+    const result = await this.service.updateSolutionOrder(id, body.order, lang, siteId);
     return buildSuccess('OK', result);
   }
 
   @Delete(':id')
-  async remove(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
-    await this.service.softDeleteSolution(id, lang);
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    await this.service.softDeleteSolution(id, lang, siteId);
     return buildSuccess('OK');
   }
 }
@@ -194,21 +248,33 @@ export class ProductValueController {
   constructor(private readonly service: ProductService) {}
 
   @Get()
-  async findAll(@Query() filter: ProductValueFilterDto, @Language() lang: string) {
-    const result = await this.service.findAllValues(filter);
+  async findAll(
+    @Query() filter: ProductValueFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const result = await this.service.findAllValues(filter, siteId);
     return buildPaginate('OK', result);
   }
 
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
-    const result = await this.service.findOneValue(id, lang);
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const result = await this.service.findOneValue(id, lang, siteId);
     return buildSuccess('OK', result);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async create(@Body() body: CreateProductValueDto, @Language() lang: string) {
-    const result = await this.service.createValue(body, lang);
+  async create(
+    @Body() body: CreateProductValueDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const result = await this.service.createValue(body, lang, siteId);
     return buildSuccess('OK', result);
   }
 
@@ -217,8 +283,9 @@ export class ProductValueController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateProductValueDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const result = await this.service.updateValue(id, body, lang);
+    const result = await this.service.updateValue(id, body, lang, siteId);
     return buildSuccess('OK', result);
   }
 
@@ -227,14 +294,19 @@ export class ProductValueController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: ReorderDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const result = await this.service.updateValueOrder(id, body.order, lang);
+    const result = await this.service.updateValueOrder(id, body.order, lang, siteId);
     return buildSuccess('OK', result);
   }
 
   @Delete(':id')
-  async remove(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
-    await this.service.softDeleteValue(id, lang);
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    await this.service.softDeleteValue(id, lang, siteId);
     return buildSuccess('OK');
   }
 }
@@ -248,8 +320,12 @@ export class PublicProductController {
 
   @Get()
   @Public()
-  async findActive(@Query() filter: PublicProductFilterDto, @Language() lang: string) {
-    const result = await this.service.findActive(filter.lang ?? lang);
+  async findActive(
+    @Query() filter: PublicProductFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const result = await this.service.findActive(filter.lang ?? lang, siteId);
     return buildSuccess('OK', result);
   }
 }

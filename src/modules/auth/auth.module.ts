@@ -4,6 +4,7 @@ import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { UsersModule } from '../users/users.module';
+import { SitesModule } from '../sites/sites.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { RefreshToken } from './refresh-token.entity';
@@ -25,6 +26,7 @@ import { redisProvider } from '../../shared/redis.provider';
     }),
     TypeOrmModule.forFeature([RefreshToken]),
     UsersModule,
+    SitesModule,
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, JwtAuthGuard, PermissionGuard, redisProvider],

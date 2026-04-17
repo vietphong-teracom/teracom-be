@@ -14,6 +14,7 @@ import { transMessage } from '../../shared/tran-message';
 import { REDIS_CLIENT } from '../../shared/redis.provider';
 import { UsersService } from '../users/users.service';
 import { RefreshToken } from './refresh-token.entity';
+import { UserSite } from '../sites/sites.entity';
 import {
   AuthResponseDto,
   LoginDto,
@@ -32,6 +33,8 @@ export class AuthService extends BaseService {
     private readonly usersService: UsersService,
     @InjectRepository(RefreshToken)
     private readonly refreshTokenRepo: Repository<RefreshToken>,
+    @InjectRepository(UserSite)
+    private readonly userSiteRepo: Repository<UserSite>,
     @Inject(REDIS_CLIENT)
     private readonly redis: Redis,
   ) {
@@ -48,10 +51,12 @@ export class AuthService extends BaseService {
       lang,
     );
     const { accessToken, refreshToken } = await this._issueTokens(user.id, user.email);
+    const accessibleSites = await this._loadAccessibleSites(user.id);
     return {
       accessToken,
       refreshToken,
       user: { id: user.id, email: user.email, fullName: user.fullName },
+      accessibleSites,
     };
   }
 
@@ -69,10 +74,12 @@ export class AuthService extends BaseService {
     }
 
     const { accessToken, refreshToken } = await this._issueTokens(user.id, user.email);
+    const accessibleSites = await this._loadAccessibleSites(user.id);
     return {
       accessToken,
       refreshToken,
       user: { id: user.id, email: user.email, fullName: user.fullName },
+      accessibleSites,
     };
   }
 
@@ -180,5 +187,18 @@ export class AuthService extends BaseService {
   /** SHA-256 của raw token — không bao giờ lưu token gốc xuống DB */
   private _hashToken(token: string): string {
     return createHash('sha256').update(token).digest('hex');
+  }
+
+  /** Load danh sách sites user có quyền truy cập */
+  private async _loadAccessibleSites(
+    userId: number,
+  ): Promise<{ id: number; name: string; slug: string }[]> {
+    const userSites = await this.userSiteRepo.find({
+      where: { userId },
+      relations: ['site'],
+    });
+    return userSites
+      .filter((us) => us.site?.isActive)
+      .map((us) => ({ id: us.site.id, name: us.site.name, slug: us.site.slug }));
   }
 }

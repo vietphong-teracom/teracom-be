@@ -14,6 +14,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
 import { Public } from '../../decorators/public.decorator';
+import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PartnersService } from './partners.service';
@@ -34,8 +35,12 @@ export class PartnersController {
 
   @Get()
   @ApiOperation({ summary: 'Danh sách đối tác (admin)' })
-  async findAll(@Query() filter: PartnerFilterDto, @Language() lang: string) {
-    const pagination = await this.service.findAll(filter);
+  async findAll(
+    @Query() filter: PartnerFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findAll(filter, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
@@ -44,16 +49,21 @@ export class PartnersController {
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findOne(id, lang);
+    const data = await this.service.findOne(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Thêm đối tác mới' })
-  async create(@Body() body: CreatePartnerDto, @Language() lang: string) {
-    const data = await this.service.create(body, lang);
+  async create(
+    @Body() body: CreatePartnerDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.create(body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
   }
 
@@ -63,8 +73,9 @@ export class PartnersController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdatePartnerDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.update(id, body, lang);
+    const data = await this.service.update(id, body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
@@ -74,8 +85,9 @@ export class PartnersController {
     @Param('id', ParseIntPipe) id: number,
     @Body('order', ParseIntPipe) order: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.updateOrder(id, order, lang);
+    const data = await this.service.updateOrder(id, order, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
@@ -84,8 +96,9 @@ export class PartnersController {
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    await this.service.softDelete(id, lang);
+    await this.service.softDelete(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
   }
 }
@@ -100,8 +113,12 @@ export class PublicPartnersController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách đối tác (website) – chỉ active, sắp theo order' })
-  async findAll(@Query() filter: PublicPartnerFilterDto, @Language() lang: string) {
-    const pagination = await this.service.findPublicList(filter);
+  async findAll(
+    @Query() filter: PublicPartnerFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findPublicList(filter, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 }

@@ -8,6 +8,7 @@ import {
   Unique,
 } from 'typeorm';
 import { BaseEntity } from '../../base/base.entity';
+import { Site } from '../sites/sites.entity';
 
 // ─── Product (page config) ────────────────────────────────────────────────────
 
@@ -15,6 +16,13 @@ import { BaseEntity } from '../../base/base.entity';
 export class Product extends BaseEntity {
   @PrimaryGeneratedColumn('increment')
   id: number;
+
+  @Column({ name: 'site_id', type: 'int' })
+  siteId: number;
+
+  @ManyToOne(() => Site)
+  @JoinColumn({ name: 'site_id' })
+  site: Site;
 
   @Column({ name: 'banner_image_url', type: 'varchar', length: 500, nullable: true })
   bannerImageUrl: string;

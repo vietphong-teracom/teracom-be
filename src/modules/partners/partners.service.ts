@@ -24,8 +24,10 @@ export class PartnersService extends BaseService {
 
   // ─── Admin ─────────────────────────────────────────────────────────────────
 
-  async findAll(filter: PartnerFilterDto): Promise<PaginationResponseDto<Partner>> {
-    const query = this.repo.createQueryBuilder('p');
+  async findAll(filter: PartnerFilterDto, siteId: number): Promise<PaginationResponseDto<Partner>> {
+    const query = this.repo
+      .createQueryBuilder('p')
+      .where('p.siteId = :siteId', { siteId });
 
     if (filter.status) {
       query.andWhere('p.status = :status', { status: filter.status });
@@ -44,16 +46,17 @@ export class PartnersService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findOne(id: number, lang: string): Promise<Partner> {
-    const partner = await this.repo.findOne({ where: { id } });
+  async findOne(id: number, lang: string, siteId: number): Promise<Partner> {
+    const partner = await this.repo.findOne({ where: { id, siteId } });
     if (!partner) {
       throw new NotFoundException(transMessage(lang, 'PARTNERS.NOT_FOUND'));
     }
     return partner;
   }
 
-  async create(dto: CreatePartnerDto, lang: string): Promise<Partner> {
+  async create(dto: CreatePartnerDto, lang: string, siteId: number): Promise<Partner> {
     const partner = this.repo.create({
+      siteId,
       name: dto.name,
       logo: dto.logo,
       website: dto.website,
@@ -63,8 +66,8 @@ export class PartnersService extends BaseService {
     return this.repo.save(partner);
   }
 
-  async update(id: number, dto: UpdatePartnerDto, lang: string): Promise<Partner> {
-    const partner = await this.repo.findOne({ where: { id } });
+  async update(id: number, dto: UpdatePartnerDto, lang: string, siteId: number): Promise<Partner> {
+    const partner = await this.repo.findOne({ where: { id, siteId } });
     if (!partner) {
       throw new NotFoundException(transMessage(lang, 'PARTNERS.NOT_FOUND'));
     }
@@ -80,16 +83,16 @@ export class PartnersService extends BaseService {
     return this.repo.save(partner);
   }
 
-  async softDelete(id: number, lang: string): Promise<void> {
-    const partner = await this.repo.findOne({ where: { id } });
+  async softDelete(id: number, lang: string, siteId: number): Promise<void> {
+    const partner = await this.repo.findOne({ where: { id, siteId } });
     if (!partner) {
       throw new NotFoundException(transMessage(lang, 'PARTNERS.NOT_FOUND'));
     }
     await this.repo.softDelete(id);
   }
 
-  async updateOrder(id: number, order: number, lang: string): Promise<Partner> {
-    const partner = await this.repo.findOne({ where: { id } });
+  async updateOrder(id: number, order: number, lang: string, siteId: number): Promise<Partner> {
+    const partner = await this.repo.findOne({ where: { id, siteId } });
     if (!partner) {
       throw new NotFoundException(transMessage(lang, 'PARTNERS.NOT_FOUND'));
     }
@@ -99,10 +102,11 @@ export class PartnersService extends BaseService {
 
   // ─── Public (website) ──────────────────────────────────────────────────────
 
-  async findPublicList(filter: PublicPartnerFilterDto): Promise<PaginationResponseDto<Partner>> {
+  async findPublicList(filter: PublicPartnerFilterDto, siteId: number): Promise<PaginationResponseDto<Partner>> {
     const limit = filter.limit ?? 100;
     const query = this.repo
       .createQueryBuilder('p')
+      .where('p.siteId = :siteId', { siteId })
       .andWhere('p.status = :status', { status: PartnerStatus.ACTIVE })
       .skip(((filter.page ?? 1) - 1) * limit)
       .take(limit)

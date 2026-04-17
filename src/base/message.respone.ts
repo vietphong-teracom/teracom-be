@@ -10,6 +10,7 @@ import { LEADERSHIP_MESSAGE } from './message/leadership.message';
 import { PARTNERS_MESSAGE } from './message/partners.message';
 import { PRODUCTS_MESSAGE } from './message/products.message';
 import { CERTIFICATIONS_MESSAGE } from './message/certifications.message';
+import { SITES_MESSAGE } from './message/sites.message';
 
 export const MESSAGE_KEYS = {
   AUTH: AUTH_MESSAGE,
@@ -24,6 +25,7 @@ export const MESSAGE_KEYS = {
   PARTNERS: PARTNERS_MESSAGE,
   PRODUCTS: PRODUCTS_MESSAGE,
   CERTIFICATIONS: CERTIFICATIONS_MESSAGE,
+  SITES: SITES_MESSAGE,
 };
 
 export type MessageDomain = keyof typeof MESSAGE_KEYS;

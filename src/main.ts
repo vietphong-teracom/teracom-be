@@ -36,6 +36,7 @@ async function bootstrap() {
     .setDescription('Teracom NestJS REST API')
     .setVersion('1.0')
     .addBearerAuth()
+    .addApiKey({ type: 'apiKey', name: 'X-Site-ID', in: 'header' }, 'X-Site-ID')
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document);

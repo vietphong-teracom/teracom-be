@@ -14,6 +14,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public } from '../../decorators/public.decorator';
 import { Language } from '../../decorators/language.decorator';
+import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { CareersService } from './careers.service';
@@ -41,8 +42,11 @@ export class CareerCategoryController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách danh mục tuyển dụng (public)' })
-  async findAll(@Query('lang') lang = 'vi') {
-    const data = await this.service.findAllCategories(lang);
+  async findAll(
+    @Query('lang') lang = 'vi',
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findAllCategories(lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 
@@ -52,8 +56,9 @@ export class CareerCategoryController {
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findOneCategory(id, lang);
+    const data = await this.service.findOneCategory(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 
@@ -61,8 +66,12 @@ export class CareerCategoryController {
   @ApiBearerAuth()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo danh mục tuyển dụng (admin)' })
-  async create(@Body() body: CreateCareerCategoryDto, @Language() lang: string) {
-    const data = await this.service.createCategory(body, lang);
+  async create(
+    @Body() body: CreateCareerCategoryDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.createCategory(body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
   }
 
@@ -73,8 +82,9 @@ export class CareerCategoryController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateCareerCategoryDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.updateCategory(id, body, lang);
+    const data = await this.service.updateCategory(id, body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
@@ -84,8 +94,9 @@ export class CareerCategoryController {
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    await this.service.softDeleteCategory(id, lang);
+    await this.service.softDeleteCategory(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
   }
 }
@@ -100,16 +111,24 @@ export class CareersController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách vị trí tuyển dụng (public)' })
-  async findAll(@Query() filter: CareerFilterDto, @Language() lang: string) {
-    const pagination = await this.service.findAll(filter);
+  async findAll(
+    @Query() filter: CareerFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findAll(filter, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
   @Get('by-slug/:slug')
   @Public()
   @ApiOperation({ summary: 'Lấy vị trí tuyển dụng theo slug (public)' })
-  async findBySlug(@Param('slug') slug: string, @Language() lang: string) {
-    const data = await this.service.findBySlug(slug, lang);
+  async findBySlug(
+    @Param('slug') slug: string,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findBySlug(slug, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 
@@ -119,8 +138,9 @@ export class CareersController {
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findOne(id, lang);
+    const data = await this.service.findOne(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 
@@ -128,8 +148,12 @@ export class CareersController {
   @ApiBearerAuth()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo vị trí tuyển dụng (admin)' })
-  async create(@Body() body: CreateCareerDto, @Language() lang: string) {
-    const data = await this.service.create(body, lang);
+  async create(
+    @Body() body: CreateCareerDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.create(body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
   }
 
@@ -140,8 +164,9 @@ export class CareersController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateCareerDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.update(id, body, lang);
+    const data = await this.service.update(id, body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
@@ -151,8 +176,9 @@ export class CareersController {
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    await this.service.softDelete(id, lang);
+    await this.service.softDelete(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
   }
 }
@@ -194,16 +220,24 @@ export class JobApplicationController {
   @Public()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Nộp hồ sơ ứng tuyển (public)' })
-  async create(@Body() body: CreateJobApplicationDto, @Language() lang: string) {
-    const data = await this.service.createApplication(body, lang);
+  async create(
+    @Body() body: CreateJobApplicationDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.createApplication(body, lang, siteId);
     return buildSuccess(transMessage(lang, 'CAREERS.APPLICATION_SUBMITTED'), data);
   }
 
   @Get()
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Danh sách hồ sơ ứng tuyển (admin)' })
-  async findAll(@Query() filter: JobApplicationFilterDto, @Language() lang: string) {
-    const pagination = await this.service.findAllApplications(filter);
+  async findAll(
+    @Query() filter: JobApplicationFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findAllApplications(filter, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
@@ -213,8 +247,9 @@ export class JobApplicationController {
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findOneApplication(id, lang);
+    const data = await this.service.findOneApplication(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 
@@ -225,8 +260,9 @@ export class JobApplicationController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateJobApplicationDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.updateApplication(id, body, lang);
+    const data = await this.service.updateApplication(id, body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
@@ -236,8 +272,9 @@ export class JobApplicationController {
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    await this.service.softDeleteApplication(id, lang);
+    await this.service.softDeleteApplication(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
   }
 }

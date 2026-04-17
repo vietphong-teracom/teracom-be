@@ -14,6 +14,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public } from '../../decorators/public.decorator';
 import { Language } from '../../decorators/language.decorator';
+import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { ContactsService } from './contacts.service';
@@ -28,16 +29,24 @@ export class ContactsController {
   @Public()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Gửi form liên hệ (public)' })
-  async create(@Body() body: CreateContactDto, @Language() lang: string) {
-    const data = await this.service.create(body);
+  async create(
+    @Body() body: CreateContactDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.create(body, siteId);
     return buildSuccess(transMessage(lang, 'CONTACTS.SUBMITTED'), data);
   }
 
   @Get()
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Danh sách liên hệ (admin)' })
-  async findAll(@Query() filter: ContactFilterDto, @Language() lang: string) {
-    const pagination = await this.service.findAll(filter);
+  async findAll(
+    @Query() filter: ContactFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findAll(filter, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
@@ -47,8 +56,9 @@ export class ContactsController {
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findOne(id, lang);
+    const data = await this.service.findOne(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 
@@ -59,8 +69,9 @@ export class ContactsController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateContactDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.update(id, body, lang);
+    const data = await this.service.update(id, body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
@@ -71,8 +82,9 @@ export class ContactsController {
   async markAsRead(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.markAsRead(id, lang);
+    const data = await this.service.markAsRead(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
@@ -82,8 +94,9 @@ export class ContactsController {
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    await this.service.softDelete(id, lang);
+    await this.service.softDelete(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
   }
 }

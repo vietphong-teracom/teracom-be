@@ -46,11 +46,12 @@ export class NewsService extends BaseService {
 
   // ─── News ──────────────────────────────────────────────────────────────────
 
-  async findAll(filter: NewsFilterDto): Promise<PaginationResponseDto<News>> {
+  async findAll(filter: NewsFilterDto, siteId: number): Promise<PaginationResponseDto<News>> {
     const lang = filter.lang ?? 'vi';
     const query = this.newsRepo
       .createQueryBuilder('n')
-      .leftJoinAndSelect('n.translations', 't', 't.lang = :lang', { lang });
+      .leftJoinAndSelect('n.translations', 't', 't.lang = :lang', { lang })
+      .where('n.siteId = :siteId', { siteId });
 
     if (filter.status) {
       query.andWhere('n.status = :status', { status: filter.status });
@@ -77,7 +78,7 @@ export class NewsService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findOne(id: number, lang: string): Promise<News> {
+  async findOne(id: number, lang: string, siteId: number): Promise<News> {
     const news = await this.newsRepo
       .createQueryBuilder('n')
       .leftJoinAndSelect('n.translations', 't', 't.lang = :lang', { lang })
@@ -86,6 +87,7 @@ export class NewsService extends BaseService {
       .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
       .leftJoinAndSelect('n.tags', 'tag')
       .where('n.id = :id', { id })
+      .andWhere('n.siteId = :siteId', { siteId })
       .orderBy('b.order', 'ASC')
       .getOne();
 
@@ -95,7 +97,7 @@ export class NewsService extends BaseService {
     return news;
   }
 
-  async findBySlug(slug: string, lang: string): Promise<News> {
+  async findBySlug(slug: string, lang: string, siteId: number): Promise<News> {
     const translation = await this.translationRepo.findOne({
       where: { slug },
       relations: ['news'],
@@ -103,10 +105,10 @@ export class NewsService extends BaseService {
     if (!translation || !translation.news) {
       throw new NotFoundException(transMessage(lang, 'NEWS.NOT_FOUND'));
     }
-    return this.findOne(translation.news.id, lang);
+    return this.findOne(translation.news.id, lang, siteId);
   }
 
-  async create(dto: CreateNewsDto, lang: string): Promise<News> {
+  async create(dto: CreateNewsDto, lang: string, siteId: number): Promise<News> {
     for (const t of dto.translations) {
       const exists = await this.translationRepo.findOne({ where: { slug: t.slug } });
       if (exists) {
@@ -115,6 +117,7 @@ export class NewsService extends BaseService {
     }
 
     const news = this.newsRepo.create({
+      siteId,
       thumbnail: dto.thumbnail,
       status: dto.status,
       publishedAt: dto.publishedAt,
@@ -122,10 +125,14 @@ export class NewsService extends BaseService {
     });
 
     if (dto.categoryIds?.length) {
-      news.categories = await this.categoryRepo.find({ where: { id: In(dto.categoryIds) } });
+      news.categories = await this.categoryRepo.find({
+        where: { id: In(dto.categoryIds), siteId },
+      });
     }
     if (dto.tagIds?.length) {
-      news.tags = await this.tagRepo.find({ where: { id: In(dto.tagIds) } });
+      news.tags = await this.tagRepo.find({
+        where: { id: In(dto.tagIds), siteId },
+      });
     }
 
     const saved = await this.newsRepo.save(news);
@@ -144,12 +151,12 @@ export class NewsService extends BaseService {
       await this.blockRepo.save(blocks);
     }
 
-    return this.findOne(saved.id, lang);
+    return this.findOne(saved.id, lang, siteId);
   }
 
-  async update(id: number, dto: UpdateNewsDto, lang: string): Promise<News> {
+  async update(id: number, dto: UpdateNewsDto, lang: string, siteId: number): Promise<News> {
     const news = await this.newsRepo.findOne({
-      where: { id, deletedAt: null },
+      where: { id, siteId, deletedAt: null },
     });
     if (!news) {
       throw new NotFoundException(transMessage(lang, 'NEWS.NOT_FOUND'));
@@ -173,12 +180,12 @@ export class NewsService extends BaseService {
 
     if (dto.categoryIds !== undefined) {
       news.categories = dto.categoryIds.length
-        ? await this.categoryRepo.find({ where: { id: In(dto.categoryIds) } })
+        ? await this.categoryRepo.find({ where: { id: In(dto.categoryIds), siteId } })
         : [];
     }
     if (dto.tagIds !== undefined) {
       news.tags = dto.tagIds.length
-        ? await this.tagRepo.find({ where: { id: In(dto.tagIds) } })
+        ? await this.tagRepo.find({ where: { id: In(dto.tagIds), siteId } })
         : [];
     }
 
@@ -201,11 +208,11 @@ export class NewsService extends BaseService {
       await this.blockRepo.save(blocks);
     }
 
-    return this.findOne(id, lang);
+    return this.findOne(id, lang, siteId);
   }
 
-  async softDelete(id: number, lang: string): Promise<void> {
-    const news = await this.newsRepo.findOne({ where: { id, deletedAt: null } });
+  async softDelete(id: number, lang: string, siteId: number): Promise<void> {
+    const news = await this.newsRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!news) {
       throw new NotFoundException(transMessage(lang, 'NEWS.NOT_FOUND'));
     }
@@ -220,6 +227,7 @@ export class NewsService extends BaseService {
 
   async findPublishedList(
     filter: PublicNewsFilterDto,
+    siteId: number,
   ): Promise<PaginationResponseDto<News>> {
     const lang = filter.lang ?? 'vi';
     const query = this.newsRepo
@@ -228,6 +236,7 @@ export class NewsService extends BaseService {
       .leftJoinAndSelect('n.categories', 'cat')
       .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
       .leftJoinAndSelect('n.tags', 'tag')
+      .where('n.siteId = :siteId', { siteId })
       .andWhere('n.status = :status', { status: NewsStatus.PUBLISHED });
 
     if (filter.isFeatured !== undefined) {
@@ -250,15 +259,15 @@ export class NewsService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findPublishedOne(id: number, lang: string): Promise<News> {
-    const news = await this.findOne(id, lang);
+  async findPublishedOne(id: number, lang: string, siteId: number): Promise<News> {
+    const news = await this.findOne(id, lang, siteId);
     if (news.status !== NewsStatus.PUBLISHED) {
       throw new NotFoundException(transMessage(lang, 'NEWS.NOT_FOUND'));
     }
     return news;
   }
 
-  async findPublishedBySlug(slug: string, lang: string): Promise<News> {
+  async findPublishedBySlug(slug: string, lang: string, siteId: number): Promise<News> {
     const translation = await this.translationRepo.findOne({
       where: { slug },
       relations: ['news'],
@@ -266,18 +275,20 @@ export class NewsService extends BaseService {
     if (!translation?.news) {
       throw new NotFoundException(transMessage(lang, 'NEWS.NOT_FOUND'));
     }
-    return this.findPublishedOne(translation.news.id, lang);
+    return this.findPublishedOne(translation.news.id, lang, siteId);
   }
 
   // ─── Category ──────────────────────────────────────────────────────────────
 
   async findAllCategories(
     filter: NewsCategoryFilterDto,
+    siteId: number,
   ): Promise<PaginationResponseDto<NewsCategory>> {
     const lang = filter.lang ?? 'vi';
     const query = this.categoryRepo
       .createQueryBuilder('c')
-      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang });
+      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
+      .where('c.siteId = :siteId', { siteId });
 
     if (filter.parentId !== undefined) {
       query.andWhere('c.parentId = :parentId', { parentId: filter.parentId });
@@ -295,9 +306,9 @@ export class NewsService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findOneCategory(id: number, lang: string): Promise<NewsCategory> {
+  async findOneCategory(id: number, lang: string, siteId: number): Promise<NewsCategory> {
     const category = await this.categoryRepo.findOne({
-      where: { id, deletedAt: null },
+      where: { id, siteId, deletedAt: null },
       relations: ['translations', 'children', 'parent'],
     });
     if (!category) {
@@ -306,7 +317,7 @@ export class NewsService extends BaseService {
     return category;
   }
 
-  async createCategory(dto: CreateNewsCategoryDto, lang: string): Promise<NewsCategory> {
+  async createCategory(dto: CreateNewsCategoryDto, lang: string, siteId: number): Promise<NewsCategory> {
     for (const t of dto.translations) {
       const exists = await this.categoryTranslationRepo.findOne({ where: { slug: t.slug } });
       if (exists) {
@@ -315,6 +326,7 @@ export class NewsService extends BaseService {
     }
 
     const category = this.categoryRepo.create({
+      siteId,
       parentId: dto.parentId,
       order: dto.order ?? 0,
     });
@@ -325,15 +337,16 @@ export class NewsService extends BaseService {
     );
     await this.categoryTranslationRepo.save(translations);
 
-    return this.findOneCategory(saved.id, lang);
+    return this.findOneCategory(saved.id, lang, siteId);
   }
 
   async updateCategory(
     id: number,
     dto: UpdateNewsCategoryDto,
     lang: string,
+    siteId: number,
   ): Promise<NewsCategory> {
-    const category = await this.categoryRepo.findOne({ where: { id, deletedAt: null } });
+    const category = await this.categoryRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!category) {
       throw new NotFoundException(transMessage(lang, 'NEWS.CATEGORY_NOT_FOUND'));
     }
@@ -362,11 +375,11 @@ export class NewsService extends BaseService {
       }
     }
 
-    return this.findOneCategory(id, lang);
+    return this.findOneCategory(id, lang, siteId);
   }
 
-  async softDeleteCategory(id: number, lang: string): Promise<void> {
-    const category = await this.categoryRepo.findOne({ where: { id, deletedAt: null } });
+  async softDeleteCategory(id: number, lang: string, siteId: number): Promise<void> {
+    const category = await this.categoryRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!category) {
       throw new NotFoundException(transMessage(lang, 'NEWS.CATEGORY_NOT_FOUND'));
     }
@@ -375,9 +388,10 @@ export class NewsService extends BaseService {
 
   // ─── Tag ───────────────────────────────────────────────────────────────────
 
-  async findAllTags(filter: NewsTagFilterDto): Promise<PaginationResponseDto<NewsTag>> {
+  async findAllTags(filter: NewsTagFilterDto, siteId: number): Promise<PaginationResponseDto<NewsTag>> {
     const query = this.tagRepo
-      .createQueryBuilder('t');
+      .createQueryBuilder('t')
+      .where('t.siteId = :siteId', { siteId });
 
     if (filter.search) {
       query.andWhere(
@@ -395,27 +409,27 @@ export class NewsService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findOneTag(id: number, lang: string): Promise<NewsTag> {
-    const tag = await this.tagRepo.findOne({ where: { id, deletedAt: null } });
+  async findOneTag(id: number, lang: string, siteId: number): Promise<NewsTag> {
+    const tag = await this.tagRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!tag) {
       throw new NotFoundException(transMessage(lang, 'NEWS.TAG_NOT_FOUND'));
     }
     return tag;
   }
 
-  async createTag(dto: CreateNewsTagDto, lang: string): Promise<NewsTag> {
-    const exists = await this.tagRepo.findOne({ where: { slug: dto.slug, deletedAt: null } });
+  async createTag(dto: CreateNewsTagDto, lang: string, siteId: number): Promise<NewsTag> {
+    const exists = await this.tagRepo.findOne({ where: { slug: dto.slug, siteId, deletedAt: null } });
     if (exists) {
       throw new BadRequestException(transMessage(lang, 'NEWS.TAG_ALREADY_EXISTS'));
     }
-    const tag = this.tagRepo.create(dto);
+    const tag = this.tagRepo.create({ ...dto, siteId });
     return this.tagRepo.save(tag);
   }
 
-  async updateTag(id: number, dto: UpdateNewsTagDto, lang: string): Promise<NewsTag> {
-    const tag = await this.findOneTag(id, lang);
+  async updateTag(id: number, dto: UpdateNewsTagDto, lang: string, siteId: number): Promise<NewsTag> {
+    const tag = await this.findOneTag(id, lang, siteId);
     if (dto.slug && dto.slug !== tag.slug) {
-      const exists = await this.tagRepo.findOne({ where: { slug: dto.slug, deletedAt: null } });
+      const exists = await this.tagRepo.findOne({ where: { slug: dto.slug, siteId, deletedAt: null } });
       if (exists) {
         throw new BadRequestException(transMessage(lang, 'NEWS.TAG_ALREADY_EXISTS'));
       }
@@ -424,8 +438,8 @@ export class NewsService extends BaseService {
     return this.tagRepo.save(tag);
   }
 
-  async softDeleteTag(id: number, lang: string): Promise<void> {
-    await this.findOneTag(id, lang);
+  async softDeleteTag(id: number, lang: string, siteId: number): Promise<void> {
+    await this.findOneTag(id, lang, siteId);
     await this.tagRepo.softDelete(id);
   }
 }

@@ -40,18 +40,19 @@ export class CareersService extends BaseService {
 
   // ─── Career Category ───────────────────────────────────────────────────────
 
-  async findAllCategories(lang = 'vi'): Promise<CareerCategory[]> {
+  async findAllCategories(lang = 'vi', siteId: number): Promise<CareerCategory[]> {
     return this.categoryRepo
       .createQueryBuilder('c')
       .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
-      .where('c.deleted_at IS NULL')
+      .where('c.siteId = :siteId', { siteId })
+      .andWhere('c.deleted_at IS NULL')
       .orderBy('c.order', 'ASC')
       .getMany();
   }
 
-  async findOneCategory(id: number, lang: string): Promise<CareerCategory> {
+  async findOneCategory(id: number, lang: string, siteId: number): Promise<CareerCategory> {
     const category = await this.categoryRepo.findOne({
-      where: { id, deletedAt: null },
+      where: { id, siteId, deletedAt: null },
       relations: ['translations'],
     });
     if (!category) {
@@ -60,25 +61,25 @@ export class CareersService extends BaseService {
     return category;
   }
 
-  async createCategory(dto: CreateCareerCategoryDto, lang: string): Promise<CareerCategory> {
+  async createCategory(dto: CreateCareerCategoryDto, lang: string, siteId: number): Promise<CareerCategory> {
     for (const t of dto.translations) {
       const exists = await this.categoryTranslationRepo.findOne({ where: { slug: t.slug } });
       if (exists) {
         throw new BadRequestException(transMessage(lang, 'CAREERS.CATEGORY_ALREADY_EXISTS'));
       }
     }
-    const category = this.categoryRepo.create({ order: dto.order ?? 0 });
+    const category = this.categoryRepo.create({ siteId, order: dto.order ?? 0 });
     const saved = await this.categoryRepo.save(category);
 
     const translations = dto.translations.map((t) =>
       this.categoryTranslationRepo.create({ ...t, categoryId: saved.id }),
     );
     await this.categoryTranslationRepo.save(translations);
-    return this.findOneCategory(saved.id, lang);
+    return this.findOneCategory(saved.id, lang, siteId);
   }
 
-  async updateCategory(id: number, dto: UpdateCareerCategoryDto, lang: string): Promise<CareerCategory> {
-    const category = await this.categoryRepo.findOne({ where: { id, deletedAt: null } });
+  async updateCategory(id: number, dto: UpdateCareerCategoryDto, lang: string, siteId: number): Promise<CareerCategory> {
+    const category = await this.categoryRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!category) {
       throw new NotFoundException(transMessage(lang, 'CAREERS.CATEGORY_NOT_FOUND'));
     }
@@ -98,11 +99,11 @@ export class CareersService extends BaseService {
       category.order = dto.order;
       await this.categoryRepo.save(category);
     }
-    return this.findOneCategory(id, lang);
+    return this.findOneCategory(id, lang, siteId);
   }
 
-  async softDeleteCategory(id: number, lang: string): Promise<void> {
-    const category = await this.categoryRepo.findOne({ where: { id, deletedAt: null } });
+  async softDeleteCategory(id: number, lang: string, siteId: number): Promise<void> {
+    const category = await this.categoryRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!category) {
       throw new NotFoundException(transMessage(lang, 'CAREERS.CATEGORY_NOT_FOUND'));
     }
@@ -111,14 +112,15 @@ export class CareersService extends BaseService {
 
   // ─── Career ────────────────────────────────────────────────────────────────
 
-  async findAll(filter: CareerFilterDto): Promise<PaginationResponseDto<Career>> {
+  async findAll(filter: CareerFilterDto, siteId: number): Promise<PaginationResponseDto<Career>> {
     const lang = filter.lang ?? 'vi';
     const query = this.careerRepo
       .createQueryBuilder('c')
       .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
       .leftJoinAndSelect('c.category', 'cat')
       .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
-      .where('c.deleted_at IS NULL');
+      .where('c.siteId = :siteId', { siteId })
+      .andWhere('c.deleted_at IS NULL');
 
     if (filter.status) {
       query.andWhere('c.status = :status', { status: filter.status });
@@ -146,13 +148,14 @@ export class CareersService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findOne(id: number, lang: string): Promise<Career> {
+  async findOne(id: number, lang: string, siteId: number): Promise<Career> {
     const career = await this.careerRepo
       .createQueryBuilder('c')
       .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
       .leftJoinAndSelect('c.category', 'cat')
       .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
       .where('c.id = :id', { id })
+      .andWhere('c.siteId = :siteId', { siteId })
       .andWhere('c.deleted_at IS NULL')
       .getOne();
 
@@ -162,7 +165,7 @@ export class CareersService extends BaseService {
     return career;
   }
 
-  async findBySlug(slug: string, lang: string): Promise<Career> {
+  async findBySlug(slug: string, lang: string, siteId: number): Promise<Career> {
     const translation = await this.translationRepo.findOne({
       where: { slug },
       relations: ['career'],
@@ -170,10 +173,10 @@ export class CareersService extends BaseService {
     if (!translation?.career) {
       throw new NotFoundException(transMessage(lang, 'CAREERS.NOT_FOUND'));
     }
-    return this.findOne(translation.career.id, lang);
+    return this.findOne(translation.career.id, lang, siteId);
   }
 
-  async create(dto: CreateCareerDto, lang: string): Promise<Career> {
+  async create(dto: CreateCareerDto, lang: string, siteId: number): Promise<Career> {
     for (const t of dto.translations) {
       const exists = await this.translationRepo.findOne({ where: { slug: t.slug } });
       if (exists) {
@@ -181,7 +184,17 @@ export class CareersService extends BaseService {
       }
     }
 
+    if (dto.categoryId) {
+      const category = await this.categoryRepo.findOne({
+        where: { id: dto.categoryId, siteId, deletedAt: null },
+      });
+      if (!category) {
+        throw new BadRequestException(transMessage(lang, 'CAREERS.CATEGORY_NOT_FOUND'));
+      }
+    }
+
     const career = this.careerRepo.create({
+      siteId,
       categoryId: dto.categoryId,
       status: dto.status,
       jobType: dto.jobType,
@@ -199,13 +212,22 @@ export class CareersService extends BaseService {
     );
     await this.translationRepo.save(translations);
 
-    return this.findOne(saved.id, lang);
+    return this.findOne(saved.id, lang, siteId);
   }
 
-  async update(id: number, dto: UpdateCareerDto, lang: string): Promise<Career> {
-    const career = await this.careerRepo.findOne({ where: { id, deletedAt: null } });
+  async update(id: number, dto: UpdateCareerDto, lang: string, siteId: number): Promise<Career> {
+    const career = await this.careerRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!career) {
       throw new NotFoundException(transMessage(lang, 'CAREERS.NOT_FOUND'));
+    }
+
+    if (dto.categoryId && dto.categoryId !== career.categoryId) {
+      const category = await this.categoryRepo.findOne({
+        where: { id: dto.categoryId, siteId, deletedAt: null },
+      });
+      if (!category) {
+        throw new BadRequestException(transMessage(lang, 'CAREERS.CATEGORY_NOT_FOUND'));
+      }
     }
 
     if (dto.translations?.length) {
@@ -234,11 +256,11 @@ export class CareersService extends BaseService {
     });
     await this.careerRepo.save(career);
 
-    return this.findOne(id, lang);
+    return this.findOne(id, lang, siteId);
   }
 
-  async softDelete(id: number, lang: string): Promise<void> {
-    const career = await this.careerRepo.findOne({ where: { id, deletedAt: null } });
+  async softDelete(id: number, lang: string, siteId: number): Promise<void> {
+    const career = await this.careerRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!career) {
       throw new NotFoundException(transMessage(lang, 'CAREERS.NOT_FOUND'));
     }
@@ -247,12 +269,13 @@ export class CareersService extends BaseService {
 
   // ─── Job Application ───────────────────────────────────────────────────────
 
-  async findAllApplications(filter: JobApplicationFilterDto): Promise<PaginationResponseDto<JobApplication>> {
+  async findAllApplications(filter: JobApplicationFilterDto, siteId: number): Promise<PaginationResponseDto<JobApplication>> {
     const query = this.applicationRepo
       .createQueryBuilder('a')
       .leftJoinAndSelect('a.career', 'c')
       .leftJoinAndSelect('c.translations', 't', "t.lang = 'vi'")
-      .where('a.deleted_at IS NULL');
+      .where('a.siteId = :siteId', { siteId })
+      .andWhere('a.deleted_at IS NULL');
 
     if (filter.status) {
       query.andWhere('a.status = :status', { status: filter.status });
@@ -276,9 +299,9 @@ export class CareersService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findOneApplication(id: number, lang: string): Promise<JobApplication> {
+  async findOneApplication(id: number, lang: string, siteId: number): Promise<JobApplication> {
     const application = await this.applicationRepo.findOne({
-      where: { id, deletedAt: null },
+      where: { id, siteId, deletedAt: null },
       relations: ['career', 'career.translations'],
     });
     if (!application) {
@@ -287,25 +310,27 @@ export class CareersService extends BaseService {
     return application;
   }
 
-  async createApplication(dto: CreateJobApplicationDto, lang: string): Promise<JobApplication> {
+  async createApplication(dto: CreateJobApplicationDto, lang: string, siteId: number): Promise<JobApplication> {
     if (dto.careerId) {
-      const career = await this.careerRepo.findOne({ where: { id: dto.careerId, deletedAt: null } });
+      const career = await this.careerRepo.findOne({
+        where: { id: dto.careerId, siteId, deletedAt: null },
+      });
       if (!career) {
         throw new NotFoundException(transMessage(lang, 'CAREERS.NOT_FOUND'));
       }
     }
-    const application = this.applicationRepo.create(dto);
+    const application = this.applicationRepo.create({ ...dto, siteId });
     return this.applicationRepo.save(application);
   }
 
-  async updateApplication(id: number, dto: UpdateJobApplicationDto, lang: string): Promise<JobApplication> {
-    const application = await this.findOneApplication(id, lang);
+  async updateApplication(id: number, dto: UpdateJobApplicationDto, lang: string, siteId: number): Promise<JobApplication> {
+    const application = await this.findOneApplication(id, lang, siteId);
     Object.assign(application, dto);
     return this.applicationRepo.save(application);
   }
 
-  async softDeleteApplication(id: number, lang: string): Promise<void> {
-    await this.findOneApplication(id, lang);
+  async softDeleteApplication(id: number, lang: string, siteId: number): Promise<void> {
+    await this.findOneApplication(id, lang, siteId);
     await this.applicationRepo.softDelete(id);
   }
 }

@@ -14,6 +14,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
 import { Public } from '../../decorators/public.decorator';
+import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { CertificationsService } from './certifications.service';
@@ -37,23 +38,35 @@ export class CertificationCategoryController {
 
   @Get()
   @ApiOperation({ summary: 'Danh sách danh mục chứng chỉ' })
-  async findAll(@Query() filter: CertificationCategoryFilterDto, @Language() lang: string) {
-    const pagination = await this.service.findAllCategories(filter);
+  async findAll(
+    @Query() filter: CertificationCategoryFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findAllCategories(filter, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Lấy danh mục theo ID' })
-  async findOne(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
-    const data = await this.service.findOneCategory(id, lang);
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findOneCategory(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo danh mục mới' })
-  async create(@Body() body: CreateCertificationCategoryDto, @Language() lang: string) {
-    const data = await this.service.createCategory(body, lang);
+  async create(
+    @Body() body: CreateCertificationCategoryDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.createCategory(body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
   }
 
@@ -63,15 +76,20 @@ export class CertificationCategoryController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateCertificationCategoryDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.updateCategory(id, body, lang);
+    const data = await this.service.updateCategory(id, body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
   @Delete(':id')
   @ApiOperation({ summary: 'Xóa mềm danh mục' })
-  async remove(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
-    await this.service.softDeleteCategory(id, lang);
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    await this.service.softDeleteCategory(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
   }
 }
@@ -86,23 +104,35 @@ export class CertificationsController {
 
   @Get()
   @ApiOperation({ summary: 'Danh sách chứng chỉ (có phân trang, lọc)' })
-  async findAll(@Query() filter: CertificationFilterDto, @Language() lang: string) {
-    const pagination = await this.service.findAll(filter);
+  async findAll(
+    @Query() filter: CertificationFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findAll(filter, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Lấy chứng chỉ theo ID' })
-  async findOne(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
-    const data = await this.service.findOne(id, lang);
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findOne(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo chứng chỉ mới' })
-  async create(@Body() body: CreateCertificationDto, @Language() lang: string) {
-    const data = await this.service.create(body, lang);
+  async create(
+    @Body() body: CreateCertificationDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.create(body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
   }
 
@@ -112,15 +142,20 @@ export class CertificationsController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateCertificationDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.update(id, body, lang);
+    const data = await this.service.update(id, body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
   @Delete(':id')
   @ApiOperation({ summary: 'Xóa mềm chứng chỉ' })
-  async remove(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
-    await this.service.softDelete(id, lang);
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    await this.service.softDelete(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
   }
 }
@@ -135,8 +170,12 @@ export class PublicCertificationsController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách chứng chỉ nhóm theo danh mục (dành cho website)' })
-  async findGrouped(@Query() filter: PublicCertificationFilterDto, @Language() lang: string) {
-    const data = await this.service.findPublicGroupedByCategory(filter);
+  async findGrouped(
+    @Query() filter: PublicCertificationFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findPublicGroupedByCategory(filter, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 }

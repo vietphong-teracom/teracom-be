@@ -14,6 +14,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
 import { Public } from '../../decorators/public.decorator';
+import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { LeadershipService } from './leadership.service';
@@ -34,8 +35,12 @@ export class LeadershipController {
 
   @Get()
   @ApiOperation({ summary: 'Danh sách ban lãnh đạo (admin)' })
-  async findAll(@Query() filter: LeadershipFilterDto, @Language() lang: string) {
-    const pagination = await this.service.findAll(filter);
+  async findAll(
+    @Query() filter: LeadershipFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findAll(filter, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
@@ -44,16 +49,21 @@ export class LeadershipController {
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findOne(id, lang);
+    const data = await this.service.findOne(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Thêm thành viên ban lãnh đạo' })
-  async create(@Body() body: CreateLeadershipDto, @Language() lang: string) {
-    const data = await this.service.create(body, lang);
+  async create(
+    @Body() body: CreateLeadershipDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.create(body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
   }
 
@@ -63,8 +73,9 @@ export class LeadershipController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateLeadershipDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.update(id, body, lang);
+    const data = await this.service.update(id, body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
@@ -74,8 +85,9 @@ export class LeadershipController {
     @Param('id', ParseIntPipe) id: number,
     @Body('order', ParseIntPipe) order: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.updateOrder(id, order, lang);
+    const data = await this.service.updateOrder(id, order, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
@@ -84,8 +96,9 @@ export class LeadershipController {
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    await this.service.softDelete(id, lang);
+    await this.service.softDelete(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
   }
 }
@@ -100,8 +113,12 @@ export class PublicLeadershipController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách ban lãnh đạo (website) – chỉ trả active, sắp theo order' })
-  async findAll(@Query() filter: PublicLeadershipFilterDto, @Language() lang: string) {
-    const pagination = await this.service.findPublicList(filter);
+  async findAll(
+    @Query() filter: PublicLeadershipFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findPublicList(filter, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
@@ -111,8 +128,9 @@ export class PublicLeadershipController {
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findPublicOne(id, lang);
+    const data = await this.service.findPublicOne(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 }

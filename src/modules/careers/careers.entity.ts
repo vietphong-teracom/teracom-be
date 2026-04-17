@@ -10,6 +10,7 @@ import {
 import { BaseEntity } from '../../base/base.entity';
 import { ApplicationStatus, CareerStatus, JobType } from './careers.enum';
 import { CareerCategory } from './career-category.entity';
+import { Site } from '../sites/sites.entity';
 
 // ─── Career (Job Position) ────────────────────────────────────────────────────
 
@@ -17,6 +18,13 @@ import { CareerCategory } from './career-category.entity';
 export class Career extends BaseEntity {
   @PrimaryGeneratedColumn('increment')
   id: number;
+
+  @Column({ name: 'site_id', type: 'int' })
+  siteId: number;
+
+  @ManyToOne(() => Site)
+  @JoinColumn({ name: 'site_id' })
+  site: Site;
 
   @Column({ name: 'category_id', type: 'int', nullable: true })
   categoryId: number;
@@ -118,6 +126,13 @@ export class CareerTranslation {
 export class JobApplication extends BaseEntity {
   @PrimaryGeneratedColumn('increment')
   id: number;
+
+  @Column({ name: 'site_id', type: 'int' })
+  siteId: number;
+
+  @ManyToOne(() => Site)
+  @JoinColumn({ name: 'site_id' })
+  site: Site;
 
   @Column({ name: 'career_id', type: 'int', nullable: true })
   careerId: number;

@@ -30,11 +30,12 @@ export class LeadershipService extends BaseService {
 
   // ─── Admin ─────────────────────────────────────────────────────────────────
 
-  async findAll(filter: LeadershipFilterDto): Promise<PaginationResponseDto<Leadership>> {
+  async findAll(filter: LeadershipFilterDto, siteId: number): Promise<PaginationResponseDto<Leadership>> {
     const lang = filter.lang ?? 'vi';
     const query = this.repo
       .createQueryBuilder('l')
-      .leftJoinAndSelect('l.translations', 't', 't.lang = :lang', { lang });
+      .leftJoinAndSelect('l.translations', 't', 't.lang = :lang', { lang })
+      .where('l.siteId = :siteId', { siteId });
 
     if (filter.status) {
       query.andWhere('l.status = :status', { status: filter.status });
@@ -53,11 +54,12 @@ export class LeadershipService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findOne(id: number, lang: string): Promise<Leadership> {
+  async findOne(id: number, lang: string, siteId: number): Promise<Leadership> {
     const member = await this.repo
       .createQueryBuilder('l')
       .leftJoinAndSelect('l.translations', 't', 't.lang = :lang', { lang })
       .where('l.id = :id', { id })
+      .andWhere('l.siteId = :siteId', { siteId })
       .getOne();
 
     if (!member) {
@@ -66,8 +68,9 @@ export class LeadershipService extends BaseService {
     return member;
   }
 
-  async create(dto: CreateLeadershipDto, lang: string): Promise<Leadership> {
+  async create(dto: CreateLeadershipDto, lang: string, siteId: number): Promise<Leadership> {
     const member = this.repo.create({
+      siteId,
       avatar: dto.avatar,
       order: dto.order ?? 0,
       isFeature: dto.isFeature ?? false,
@@ -76,7 +79,6 @@ export class LeadershipService extends BaseService {
     const saved = await this.repo.save(member);
 
     if (dto.translations?.length) {
-      // Check for duplicate lang in same create request
       const langs = dto.translations.map((t) => t.lang);
       if (new Set(langs).size !== langs.length) {
         throw new BadRequestException(transMessage(lang, 'LEADERSHIP.ALREADY_EXISTS'));
@@ -88,11 +90,11 @@ export class LeadershipService extends BaseService {
       await this.translationRepo.save(translations);
     }
 
-    return this.findOne(saved.id, lang);
+    return this.findOne(saved.id, lang, siteId);
   }
 
-  async update(id: number, dto: UpdateLeadershipDto, lang: string): Promise<Leadership> {
-    const member = await this.repo.findOne({ where: { id, deletedAt: null } });
+  async update(id: number, dto: UpdateLeadershipDto, lang: string, siteId: number): Promise<Leadership> {
+    const member = await this.repo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!member) {
       throw new NotFoundException(transMessage(lang, 'LEADERSHIP.NOT_FOUND'));
     }
@@ -114,34 +116,35 @@ export class LeadershipService extends BaseService {
       }
     }
 
-    return this.findOne(id, lang);
+    return this.findOne(id, lang, siteId);
   }
 
-  async softDelete(id: number, lang: string): Promise<void> {
-    const member = await this.repo.findOne({ where: { id, deletedAt: null } });
+  async softDelete(id: number, lang: string, siteId: number): Promise<void> {
+    const member = await this.repo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!member) {
       throw new NotFoundException(transMessage(lang, 'LEADERSHIP.NOT_FOUND'));
     }
     await this.repo.softDelete(id);
   }
 
-  async updateOrder(id: number, order: number, lang: string): Promise<Leadership> {
-    const member = await this.repo.findOne({ where: { id, deletedAt: null } });
+  async updateOrder(id: number, order: number, lang: string, siteId: number): Promise<Leadership> {
+    const member = await this.repo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!member) {
       throw new NotFoundException(transMessage(lang, 'LEADERSHIP.NOT_FOUND'));
     }
     member.order = order;
     await this.repo.save(member);
-    return this.findOne(id, lang);
+    return this.findOne(id, lang, siteId);
   }
 
   // ─── Public (website) ──────────────────────────────────────────────────────
 
-  async findPublicList(filter: PublicLeadershipFilterDto): Promise<PaginationResponseDto<Leadership>> {
+  async findPublicList(filter: PublicLeadershipFilterDto, siteId: number): Promise<PaginationResponseDto<Leadership>> {
     const lang = filter.lang ?? 'vi';
     const query = this.repo
       .createQueryBuilder('l')
       .leftJoinAndSelect('l.translations', 't', 't.lang = :lang', { lang })
+      .where('l.siteId = :siteId', { siteId })
       .andWhere('l.status = :status', { status: LeadershipStatus.ACTIVE });
 
     if (filter.isFeature !== undefined) {
@@ -158,11 +161,12 @@ export class LeadershipService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit ?? 100);
   }
 
-  async findPublicOne(id: number, lang: string): Promise<Leadership> {
+  async findPublicOne(id: number, lang: string, siteId: number): Promise<Leadership> {
     const member = await this.repo
       .createQueryBuilder('l')
       .leftJoinAndSelect('l.translations', 't', 't.lang = :lang', { lang })
       .where('l.id = :id', { id })
+      .andWhere('l.siteId = :siteId', { siteId })
       .andWhere('l.status = :status', { status: LeadershipStatus.ACTIVE })
       .getOne();
 

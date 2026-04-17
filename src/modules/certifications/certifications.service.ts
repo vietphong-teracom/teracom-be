@@ -39,11 +39,13 @@ export class CertificationsService extends BaseService {
 
   async findAllCategories(
     filter: CertificationCategoryFilterDto,
+    siteId: number,
   ): Promise<PaginationResponseDto<CertificationCategory>> {
     const lang = filter.lang ?? 'vi';
     const query = this.categoryRepo
       .createQueryBuilder('c')
-      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang });
+      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
+      .where('c.siteId = :siteId', { siteId });
 
     if (filter.isActive !== undefined) {
       query.andWhere('c.isActive = :isActive', { isActive: filter.isActive });
@@ -62,9 +64,9 @@ export class CertificationsService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findOneCategory(id: number, lang: string): Promise<CertificationCategory> {
+  async findOneCategory(id: number, lang: string, siteId: number): Promise<CertificationCategory> {
     const category = await this.categoryRepo.findOne({
-      where: { id, deletedAt: null },
+      where: { id, siteId, deletedAt: null },
       relations: ['translations'],
     });
     if (!category) {
@@ -76,8 +78,10 @@ export class CertificationsService extends BaseService {
   async createCategory(
     dto: CreateCertificationCategoryDto,
     lang: string,
+    siteId: number,
   ): Promise<CertificationCategory> {
     const category = this.categoryRepo.create({
+      siteId,
       order: dto.order ?? 0,
       isActive: dto.isActive ?? true,
     });
@@ -88,15 +92,16 @@ export class CertificationsService extends BaseService {
     );
     await this.categoryTranslationRepo.save(translations);
 
-    return this.findOneCategory(saved.id, lang);
+    return this.findOneCategory(saved.id, lang, siteId);
   }
 
   async updateCategory(
     id: number,
     dto: UpdateCertificationCategoryDto,
     lang: string,
+    siteId: number,
   ): Promise<CertificationCategory> {
-    const category = await this.categoryRepo.findOne({ where: { id, deletedAt: null } });
+    const category = await this.categoryRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!category) {
       throw new NotFoundException(transMessage(lang, 'CERTIFICATIONS.CATEGORY_NOT_FOUND'));
     }
@@ -116,11 +121,11 @@ export class CertificationsService extends BaseService {
       }
     }
 
-    return this.findOneCategory(id, lang);
+    return this.findOneCategory(id, lang, siteId);
   }
 
-  async softDeleteCategory(id: number, lang: string): Promise<void> {
-    const category = await this.categoryRepo.findOne({ where: { id, deletedAt: null } });
+  async softDeleteCategory(id: number, lang: string, siteId: number): Promise<void> {
+    const category = await this.categoryRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!category) {
       throw new NotFoundException(transMessage(lang, 'CERTIFICATIONS.CATEGORY_NOT_FOUND'));
     }
@@ -131,13 +136,15 @@ export class CertificationsService extends BaseService {
 
   async findAll(
     filter: CertificationFilterDto,
+    siteId: number,
   ): Promise<PaginationResponseDto<Certification>> {
     const lang = filter.lang ?? 'vi';
     const query = this.certificationRepo
       .createQueryBuilder('c')
       .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
       .leftJoinAndSelect('c.category', 'cat')
-      .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang });
+      .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
+      .where('c.siteId = :siteId', { siteId });
 
     if (filter.categoryId) {
       query.andWhere('c.categoryId = :categoryId', { categoryId: filter.categoryId });
@@ -159,13 +166,14 @@ export class CertificationsService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findOne(id: number, lang: string): Promise<Certification> {
+  async findOne(id: number, lang: string, siteId: number): Promise<Certification> {
     const certification = await this.certificationRepo
       .createQueryBuilder('c')
       .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
       .leftJoinAndSelect('c.category', 'cat')
       .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
       .where('c.id = :id', { id })
+      .andWhere('c.siteId = :siteId', { siteId })
       .getOne();
 
     if (!certification) {
@@ -174,15 +182,16 @@ export class CertificationsService extends BaseService {
     return certification;
   }
 
-  async create(dto: CreateCertificationDto, lang: string): Promise<Certification> {
+  async create(dto: CreateCertificationDto, lang: string, siteId: number): Promise<Certification> {
     const category = await this.categoryRepo.findOne({
-      where: { id: dto.categoryId, deletedAt: null },
+      where: { id: dto.categoryId, siteId, deletedAt: null },
     });
     if (!category) {
       throw new BadRequestException(transMessage(lang, 'CERTIFICATIONS.CATEGORY_NOT_FOUND'));
     }
 
     const certification = this.certificationRepo.create({
+      siteId,
       categoryId: dto.categoryId,
       logo: dto.logo,
       order: dto.order ?? 0,
@@ -195,18 +204,18 @@ export class CertificationsService extends BaseService {
     );
     await this.translationRepo.save(translations);
 
-    return this.findOne(saved.id, lang);
+    return this.findOne(saved.id, lang, siteId);
   }
 
-  async update(id: number, dto: UpdateCertificationDto, lang: string): Promise<Certification> {
-    const certification = await this.certificationRepo.findOne({ where: { id, deletedAt: null } });
+  async update(id: number, dto: UpdateCertificationDto, lang: string, siteId: number): Promise<Certification> {
+    const certification = await this.certificationRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!certification) {
       throw new NotFoundException(transMessage(lang, 'CERTIFICATIONS.NOT_FOUND'));
     }
 
     if (dto.categoryId && dto.categoryId !== certification.categoryId) {
       const category = await this.categoryRepo.findOne({
-        where: { id: dto.categoryId, deletedAt: null },
+        where: { id: dto.categoryId, siteId, deletedAt: null },
       });
       if (!category) {
         throw new BadRequestException(transMessage(lang, 'CERTIFICATIONS.CATEGORY_NOT_FOUND'));
@@ -230,11 +239,11 @@ export class CertificationsService extends BaseService {
       }
     }
 
-    return this.findOne(id, lang);
+    return this.findOne(id, lang, siteId);
   }
 
-  async softDelete(id: number, lang: string): Promise<void> {
-    const certification = await this.certificationRepo.findOne({ where: { id, deletedAt: null } });
+  async softDelete(id: number, lang: string, siteId: number): Promise<void> {
+    const certification = await this.certificationRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!certification) {
       throw new NotFoundException(transMessage(lang, 'CERTIFICATIONS.NOT_FOUND'));
     }
@@ -245,14 +254,16 @@ export class CertificationsService extends BaseService {
 
   async findPublicGroupedByCategory(
     filter: PublicCertificationFilterDto,
+    siteId: number,
   ): Promise<CertificationCategory[]> {
     const lang = filter.lang ?? 'vi';
     const query = this.categoryRepo
       .createQueryBuilder('c')
       .leftJoinAndSelect('c.translations', 'ct', 'ct.lang = :lang', { lang })
-      .leftJoinAndSelect('c.certifications', 'cert', 'cert.isActive = true AND cert.deletedAt IS NULL')
+      .leftJoinAndSelect('c.certifications', 'cert', 'cert.isActive = true AND cert.deletedAt IS NULL AND cert.siteId = :siteId', { siteId })
       .leftJoinAndSelect('cert.translations', 't', 't.lang = :lang', { lang })
-      .where('c.isActive = true')
+      .where('c.siteId = :siteId', { siteId })
+      .andWhere('c.isActive = true')
       .andWhere('c.deletedAt IS NULL');
 
     if (filter.categoryId) {

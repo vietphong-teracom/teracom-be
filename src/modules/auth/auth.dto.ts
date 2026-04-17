@@ -59,6 +59,18 @@ export class AuthUserDto {
   fullName: string;
 }
 
+/** Thông tin site user có thể truy cập */
+export class AccessibleSiteDto {
+  @ApiProperty()
+  id: number;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+}
+
 /** Response cho login — gồm cả thông tin user */
 export class LoginResponseDto {
   @ApiProperty()
@@ -69,6 +81,9 @@ export class LoginResponseDto {
 
   @ApiProperty({ type: () => AuthUserDto })
   user: AuthUserDto;
+
+  @ApiProperty({ type: () => [AccessibleSiteDto] })
+  accessibleSites: AccessibleSiteDto[];
 }
 
 /** Response cho refresh — chỉ cấp lại tokens */

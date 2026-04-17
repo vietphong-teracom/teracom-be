@@ -14,6 +14,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
 import { Public } from '../../decorators/public.decorator';
+import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { NewsService } from './news.service';
@@ -40,15 +41,23 @@ export class NewsController {
 
   @Get()
   @ApiOperation({ summary: 'Danh sách bài viết (có phân trang, lọc)' })
-  async findAll(@Query() filter: NewsFilterDto, @Language() lang: string) {
-    const pagination = await this.service.findAll(filter);
+  async findAll(
+    @Query() filter: NewsFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findAll(filter, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
   @Get('by-slug/:slug')
   @ApiOperation({ summary: 'Lấy bài viết theo slug (SEO URL)' })
-  async findBySlug(@Param('slug') slug: string, @Language() lang: string) {
-    const data = await this.service.findBySlug(slug, lang);
+  async findBySlug(
+    @Param('slug') slug: string,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findBySlug(slug, lang, siteId);
     await this.service.incrementViewCount(data.id);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
@@ -58,16 +67,21 @@ export class NewsController {
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findOne(id, lang);
+    const data = await this.service.findOne(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo bài viết mới' })
-  async create(@Body() body: CreateNewsDto, @Language() lang: string) {
-    const data = await this.service.create(body, lang);
+  async create(
+    @Body() body: CreateNewsDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.create(body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
   }
 
@@ -77,8 +91,9 @@ export class NewsController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateNewsDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.update(id, body, lang);
+    const data = await this.service.update(id, body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
@@ -87,8 +102,9 @@ export class NewsController {
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    await this.service.softDelete(id, lang);
+    await this.service.softDelete(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
   }
 }
@@ -104,8 +120,12 @@ export class NewsCategoryController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách danh mục' })
-  async findAll(@Query() filter: NewsCategoryFilterDto, @Language() lang: string) {
-    const pagination = await this.service.findAllCategories(filter);
+  async findAll(
+    @Query() filter: NewsCategoryFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findAllCategories(filter, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
@@ -115,16 +135,21 @@ export class NewsCategoryController {
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findOneCategory(id, lang);
+    const data = await this.service.findOneCategory(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo danh mục mới' })
-  async create(@Body() body: CreateNewsCategoryDto, @Language() lang: string) {
-    const data = await this.service.createCategory(body, lang);
+  async create(
+    @Body() body: CreateNewsCategoryDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.createCategory(body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
   }
 
@@ -134,8 +159,9 @@ export class NewsCategoryController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateNewsCategoryDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.updateCategory(id, body, lang);
+    const data = await this.service.updateCategory(id, body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
@@ -144,8 +170,9 @@ export class NewsCategoryController {
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    await this.service.softDeleteCategory(id, lang);
+    await this.service.softDeleteCategory(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
   }
 }
@@ -161,8 +188,12 @@ export class NewsTagController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách thẻ' })
-  async findAll(@Query() filter: NewsTagFilterDto, @Language() lang: string) {
-    const pagination = await this.service.findAllTags(filter);
+  async findAll(
+    @Query() filter: NewsTagFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findAllTags(filter, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
@@ -172,16 +203,21 @@ export class NewsTagController {
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findOneTag(id, lang);
+    const data = await this.service.findOneTag(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo thẻ mới' })
-  async create(@Body() body: CreateNewsTagDto, @Language() lang: string) {
-    const data = await this.service.createTag(body, lang);
+  async create(
+    @Body() body: CreateNewsTagDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.createTag(body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
   }
 
@@ -191,8 +227,9 @@ export class NewsTagController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateNewsTagDto,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.updateTag(id, body, lang);
+    const data = await this.service.updateTag(id, body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
@@ -201,8 +238,9 @@ export class NewsTagController {
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    await this.service.softDeleteTag(id, lang);
+    await this.service.softDeleteTag(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
   }
 }
@@ -217,16 +255,24 @@ export class PublicNewsController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách bài viết đã xuất bản (dành cho website)' })
-  async findAll(@Query() filter: PublicNewsFilterDto, @Language() lang: string) {
-    const pagination = await this.service.findPublishedList(filter);
+  async findAll(
+    @Query() filter: PublicNewsFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findPublishedList(filter, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
   @Get('slug/:slug')
   @Public()
   @ApiOperation({ summary: 'Chi tiết bài viết theo slug (dành cho website)' })
-  async findBySlug(@Param('slug') slug: string, @Language() lang: string) {
-    const data = await this.service.findPublishedBySlug(slug, lang);
+  async findBySlug(
+    @Param('slug') slug: string,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findPublishedBySlug(slug, lang, siteId);
     await this.service.incrementViewCount(data.id);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
@@ -237,8 +283,9 @@ export class PublicNewsController {
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findPublishedOne(id, lang);
+    const data = await this.service.findPublishedOne(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 }

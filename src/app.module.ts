@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -19,6 +19,9 @@ import { UploadsModule } from './modules/uploads/uploads.module';
 import { PartnersModule } from './modules/partners/partners.module';
 import { ProductModule } from './modules/products/product.module';
 import { CertificationsModule } from './modules/certifications/certifications.module';
+import { SitesModule } from './modules/sites/sites.module';
+import { SiteAccessGuard } from './modules/sites/guards/site-access.guard';
+import { SiteResolverMiddleware } from './middlewares/site-resolver.middleware';
 
 @Module({
   imports: [
@@ -37,6 +40,7 @@ import { CertificationsModule } from './modules/certifications/certifications.mo
     PartnersModule,
     ProductModule,
     CertificationsModule,
+    SitesModule,
   ],
   controllers: [AppController],
   providers: [
@@ -49,6 +53,14 @@ import { CertificationsModule } from './modules/certifications/certifications.mo
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
     },
+    {
+      provide: APP_GUARD,
+      useClass: SiteAccessGuard,
+    },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(SiteResolverMiddleware).forRoutes('*');
+  }
+}
