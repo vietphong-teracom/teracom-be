@@ -7,7 +7,7 @@ pipeline {
         EMAIL_GITLAB = 'hainguyen.121116@gmail.com'
         APPCONFIG_REPO = 'git.teracom.vn/cicd/template-cicd.git'
         APPCONFIG_BRANCH = 'main'
-        TEMPLATE_FOLDER = 'web-company'
+        TEMPLATE_FOLDER = 'template-cicd'
         VALUE_FILE = 'web-company/backend/company-api.yml'
     }
     

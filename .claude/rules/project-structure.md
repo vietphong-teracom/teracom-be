@@ -14,8 +14,17 @@ src/
 │   ├── message.respone.ts     # Index toàn bộ message keys
 │   └── message/               # Message strings theo domain (i18n)
 │       ├── auth.message.ts
-│       ├── common.messsge.ts
-│       └── <domain>.message.ts
+│       ├── common.message.ts
+│       ├── users.message.ts
+│       ├── roles.message.ts
+│       ├── permissions.message.ts
+│       ├── news.message.ts
+│       ├── leadership.message.ts
+│       ├── partners.message.ts
+│       ├── careers.message.ts
+│       ├── contacts.message.ts
+│       ├── products.message.ts
+│       └── certifications.message.ts
 │
 ├── config/
 │   └── database.config.ts     # TypeORM DataSource cho CLI migration
@@ -27,7 +36,11 @@ src/
 ├── decorators/
 │   ├── public.decorator.ts    # @Public() – bypass AuthGuard
 │   ├── userProfile.decorator.ts # @UserProfile() – inject req.user vào param
-│   └── language.decorator.ts  # @Language() – đọc header accept-language
+│   ├── language.decorator.ts  # @Language() – đọc header accept-language
+│   └── current-site.decorator.ts # @CurrentSite() – inject req.siteId; @CurrentSiteOptional() – nullable
+│
+├── middlewares/
+│   └── site-resolver.middleware.ts # Đọc X-Site-ID header, validate site, gán req.siteId
 │
 ├── filters/
 │   └── any-exception.filter.ts # Global exception filter – format lỗi chuẩn
@@ -69,9 +82,18 @@ src/
 
 ## Module hiện có
 
-| Module | Chức năng |
-|---|---|
-| `auth` | Đăng ký, đăng nhập, refresh token, logout |
-| `users` | CRUD người dùng, quản lý trạng thái |
-| `chats` | Tạo/quản lý phòng chat (direct & group), WebSocket gateway |
-| `messages` | Gửi/nhận tin nhắn, hỗ trợ file/image/audio |
+| Module | Entities chính | Ghi chú |
+|---|---|---|
+| `auth` | `RefreshToken` | JWT access + refresh token; login response trả `accessibleSites` |
+| `users` | `User` | CRUD, soft delete |
+| `roles` | `Role` | RBAC |
+| `permissions` | `Permission` | RBAC, HTTP method + path |
+| `sites` | `Site`, `UserSite` | Multi-site management; guard `site-access.guard.ts` |
+| `news` | `News`, `NewsTranslation`, `NewsBlock`, `NewsCategory`, `NewsCategoryTranslation`, `NewsTag` | i18n, slug, blocks, categories, tags; public endpoints tại `/public/news` |
+| `leadership` | `Leadership`, `LeadershipTranslation` | i18n |
+| `partners` | `Partner`, `PartnerTranslation` | i18n |
+| `careers` | `Career`, `CareerTranslation`, `CareerCategory` | i18n, phân loại theo danh mục |
+| `contacts` | `Contact` | Nhận form từ website |
+| `products` | `Product` | Sản phẩm / giải pháp |
+| `uploads` | _(no entity)_ | Upload file lên MinIO, trả về URL |
+| `certifications` | `Certification`, `CertificationTranslation`, `CertificationCategory`, `CertificationCategoryTranslation` | i18n; public endpoint tại `/public/certifications` trả về danh sách nhóm theo category |
