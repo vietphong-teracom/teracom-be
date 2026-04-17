@@ -1,0 +1,142 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Language } from '../../decorators/language.decorator';
+import { Public } from '../../decorators/public.decorator';
+import { buildPaginate, buildSuccess } from '../../shared/response.helper';
+import { transMessage } from '../../shared/tran-message';
+import { CertificationsService } from './certifications.service';
+import {
+  CertificationCategoryFilterDto,
+  CertificationFilterDto,
+  CreateCertificationCategoryDto,
+  CreateCertificationDto,
+  PublicCertificationFilterDto,
+  UpdateCertificationCategoryDto,
+  UpdateCertificationDto,
+} from './certifications.dto';
+
+// ─── Category ──────────────────────────────────────────────────────────────────
+
+@Controller('certification-categories')
+@ApiTags('Certification Categories')
+@ApiBearerAuth()
+export class CertificationCategoryController {
+  constructor(private readonly service: CertificationsService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Danh sách danh mục chứng chỉ' })
+  async findAll(@Query() filter: CertificationCategoryFilterDto, @Language() lang: string) {
+    const pagination = await this.service.findAllCategories(filter);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Lấy danh mục theo ID' })
+  async findOne(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
+    const data = await this.service.findOneCategory(id, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Tạo danh mục mới' })
+  async create(@Body() body: CreateCertificationCategoryDto, @Language() lang: string) {
+    const data = await this.service.createCategory(body, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Cập nhật danh mục' })
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateCertificationCategoryDto,
+    @Language() lang: string,
+  ) {
+    const data = await this.service.updateCategory(id, body, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Xóa mềm danh mục' })
+  async remove(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
+    await this.service.softDeleteCategory(id, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
+
+// ─── Certification ─────────────────────────────────────────────────────────────
+
+@Controller('certifications')
+@ApiTags('Certifications')
+@ApiBearerAuth()
+export class CertificationsController {
+  constructor(private readonly service: CertificationsService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Danh sách chứng chỉ (có phân trang, lọc)' })
+  async findAll(@Query() filter: CertificationFilterDto, @Language() lang: string) {
+    const pagination = await this.service.findAll(filter);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Lấy chứng chỉ theo ID' })
+  async findOne(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
+    const data = await this.service.findOne(id, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Tạo chứng chỉ mới' })
+  async create(@Body() body: CreateCertificationDto, @Language() lang: string) {
+    const data = await this.service.create(body, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Cập nhật chứng chỉ' })
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateCertificationDto,
+    @Language() lang: string,
+  ) {
+    const data = await this.service.update(id, body, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Xóa mềm chứng chỉ' })
+  async remove(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
+    await this.service.softDelete(id, lang);
+    return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
+
+// ─── Public (website) ──────────────────────────────────────────────────────────
+
+@Controller('public/certifications')
+@ApiTags('Public Certifications')
+export class PublicCertificationsController {
+  constructor(private readonly service: CertificationsService) {}
+
+  @Get()
+  @Public()
+  @ApiOperation({ summary: 'Danh sách chứng chỉ nhóm theo danh mục (dành cho website)' })
+  async findGrouped(@Query() filter: PublicCertificationFilterDto, @Language() lang: string) {
+    const data = await this.service.findPublicGroupedByCategory(filter);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+}
