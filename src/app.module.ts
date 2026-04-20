@@ -22,6 +22,7 @@ import { CertificationsModule } from './modules/certifications/certifications.mo
 import { SitesModule } from './modules/sites/sites.module';
 import { SiteAccessGuard } from './modules/sites/guards/site-access.guard';
 import { SiteResolverMiddleware } from './middlewares/site-resolver.middleware';
+import { BannersModule } from './modules/banners/banners.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { SiteResolverMiddleware } from './middlewares/site-resolver.middleware';
     ProductModule,
     CertificationsModule,
     SitesModule,
+    BannersModule,
   ],
   controllers: [AppController],
   providers: [

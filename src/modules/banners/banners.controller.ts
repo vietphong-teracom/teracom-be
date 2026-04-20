@@ -1,0 +1,124 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Language } from '../../decorators/language.decorator';
+import { Public } from '../../decorators/public.decorator';
+import { CurrentSite } from '../../decorators/current-site.decorator';
+import { buildPaginate, buildSuccess } from '../../shared/response.helper';
+import { transMessage } from '../../shared/tran-message';
+import { BannersService } from './banners.service';
+import {
+  CreateBannerDto,
+  UpdateBannerDto,
+  BannerFilterDto,
+  PublicBannerFilterDto,
+} from './banners.dto';
+
+// ─── Admin ────────────────────────────────────────────────────────────────────
+
+@Controller('banners')
+@ApiTags('Banners')
+@ApiBearerAuth()
+export class BannersController {
+  constructor(private readonly service: BannersService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Danh sách banner (admin)' })
+  async findAll(
+    @Query() filter: BannerFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findAll(filter, siteId);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Chi tiết banner (admin)' })
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findOne(id, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Thêm banner mới' })
+  async create(
+    @Body() body: CreateBannerDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.create(body, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Cập nhật banner' })
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateBannerDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.update(id, body, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
+  }
+
+  @Patch(':id/order')
+  @ApiOperation({ summary: 'Cập nhật thứ tự hiển thị banner' })
+  async updateOrder(
+    @Param('id', ParseIntPipe) id: number,
+    @Body('order', ParseIntPipe) order: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.updateOrder(id, order, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Xóa mềm banner' })
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    await this.service.softDelete(id, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
+
+// ─── Public ───────────────────────────────────────────────────────────────────
+
+@Controller('public/banners')
+@ApiTags('Public Banners')
+export class PublicBannersController {
+  constructor(private readonly service: BannersService) {}
+
+  @Get()
+  @Public()
+  @ApiOperation({ summary: 'Danh sách banner (website) – chỉ active, sắp theo order' })
+  async findAll(
+    @Query() filter: PublicBannerFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findPublicList(filter, siteId);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+  }
+}
