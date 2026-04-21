@@ -107,6 +107,35 @@ export class FeatureController {
 export class FeatureModule {}
 ```
 
+## Pattern: Public endpoint kèm section metadata
+
+Mọi public list/detail endpoint cần trả thêm `section` (tag, heading, image) từ `page-sections`:
+
+```typescript
+// module.ts — import PageSectionsModule
+imports: [TypeOrmModule.forFeature([...]), PageSectionsModule],
+
+// controller.ts — inject PageSectionsService
+constructor(
+  private readonly service: FeatureService,
+  private readonly pageSectionsService: PageSectionsService,
+) {}
+
+@Get()
+@Public()
+async findAll(@Query() filter, @Language() lang: string, @CurrentSite() siteId: number) {
+  const [pagination, section] = await Promise.all([
+    this.service.findPublicList(filter, siteId),
+    this.pageSectionsService.findPublicByKeyOrNull('feature-key', lang, siteId),
+  ]);
+  return { ...buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination), section };
+}
+```
+
+- `section` là `null` nếu chưa có data — FE tự xử lý
+- `image` trong section không phụ thuộc ngôn ngữ, lưu ở bảng `page_sections`
+- Các section key hiện có: `news`, `partners`, `certifications`, `leadership`, `contact`
+
 ## Cron Service
 
 ```typescript

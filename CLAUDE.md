@@ -12,14 +12,16 @@ Backend API cho website giới thiệu công ty Teracom. Các domain chính:
 | `users` | CRUD người dùng, quản lý trạng thái |
 | `roles` | Quản lý vai trò (RBAC) |
 | `permissions` | Quản lý quyền (RBAC) |
-| `news` | Tin tức, bài viết (categories, tags, blocks, i18n, slug) |
-| `leadership` | Ban lãnh đạo (i18n) |
-| `partners` | Đối tác (i18n) |
+| `news` | Tin tức, bài viết (categories, tags, blocks, i18n, slug); `GET /public/news` kèm `section` |
+| `leadership` | Ban lãnh đạo (i18n); `GET /public/leadership` kèm `section` |
+| `partners` | Đối tác (i18n); `GET /public/partners` kèm `section` |
 | `careers` | Tuyển dụng – tin tuyển dụng + danh mục (i18n) |
-| `contacts` | Nhận form liên hệ từ website |
+| `contacts` | Nhận form liên hệ từ website; `GET /public/contact` trả section info (tag, heading, image) |
 | `products` | Sản phẩm / giải pháp công ty |
 | `uploads` | Upload file lên MinIO (S3-compatible) |
-| `certifications` | Chứng chỉ quốc tế – ISO, ISTQB, PMP… (categories + i18n) |
+| `certifications` | Chứng chỉ quốc tế – ISO, ISTQB, PMP… (categories + i18n); `GET /public/certifications` kèm `section` |
+| `banners` | Banner trang chủ (i18n – title/subtitle qua `BannerTranslation`) |
+| `page-sections` | Quản lý động tag/heading/image cho từng section (i18n); `findPublicByKeyOrNull` được inject vào news, partners, certifications, leadership, contact — mỗi public endpoint trả thêm field `section` |
 
 ## Commands
 
@@ -36,7 +38,7 @@ npm run db:show                        # xem trạng thái
 
 ## Architecture
 
-NestJS + TypeORM + PostgreSQL (`125.212.225.148:5342`, DB `greentalk_claudebuild`). i18n: `vi` (mặc định), `en`, `ja`.
+NestJS + TypeORM + PostgreSQL (`125.212.225.148:5342`, DB `teracom`). i18n: `vi` (mặc định), `en`, `ja`.
 
 - `src/base/` — shared shapes, không có business logic (entity base, DTO base, response types, i18n messages)
 - `src/shared/` — utilities dùng chung (`BaseService`, `response.helper`, `tran-message`, helpers)

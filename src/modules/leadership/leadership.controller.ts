@@ -18,6 +18,7 @@ import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { LeadershipService } from './leadership.service';
+import { PageSectionsService } from '../page-sections/page-sections.service';
 import {
   CreateLeadershipDto,
   LeadershipFilterDto,
@@ -108,7 +109,10 @@ export class LeadershipController {
 @Controller('public/leadership')
 @ApiTags('Public Leadership')
 export class PublicLeadershipController {
-  constructor(private readonly service: LeadershipService) {}
+  constructor(
+    private readonly service: LeadershipService,
+    private readonly pageSectionsService: PageSectionsService,
+  ) {}
 
   @Get()
   @Public()
@@ -118,8 +122,11 @@ export class PublicLeadershipController {
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const pagination = await this.service.findPublicList(filter, siteId);
-    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+    const [pagination, section] = await Promise.all([
+      this.service.findPublicList(filter, siteId),
+      this.pageSectionsService.findPublicByKeyOrNull('leadership', lang, siteId),
+    ]);
+    return { ...buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination), section };
   }
 
   @Get(':id')

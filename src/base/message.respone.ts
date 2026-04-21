@@ -12,6 +12,8 @@ import { PRODUCTS_MESSAGE } from './message/products.message';
 import { CERTIFICATIONS_MESSAGE } from './message/certifications.message';
 import { SITES_MESSAGE } from './message/sites.message';
 import { BANNERS_MESSAGE } from './message/banners.message';
+import { ACHIEVEMENTS_MESSAGE } from './message/achievements.message';
+import { PAGE_SECTIONS_MESSAGE } from './message/page-sections.message';
 
 export const MESSAGE_KEYS = {
   AUTH: AUTH_MESSAGE,
@@ -28,6 +30,8 @@ export const MESSAGE_KEYS = {
   CERTIFICATIONS: CERTIFICATIONS_MESSAGE,
   SITES: SITES_MESSAGE,
   BANNERS: BANNERS_MESSAGE,
+  ACHIEVEMENTS: ACHIEVEMENTS_MESSAGE,
+  PAGE_SECTIONS: PAGE_SECTIONS_MESSAGE,
 };
 
 export type MessageDomain = keyof typeof MESSAGE_KEYS;

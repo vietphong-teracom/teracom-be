@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "postgres": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://teracom:qV4KaRJh1hxyIMeX@125.212.225.148:5342/teracom"
+      ]
+    }
+  }
+}

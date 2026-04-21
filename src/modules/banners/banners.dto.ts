@@ -1,29 +1,39 @@
 import { ApiProperty, PartialType } from '@nestjs/swagger';
 import {
+  IsArray,
   IsEnum,
   IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
-  IsUrl,
+  ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PaginationDto } from '../../base/base.dto';
 import { BannerStatus } from './banners.enum';
 
-// ─── CRUD ─────────────────────────────────────────────────────────────────────
+// ─── Translation ──────────────────────────────────────────────────────────────
 
-export class CreateBannerDto {
-  @ApiProperty({ required: false, example: 'Sản phẩm nổi bật', description: 'Tiêu đề banner' })
+export class BannerTranslationDto {
+  @ApiProperty({ example: 'vi', description: 'Ngôn ngữ: vi | en | ja' })
+  @IsString()
+  @IsNotEmpty()
+  lang: string;
+
+  @ApiProperty({ required: false, example: 'Sản phẩm nổi bật' })
   @IsOptional()
   @IsString()
   title?: string;
 
-  @ApiProperty({ required: false, example: 'Khuyến mãi tháng 4', description: 'Phụ đề banner' })
+  @ApiProperty({ required: false, example: 'Khuyến mãi tháng 4' })
   @IsOptional()
   @IsString()
   subtitle?: string;
+}
 
+// ─── CRUD ─────────────────────────────────────────────────────────────────────
+
+export class CreateBannerDto {
   @ApiProperty({ example: 'banners/uuid.jpg', description: 'Object key ảnh banner (từ MinIO)' })
   @IsString()
   @IsNotEmpty()
@@ -34,7 +44,7 @@ export class CreateBannerDto {
   @IsString()
   link?: string;
 
-  @ApiProperty({ required: false, default: 0, description: 'Thứ tự hiển thị (nhỏ hơn = ưu tiên hơn)' })
+  @ApiProperty({ required: false, default: 0 })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
@@ -44,6 +54,12 @@ export class CreateBannerDto {
   @IsOptional()
   @IsEnum(BannerStatus)
   status?: BannerStatus;
+
+  @ApiProperty({ type: [BannerTranslationDto], description: 'Bản dịch title/subtitle theo ngôn ngữ' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => BannerTranslationDto)
+  translations: BannerTranslationDto[];
 }
 
 export class UpdateBannerDto extends PartialType(CreateBannerDto) {}
@@ -55,6 +71,11 @@ export class BannerFilterDto extends PaginationDto {
   @IsOptional()
   @IsEnum(BannerStatus)
   status?: BannerStatus;
+
+  @ApiProperty({ required: false, example: 'vi', description: 'Ngôn ngữ hiển thị translation' })
+  @IsOptional()
+  @IsString()
+  lang?: string;
 }
 
 export class PublicBannerFilterDto extends PaginationDto {}

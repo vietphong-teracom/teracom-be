@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { PageSectionsModule } from '../page-sections/page-sections.module';
 import {
   Certification,
   CertificationCategory,
@@ -21,6 +22,7 @@ import {
       Certification,
       CertificationTranslation,
     ]),
+    PageSectionsModule,
   ],
   controllers: [
     CertificationCategoryController,

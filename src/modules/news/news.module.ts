@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { PageSectionsModule } from '../page-sections/page-sections.module';
 import { News, NewsBlock, NewsTranslation } from './news.entity';
 import { NewsCategory, NewsCategoryTranslation } from './news-category.entity';
 import { NewsTag } from './news-tag.entity';
@@ -21,6 +22,7 @@ import {
       NewsCategoryTranslation,
       NewsTag,
     ]),
+    PageSectionsModule,
   ],
   controllers: [NewsController, NewsCategoryController, NewsTagController, PublicNewsController],
   providers: [NewsService],

@@ -18,6 +18,7 @@ import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { CertificationsService } from './certifications.service';
+import { PageSectionsService } from '../page-sections/page-sections.service';
 import {
   CertificationCategoryFilterDto,
   CertificationFilterDto,
@@ -165,7 +166,10 @@ export class CertificationsController {
 @Controller('public/certifications')
 @ApiTags('Public Certifications')
 export class PublicCertificationsController {
-  constructor(private readonly service: CertificationsService) {}
+  constructor(
+    private readonly service: CertificationsService,
+    private readonly pageSectionsService: PageSectionsService,
+  ) {}
 
   @Get()
   @Public()
@@ -175,7 +179,10 @@ export class PublicCertificationsController {
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findPublicGroupedByCategory(filter, siteId);
-    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+    const [data, section] = await Promise.all([
+      this.service.findPublicGroupedByCategory(filter, siteId),
+      this.pageSectionsService.findPublicByKeyOrNull('certifications', lang, siteId),
+    ]);
+    return { ...buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data), section };
   }
 }

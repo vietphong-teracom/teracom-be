@@ -23,6 +23,8 @@ import { SitesModule } from './modules/sites/sites.module';
 import { SiteAccessGuard } from './modules/sites/guards/site-access.guard';
 import { SiteResolverMiddleware } from './middlewares/site-resolver.middleware';
 import { BannersModule } from './modules/banners/banners.module';
+import { AchievementsModule } from './modules/achievements/achievements.module';
+import { PageSectionsModule } from './modules/page-sections/page-sections.module';
 
 @Module({
   imports: [
@@ -43,6 +45,8 @@ import { BannersModule } from './modules/banners/banners.module';
     CertificationsModule,
     SitesModule,
     BannersModule,
+    AchievementsModule,
+    PageSectionsModule,
   ],
   controllers: [AppController],
   providers: [

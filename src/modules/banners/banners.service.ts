@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import { BaseService } from '../../shared/base.service';
 import { PaginationResponseDto } from '../../base/base.dto';
 import { transMessage } from '../../shared/tran-message';
-import { Banner } from './banners.entity';
+import { Banner, BannerTranslation } from './banners.entity';
 import { BannerStatus } from './banners.enum';
 import {
   CreateBannerDto,
@@ -18,6 +18,8 @@ export class BannersService extends BaseService {
   constructor(
     @InjectRepository(Banner)
     private readonly repo: Repository<Banner>,
+    @InjectRepository(BannerTranslation)
+    private readonly translationRepo: Repository<BannerTranslation>,
   ) {
     super();
   }
@@ -25,8 +27,10 @@ export class BannersService extends BaseService {
   // ─── Admin ─────────────────────────────────────────────────────────────────
 
   async findAll(filter: BannerFilterDto, siteId: number): Promise<PaginationResponseDto<Banner>> {
+    const lang = filter.lang ?? 'vi';
     const query = this.repo
       .createQueryBuilder('b')
+      .leftJoinAndSelect('b.translations', 't', 't.lang = :lang', { lang })
       .where('b.siteId = :siteId', { siteId });
 
     if (filter.status) {
@@ -44,7 +48,12 @@ export class BannersService extends BaseService {
   }
 
   async findOne(id: number, lang: string, siteId: number): Promise<Banner> {
-    const banner = await this.repo.findOne({ where: { id, siteId } });
+    const banner = await this.repo
+      .createQueryBuilder('b')
+      .leftJoinAndSelect('b.translations', 't', 't.lang = :lang', { lang })
+      .where('b.id = :id', { id })
+      .andWhere('b.siteId = :siteId', { siteId })
+      .getOne();
     if (!banner) {
       throw new NotFoundException(transMessage(lang, 'BANNERS.NOT_FOUND'));
     }
@@ -54,14 +63,21 @@ export class BannersService extends BaseService {
   async create(dto: CreateBannerDto, lang: string, siteId: number): Promise<Banner> {
     const banner = this.repo.create({
       siteId,
-      title: dto.title,
-      subtitle: dto.subtitle,
       image: dto.image,
       link: dto.link,
       order: dto.order ?? 0,
       status: dto.status ?? BannerStatus.ACTIVE,
     });
-    return this.repo.save(banner);
+    const saved = await this.repo.save(banner);
+
+    if (dto.translations?.length) {
+      const translations = dto.translations.map((t) =>
+        this.translationRepo.create({ ...t, bannerId: saved.id }),
+      );
+      await this.translationRepo.save(translations);
+    }
+
+    return this.findOne(saved.id, lang, siteId);
   }
 
   async update(id: number, dto: UpdateBannerDto, lang: string, siteId: number): Promise<Banner> {
@@ -71,15 +87,23 @@ export class BannersService extends BaseService {
     }
 
     Object.assign(banner, {
-      title: dto.title !== undefined ? dto.title : banner.title,
-      subtitle: dto.subtitle !== undefined ? dto.subtitle : banner.subtitle,
       image: dto.image ?? banner.image,
       link: dto.link !== undefined ? dto.link : banner.link,
       order: dto.order ?? banner.order,
       status: dto.status ?? banner.status,
     });
+    await this.repo.save(banner);
 
-    return this.repo.save(banner);
+    if (dto.translations?.length) {
+      for (const t of dto.translations) {
+        await this.translationRepo.upsert(
+          { ...t, bannerId: id },
+          { conflictPaths: ['bannerId', 'lang'] },
+        );
+      }
+    }
+
+    return this.findOne(id, lang, siteId);
   }
 
   async softDelete(id: number, lang: string, siteId: number): Promise<void> {
@@ -96,15 +120,17 @@ export class BannersService extends BaseService {
       throw new NotFoundException(transMessage(lang, 'BANNERS.NOT_FOUND'));
     }
     banner.order = order;
-    return this.repo.save(banner);
+    await this.repo.save(banner);
+    return this.findOne(id, lang, siteId);
   }
 
   // ─── Public ────────────────────────────────────────────────────────────────
 
-  async findPublicList(filter: PublicBannerFilterDto, siteId: number): Promise<PaginationResponseDto<Banner>> {
+  async findPublicList(filter: PublicBannerFilterDto, lang: string, siteId: number): Promise<PaginationResponseDto<Banner>> {
     const limit = filter.limit ?? 20;
     const query = this.repo
       .createQueryBuilder('b')
+      .leftJoinAndSelect('b.translations', 't', 't.lang = :lang', { lang })
       .where('b.siteId = :siteId', { siteId })
       .andWhere('b.status = :status', { status: BannerStatus.ACTIVE })
       .skip(((filter.page ?? 1) - 1) * limit)

@@ -18,6 +18,7 @@ import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { NewsService } from './news.service';
+import { PageSectionsService } from '../page-sections/page-sections.service';
 import {
   CreateNewsCategoryDto,
   CreateNewsDto,
@@ -250,7 +251,10 @@ export class NewsTagController {
 @Controller('public/news')
 @ApiTags('Public News')
 export class PublicNewsController {
-  constructor(private readonly service: NewsService) { }
+  constructor(
+    private readonly service: NewsService,
+    private readonly pageSectionsService: PageSectionsService,
+  ) {}
 
   @Get()
   @Public()
@@ -260,8 +264,11 @@ export class PublicNewsController {
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const pagination = await this.service.findPublishedList(filter, siteId);
-    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+    const [pagination, section] = await Promise.all([
+      this.service.findPublishedList(filter, siteId),
+      this.pageSectionsService.findPublicByKeyOrNull('news', lang, siteId),
+    ]);
+    return { ...buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination), section };
   }
 
   @Get('slug/:slug')

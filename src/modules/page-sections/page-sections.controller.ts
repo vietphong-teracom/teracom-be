@@ -1,0 +1,125 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Language } from '../../decorators/language.decorator';
+import { Public } from '../../decorators/public.decorator';
+import { CurrentSite } from '../../decorators/current-site.decorator';
+import { buildPaginate, buildSuccess } from '../../shared/response.helper';
+import { transMessage } from '../../shared/tran-message';
+import { PageSectionsService } from './page-sections.service';
+import {
+  CreatePageSectionDto,
+  PageSectionFilterDto,
+  PublicPageSectionFilterDto,
+  UpdatePageSectionDto,
+} from './page-sections.dto';
+
+// ─── Admin ─────────────────────────────────────────────────────────────────────
+
+@Controller('page-sections')
+@ApiTags('Page Sections')
+@ApiBearerAuth()
+export class PageSectionsController {
+  constructor(private readonly service: PageSectionsService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Danh sách page sections' })
+  async findAll(
+    @Query() filter: PageSectionFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findAll(filter, siteId);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Lấy page section theo ID' })
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findOne(id, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Tạo page section mới' })
+  async create(
+    @Body() body: CreatePageSectionDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.create(body, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Cập nhật page section' })
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdatePageSectionDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.update(id, body, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Xóa mềm page section' })
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    await this.service.softDelete(id, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
+
+// ─── Public ────────────────────────────────────────────────────────────────────
+
+@Controller('public/page-sections')
+@ApiTags('Public Page Sections')
+export class PublicPageSectionsController {
+  constructor(private readonly service: PageSectionsService) {}
+
+  @Get()
+  @Public()
+  @ApiOperation({ summary: 'Tất cả active sections (dành cho website)' })
+  async findAll(
+    @Query() filter: PublicPageSectionFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findPublicList(lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Get(':key')
+  @Public()
+  @ApiOperation({ summary: 'Lấy section theo section_key' })
+  async findByKey(
+    @Param('key') key: string,
+    @Query() filter: PublicPageSectionFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findPublicByKey(key, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+}

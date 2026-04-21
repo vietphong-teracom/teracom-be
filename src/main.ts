@@ -39,6 +39,22 @@ async function bootstrap() {
     .addApiKey({ type: 'apiKey', name: 'X-Site-ID', in: 'header' }, 'X-Site-ID')
     .build();
   const document = SwaggerModule.createDocument(app, config);
+
+  // Inject X-Site-ID vào mọi operation đã có security (bearer),
+  // vì operation-level security override global — addSecurityRequirements không có tác dụng.
+  for (const path of Object.values(document.paths)) {
+    for (const operation of Object.values(path) as any[]) {
+      if (!operation?.tags) continue;
+      if (operation.security?.length) {
+        // Endpoint có bearer — merge X-Site-ID vào
+        operation.security = operation.security.map((s: any) => ({ ...s, 'X-Site-ID': [] }));
+      } else {
+        // Public endpoint — chỉ thêm X-Site-ID
+        operation.security = [{ 'X-Site-ID': [] }];
+      }
+    }
+  }
+
   SwaggerModule.setup('docs', app, document);
 
   const port = process.env.PORT || 3000;

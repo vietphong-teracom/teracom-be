@@ -18,6 +18,7 @@ import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PartnersService } from './partners.service';
+import { PageSectionsService } from '../page-sections/page-sections.service';
 import {
   CreatePartnerDto,
   UpdatePartnerDto,
@@ -108,7 +109,10 @@ export class PartnersController {
 @Controller('public/partners')
 @ApiTags('Public Partners')
 export class PublicPartnersController {
-  constructor(private readonly service: PartnersService) {}
+  constructor(
+    private readonly service: PartnersService,
+    private readonly pageSectionsService: PageSectionsService,
+  ) {}
 
   @Get()
   @Public()
@@ -118,7 +122,10 @@ export class PublicPartnersController {
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const pagination = await this.service.findPublicList(filter, siteId);
-    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+    const [pagination, section] = await Promise.all([
+      this.service.findPublicList(filter, siteId),
+      this.pageSectionsService.findPublicByKeyOrNull('partners', lang, siteId),
+    ]);
+    return { ...buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination), section };
   }
 }

@@ -17,6 +17,7 @@ import { Language } from '../../decorators/language.decorator';
 import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
+import { PageSectionsService } from '../page-sections/page-sections.service';
 import { ContactsService } from './contacts.service';
 import { ContactFilterDto, CreateContactDto, UpdateContactDto } from './contacts.dto';
 
@@ -98,5 +99,26 @@ export class ContactsController {
   ) {
     await this.service.softDelete(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
+
+// ─── Public ───────────────────────────────────────────────────────────────────
+
+@Controller('public/contact')
+@ApiTags('Public Contact')
+export class PublicContactsController {
+  constructor(
+    private readonly pageSectionsService: PageSectionsService,
+  ) {}
+
+  @Get()
+  @Public()
+  @ApiOperation({ summary: 'Thông tin trang liên hệ (tag, heading, image) dành cho website' })
+  async getInfo(
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const section = await this.pageSectionsService.findPublicByKeyOrNull('contact', lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), section);
   }
 }

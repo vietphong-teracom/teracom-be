@@ -1,0 +1,124 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Language } from '../../decorators/language.decorator';
+import { Public } from '../../decorators/public.decorator';
+import { CurrentSite } from '../../decorators/current-site.decorator';
+import { buildPaginate, buildSuccess } from '../../shared/response.helper';
+import { transMessage } from '../../shared/tran-message';
+import { AchievementsService } from './achievements.service';
+import {
+  AchievementFilterDto,
+  CreateAchievementDto,
+  PublicAchievementFilterDto,
+  UpdateAchievementDto,
+} from './achievements.dto';
+
+// ─── Admin ────────────────────────────────────────────────────────────────────
+
+@Controller('achievements')
+@ApiTags('Achievements')
+@ApiBearerAuth()
+export class AchievementsController {
+  constructor(private readonly service: AchievementsService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Danh sách thành tựu (admin)' })
+  async findAll(
+    @Query() filter: AchievementFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findAll(filter, siteId);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Chi tiết thành tựu (admin)' })
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findOne(id, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Thêm thành tựu mới' })
+  async create(
+    @Body() body: CreateAchievementDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.create(body, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Cập nhật thành tựu' })
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateAchievementDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.update(id, body, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
+  }
+
+  @Patch(':id/order')
+  @ApiOperation({ summary: 'Cập nhật thứ tự ưu tiên hiển thị' })
+  async updateOrder(
+    @Param('id', ParseIntPipe) id: number,
+    @Body('order', ParseIntPipe) order: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.updateOrder(id, order, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Xóa mềm thành tựu' })
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    await this.service.softDelete(id, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
+
+// ─── Public (website) ─────────────────────────────────────────────────────────
+
+@Controller('public/achievements')
+@ApiTags('Public Achievements')
+export class PublicAchievementsController {
+  constructor(private readonly service: AchievementsService) {}
+
+  @Get()
+  @Public()
+  @ApiOperation({ summary: 'Danh sách thành tựu (website) – chỉ active, sắp theo order' })
+  async findAll(
+    @Query() filter: PublicAchievementFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findPublicList(filter, siteId);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+  }
+}

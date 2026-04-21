@@ -93,7 +93,9 @@ src/
 | `leadership` | `Leadership`, `LeadershipTranslation` | i18n |
 | `partners` | `Partner`, `PartnerTranslation` | i18n |
 | `careers` | `Career`, `CareerTranslation`, `CareerCategory` | i18n, phân loại theo danh mục |
-| `contacts` | `Contact` | Nhận form từ website |
+| `contacts` | `Contact` | Nhận form từ website; `PublicContactsController` tại `/public/contact` trả section info (tag, heading, image) |
 | `products` | `Product` | Sản phẩm / giải pháp |
 | `uploads` | _(no entity)_ | Upload file lên MinIO, trả về URL |
 | `certifications` | `Certification`, `CertificationTranslation`, `CertificationCategory`, `CertificationCategoryTranslation` | i18n; public endpoint tại `/public/certifications` trả về danh sách nhóm theo category |
+| `banners` | `Banner`, `BannerTranslation` | i18n — `title`/`subtitle` nằm trong bảng `banner_translations`; public endpoint tại `/public/banners` |
+| `page-sections` | `PageSection`, `PageSectionTranslation` | Quản lý động nội dung section (tag, heading, subheading, image); `image` lưu ở bảng cha (không phụ thuộc ngôn ngữ); `findPublicByKeyOrNull(key, lang, siteId)` được inject vào các public controller (news, partners, certifications, leadership, contact) để trả thêm `section` trong response; public endpoints: `GET /public/page-sections` và `GET /public/page-sections/:key` |
