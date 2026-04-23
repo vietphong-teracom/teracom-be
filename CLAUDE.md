@@ -12,7 +12,7 @@ Backend API cho website giới thiệu công ty Teracom. Các domain chính:
 | `users` | CRUD người dùng, quản lý trạng thái |
 | `roles` | Quản lý vai trò (RBAC) |
 | `permissions` | Quản lý quyền (RBAC) |
-| `news` | Tin tức, bài viết (categories, tags, blocks, i18n, slug); `GET /public/news` kèm `section` |
+| `articles` | Bài viết chung (news + blog) — categories, tags, blocks, i18n, slug; `GET /public/articles` kèm `section`; section key = `articles` |
 | `leadership` | Ban lãnh đạo (i18n); `GET /public/leadership` kèm `section` |
 | `partners` | Đối tác (i18n); `GET /public/partners` kèm `section` |
 | `careers` | Tuyển dụng – tin tuyển dụng + danh mục (i18n) |
@@ -20,8 +20,10 @@ Backend API cho website giới thiệu công ty Teracom. Các domain chính:
 | `products` | Sản phẩm / giải pháp công ty |
 | `uploads` | Upload file lên MinIO (S3-compatible) |
 | `certifications` | Chứng chỉ quốc tế – ISO, ISTQB, PMP… (categories + i18n); `GET /public/certifications` kèm `section` |
-| `banners` | Banner trang chủ (i18n – title/subtitle qua `BannerTranslation`) |
-| `page-sections` | Quản lý động tag/heading/image cho từng section (i18n); `findPublicByKeyOrNull` được inject vào news, partners, certifications, leadership, contact — mỗi public endpoint trả thêm field `section` |
+| `banners` | Banner trang chủ (i18n – title/subtitle qua `BannerTranslation`); public endpoint `GET /public/banners` |
+| `achievements` | Thành tựu / số liệu nổi bật (icon + i18n title/subtitle); public endpoint `GET /public/achievements` |
+| `page-sections` | Quản lý động tag/heading/image cho từng section (i18n); `findPublicByKeyOrNull(key, lang, siteId)` được inject vào articles, partners, certifications, leadership, contact — mỗi public endpoint trả thêm field `section`; public endpoints `GET /public/page-sections` và `GET /public/page-sections/:key` |
+| `about-us` | Trang About Us – 3 section động: `who-we-are` (body + mission/vision trong `items[]`), `values` (danh sách giá trị), `corporate-locations` (stats); public endpoints `GET /public/about-us` và `GET /public/about-us/:key` |
 
 ## Commands
 
@@ -41,6 +43,7 @@ npm run db:show                        # xem trạng thái
 NestJS + TypeORM + PostgreSQL (`125.212.225.148:5342`, DB `teracom`). i18n: `vi` (mặc định), `en`, `ja`.
 
 - `src/base/` — shared shapes, không có business logic (entity base, DTO base, response types, i18n messages)
+- `src/base/swagger.helper.ts` — factory functions `SuccessOf(Dto)` và `PaginateOf(Dto)` dùng cho `@ApiOkResponse`
 - `src/shared/` — utilities dùng chung (`BaseService`, `response.helper`, `tran-message`, helpers)
 - `src/config/` — TypeORM DataSource cho CLI migration
 - `src/database/` — `DatabaseModule` (@Global) + `TransactionService`
@@ -48,7 +51,48 @@ NestJS + TypeORM + PostgreSQL (`125.212.225.148:5342`, DB `teracom`). i18n: `vi`
 
 Global: `AnyExceptionFilter` (APP_FILTER), `JwtAuthGuard` (APP_GUARD), `SiteAccessGuard` (APP_GUARD), `LoggingInterceptor`, `ValidationPipe`.
 
-Swagger: `http://localhost:3000/docs`
+Swagger: `http://localhost:3000/docs`  
+Swagger JSON: `http://localhost:3000/docs-json`  
+Swagger YAML: `http://localhost:3000/docs-yaml`
+
+## Swagger Response Pattern
+
+Mọi endpoint **bắt buộc** khai báo `@ApiOkResponse` hoặc `@ApiCreatedResponse` để FE có đủ schema.
+
+Dùng factory functions từ `src/base/swagger.helper.ts`:
+
+```typescript
+import { SuccessOf, PaginateOf } from '../../base/swagger.helper';
+
+// GET list (phân trang)
+@ApiOkResponse({ type: PaginateOf(XxxResponseDto) })
+
+// GET detail / PATCH
+@ApiOkResponse({ type: SuccessOf(XxxResponseDto) })
+
+// POST create
+@ApiCreatedResponse({ type: SuccessOf(XxxResponseDto) })
+
+// DELETE
+@ApiOkResponse({ description: 'Xóa thành công' })
+
+// Endpoint trả shape đặc biệt (có thêm field section)
+@ApiOkResponse({ description: 'Mô tả rõ shape trả về' })
+```
+
+Mỗi module DTO file phải có `XxxResponseDto` class với đầy đủ `@ApiProperty` cho tất cả fields.
+
+## CORS
+
+Được cấu hình tại `src/main.ts`. Mặc định cho phép:
+- `http://localhost:3000`, `http://localhost:3001`, `http://localhost:5173`, `http://localhost:5174`
+
+Để thêm origin khác, set biến môi trường:
+```
+CORS_ORIGINS=https://teracom.vn,https://cms.teracom.vn
+```
+
+**Lưu ý:** Không dùng `origin: '*'` kết hợp `credentials: true` — browser sẽ chặn.
 
 ## Multi-Site Architecture
 

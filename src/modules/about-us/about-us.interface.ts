@@ -1,0 +1,15 @@
+export interface AboutSectionItem {
+  // who-we-are sub-sections (type: mission | vision)
+  type?: 'mission' | 'vision';
+  heading?: string;
+  image?: string;
+  points?: string[];
+
+  // values items
+  title?: string;
+  description?: string;
+
+  // corporate-locations stats
+  number?: string;
+  label?: string;
+}

@@ -89,7 +89,7 @@ src/
 | `roles` | `Role` | RBAC |
 | `permissions` | `Permission` | RBAC, HTTP method + path |
 | `sites` | `Site`, `UserSite` | Multi-site management; guard `site-access.guard.ts` |
-| `news` | `News`, `NewsTranslation`, `NewsBlock`, `NewsCategory`, `NewsCategoryTranslation`, `NewsTag` | i18n, slug, blocks, categories, tags; public endpoints tại `/public/news` |
+| `articles` | `Article`, `ArticleTranslation`, `ArticleBlock`, `ArticleCategory`, `ArticleCategoryTranslation`, `ArticleTag` | i18n, slug, blocks, categories, tags; routes: `/articles`, `/article-categories`, `/article-tags`; public endpoint `GET /public/articles` kèm section (key=`articles`) |
 | `leadership` | `Leadership`, `LeadershipTranslation` | i18n |
 | `partners` | `Partner`, `PartnerTranslation` | i18n |
 | `careers` | `Career`, `CareerTranslation`, `CareerCategory` | i18n, phân loại theo danh mục |
@@ -98,4 +98,6 @@ src/
 | `uploads` | _(no entity)_ | Upload file lên MinIO, trả về URL |
 | `certifications` | `Certification`, `CertificationTranslation`, `CertificationCategory`, `CertificationCategoryTranslation` | i18n; public endpoint tại `/public/certifications` trả về danh sách nhóm theo category |
 | `banners` | `Banner`, `BannerTranslation` | i18n — `title`/`subtitle` nằm trong bảng `banner_translations`; public endpoint tại `/public/banners` |
-| `page-sections` | `PageSection`, `PageSectionTranslation` | Quản lý động nội dung section (tag, heading, subheading, image); `image` lưu ở bảng cha (không phụ thuộc ngôn ngữ); `findPublicByKeyOrNull(key, lang, siteId)` được inject vào các public controller (news, partners, certifications, leadership, contact) để trả thêm `section` trong response; public endpoints: `GET /public/page-sections` và `GET /public/page-sections/:key` |
+| `achievements` | `Achievement`, `AchievementTranslation` | Thành tựu / số liệu (icon + i18n title/subtitle); public endpoint `GET /public/achievements` |
+| `page-sections` | `PageSection`, `PageSectionTranslation` | Quản lý động nội dung section (tag, heading, subheading, image); `image` lưu ở bảng cha (không phụ thuộc ngôn ngữ); `findPublicByKeyOrNull(key, lang, siteId)` được inject vào các public controller (articles, partners, certifications, leadership, contact) để trả thêm `section` trong response; public endpoints: `GET /public/page-sections` và `GET /public/page-sections/:key` |
+| `about-us` | `AboutSection`, `AboutSectionTranslation` | Trang About Us — 3 section keys: `who-we-are` (tag, heading, body, image; items gồm mission+vision sub-sections với `type/heading/image/points[]`), `values` (items: title+description), `corporate-locations` (items: number+label); public endpoints `GET /public/about-us` và `GET /public/about-us/:key`; `AboutSectionItem` interface tại `about-us.interface.ts` |

@@ -11,7 +11,13 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
 import { Language } from '../../decorators/language.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
@@ -20,6 +26,7 @@ import {
   CreateUserDto,
   UpdateUserDto,
   UserFilterDto,
+  UserResponseDto,
 } from './users.dto';
 import { UsersService } from './users.service';
 
@@ -30,12 +37,14 @@ export class UsersController {
   constructor(private readonly service: UsersService) {}
 
   @Get()
+  @ApiOkResponse({ type: PaginateOf(UserResponseDto) })
   async findAll(@Query() filter: UserFilterDto, @Language() lang: string) {
     const pagination = await this.service.findAll(filter);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
   @Get(':id')
+  @ApiOkResponse({ type: SuccessOf(UserResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -46,12 +55,14 @@ export class UsersController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @ApiCreatedResponse({ type: SuccessOf(UserResponseDto) })
   async create(@Body() body: CreateUserDto, @Language() lang: string) {
     const data = await this.service.create(body, lang);
     return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
   }
 
   @Patch(':id')
+  @ApiOkResponse({ type: SuccessOf(UserResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateUserDto,
@@ -62,6 +73,7 @@ export class UsersController {
   }
 
   @Delete(':id')
+  @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -72,6 +84,7 @@ export class UsersController {
 
   @Post(':id/assign-roles')
   @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: SuccessOf(UserResponseDto) })
   async assignRoles(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: AssignRolesDto,
@@ -82,6 +95,7 @@ export class UsersController {
   }
 
   @Delete(':id/remove-roles')
+  @ApiOkResponse({ type: SuccessOf(UserResponseDto) })
   async removeRoles(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: AssignRolesDto,

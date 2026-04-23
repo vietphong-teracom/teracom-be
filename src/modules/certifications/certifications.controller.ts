@@ -11,7 +11,13 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
 import { Public } from '../../decorators/public.decorator';
 import { CurrentSite } from '../../decorators/current-site.decorator';
@@ -21,13 +27,16 @@ import { CertificationsService } from './certifications.service';
 import { PageSectionsService } from '../page-sections/page-sections.service';
 import {
   CertificationCategoryFilterDto,
+  CertificationCategoryResponseDto,
   CertificationFilterDto,
+  CertificationResponseDto,
   CreateCertificationCategoryDto,
   CreateCertificationDto,
   PublicCertificationFilterDto,
   UpdateCertificationCategoryDto,
   UpdateCertificationDto,
 } from './certifications.dto';
+import { SuccessOf, PaginateOf } from '../../base/swagger.helper';
 
 // ─── Category ──────────────────────────────────────────────────────────────────
 
@@ -39,6 +48,7 @@ export class CertificationCategoryController {
 
   @Get()
   @ApiOperation({ summary: 'Danh sách danh mục chứng chỉ' })
+  @ApiOkResponse({ type: PaginateOf(CertificationCategoryResponseDto) })
   async findAll(
     @Query() filter: CertificationCategoryFilterDto,
     @Language() lang: string,
@@ -50,6 +60,7 @@ export class CertificationCategoryController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Lấy danh mục theo ID' })
+  @ApiOkResponse({ type: SuccessOf(CertificationCategoryResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -62,6 +73,7 @@ export class CertificationCategoryController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo danh mục mới' })
+  @ApiCreatedResponse({ type: SuccessOf(CertificationCategoryResponseDto) })
   async create(
     @Body() body: CreateCertificationCategoryDto,
     @Language() lang: string,
@@ -73,6 +85,7 @@ export class CertificationCategoryController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Cập nhật danh mục' })
+  @ApiOkResponse({ type: SuccessOf(CertificationCategoryResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateCertificationCategoryDto,
@@ -85,6 +98,7 @@ export class CertificationCategoryController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Xóa mềm danh mục' })
+  @ApiOkResponse({ description: 'Xóa danh mục thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -105,6 +119,7 @@ export class CertificationsController {
 
   @Get()
   @ApiOperation({ summary: 'Danh sách chứng chỉ (có phân trang, lọc)' })
+  @ApiOkResponse({ type: PaginateOf(CertificationResponseDto) })
   async findAll(
     @Query() filter: CertificationFilterDto,
     @Language() lang: string,
@@ -116,6 +131,7 @@ export class CertificationsController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Lấy chứng chỉ theo ID' })
+  @ApiOkResponse({ type: SuccessOf(CertificationResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -128,6 +144,7 @@ export class CertificationsController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo chứng chỉ mới' })
+  @ApiCreatedResponse({ type: SuccessOf(CertificationResponseDto) })
   async create(
     @Body() body: CreateCertificationDto,
     @Language() lang: string,
@@ -139,6 +156,7 @@ export class CertificationsController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Cập nhật chứng chỉ' })
+  @ApiOkResponse({ type: SuccessOf(CertificationResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateCertificationDto,
@@ -151,6 +169,7 @@ export class CertificationsController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Xóa mềm chứng chỉ' })
+  @ApiOkResponse({ description: 'Xóa chứng chỉ thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -174,6 +193,7 @@ export class PublicCertificationsController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách chứng chỉ nhóm theo danh mục (dành cho website)' })
+  @ApiOkResponse({ description: 'Danh sách chứng chỉ theo category kèm section metadata' })
   async findGrouped(
     @Query() filter: PublicCertificationFilterDto,
     @Language() lang: string,

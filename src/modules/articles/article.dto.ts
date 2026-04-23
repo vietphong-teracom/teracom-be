@@ -13,11 +13,11 @@ import {
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { PaginationDto } from '../../base/base.dto';
-import { NewsBlockType, NewsStatus } from './news.enum';
+import { ArticleBlockType, ArticleStatus } from './article.enum';
 
 // ─── Translation ──────────────────────────────────────────────────────────────
 
-export class NewsTranslationDto {
+export class ArticleTranslationDto {
   @ApiProperty({ example: 'vi', description: 'vi | en | ja' })
   @IsString()
   @IsNotEmpty()
@@ -80,15 +80,15 @@ export class NewsTranslationDto {
 
 // ─── Block ────────────────────────────────────────────────────────────────────
 
-export class NewsBlockDto {
+export class ArticleBlockDto {
   @ApiProperty({ example: 'vi', description: 'vi | en | ja' })
   @IsString()
   @IsNotEmpty()
   lang: string;
 
-  @ApiProperty({ enum: NewsBlockType, example: NewsBlockType.RICHTEXT })
-  @IsEnum(NewsBlockType)
-  type: NewsBlockType;
+  @ApiProperty({ enum: ArticleBlockType, example: ArticleBlockType.RICHTEXT })
+  @IsEnum(ArticleBlockType)
+  type: ArticleBlockType;
 
   @ApiProperty({ example: 1, description: 'Thứ tự hiển thị (bắt đầu từ 1)' })
   @IsInt()
@@ -109,18 +109,18 @@ export class NewsBlockDto {
   metadata?: Record<string, any>;
 }
 
-// ─── News CRUD ────────────────────────────────────────────────────────────────
+// ─── Article CRUD ─────────────────────────────────────────────────────────────
 
-export class CreateNewsDto {
+export class CreateArticleDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
   thumbnail?: string;
 
-  @ApiProperty({ enum: NewsStatus, default: NewsStatus.DRAFT, required: false })
+  @ApiProperty({ enum: ArticleStatus, default: ArticleStatus.DRAFT, required: false })
   @IsOptional()
-  @IsEnum(NewsStatus)
-  status?: NewsStatus;
+  @IsEnum(ArticleStatus)
+  status?: ArticleStatus;
 
   @ApiProperty({ required: false })
   @IsOptional()
@@ -131,16 +131,16 @@ export class CreateNewsDto {
   @IsBoolean()
   isFeatured?: boolean;
 
-  @ApiProperty({ type: [NewsTranslationDto] })
+  @ApiProperty({ type: [ArticleTranslationDto] })
   @IsArray()
-  @Type(() => NewsTranslationDto)
-  translations: NewsTranslationDto[];
+  @Type(() => ArticleTranslationDto)
+  translations: ArticleTranslationDto[];
 
-  @ApiProperty({ type: [NewsBlockDto], required: false })
+  @ApiProperty({ type: [ArticleBlockDto], required: false })
   @IsOptional()
   @IsArray()
-  @Type(() => NewsBlockDto)
-  blocks?: NewsBlockDto[];
+  @Type(() => ArticleBlockDto)
+  blocks?: ArticleBlockDto[];
 
   @ApiProperty({ type: [Number], required: false, example: [1, 2] })
   @IsOptional()
@@ -159,18 +159,18 @@ export class CreateNewsDto {
   tagIds?: number[];
 }
 
-export class UpdateNewsDto extends PartialType(CreateNewsDto) {}
+export class UpdateArticleDto extends PartialType(CreateArticleDto) {}
 
-export class NewsFilterDto extends PaginationDto {
+export class ArticleFilterDto extends PaginationDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
   search?: string;
 
-  @ApiProperty({ enum: NewsStatus, required: false })
+  @ApiProperty({ enum: ArticleStatus, required: false })
   @IsOptional()
-  @IsEnum(NewsStatus)
-  status?: NewsStatus;
+  @IsEnum(ArticleStatus)
+  status?: ArticleStatus;
 
   @ApiProperty({ required: false })
   @IsOptional()
@@ -185,17 +185,16 @@ export class NewsFilterDto extends PaginationDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @Type(() => Number)
-  @IsInt()
   categoryId?: number;
 
-  @ApiProperty({ required: false, description: 'vi | en | ja', example: 'vi' })
+  @ApiProperty({ required: false, example: 'vi' })
   @IsOptional()
   @IsString()
   lang?: string;
 }
 
-export class PublicNewsFilterDto extends PaginationDto {
-  @ApiProperty({ required: false, description: 'vi | en | ja', example: 'vi' })
+export class PublicArticleFilterDto extends PaginationDto {
+  @ApiProperty({ required: false, example: 'vi' })
   @IsOptional()
   @IsString()
   lang?: string;
@@ -213,7 +212,6 @@ export class PublicNewsFilterDto extends PaginationDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @Type(() => Number)
-  @IsInt()
   categoryId?: number;
 
   @ApiProperty({ required: false })
@@ -222,20 +220,20 @@ export class PublicNewsFilterDto extends PaginationDto {
   search?: string;
 }
 
-// ─── Category ─────────────────────────────────────────────────────────────────
+// ─── Category CRUD ────────────────────────────────────────────────────────────
 
-export class NewsCategoryTranslationDto {
-  @ApiProperty({ example: 'vi' })
+export class ArticleCategoryTranslationDto {
+  @ApiProperty({ example: 'vi', description: 'vi | en | ja' })
   @IsString()
   @IsNotEmpty()
   lang: string;
 
-  @ApiProperty({ example: 'cong-nghe' })
+  @ApiProperty({ example: 'tin-tuc' })
   @IsString()
   @IsNotEmpty()
   slug: string;
 
-  @ApiProperty({ example: 'Công nghệ' })
+  @ApiProperty({ example: 'Tin tức' })
   @IsString()
   @IsNotEmpty()
   name: string;
@@ -253,11 +251,10 @@ export class NewsCategoryTranslationDto {
   metaDescription?: string;
 }
 
-export class CreateNewsCategoryDto {
+export class CreateArticleCategoryDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @Type(() => Number)
-  @IsInt()
   parentId?: number;
 
   @ApiProperty({ required: false, default: 0 })
@@ -266,15 +263,15 @@ export class CreateNewsCategoryDto {
   @IsInt()
   order?: number;
 
-  @ApiProperty({ type: [NewsCategoryTranslationDto] })
+  @ApiProperty({ type: [ArticleCategoryTranslationDto] })
   @IsArray()
-  @Type(() => NewsCategoryTranslationDto)
-  translations: NewsCategoryTranslationDto[];
+  @Type(() => ArticleCategoryTranslationDto)
+  translations: ArticleCategoryTranslationDto[];
 }
 
-export class UpdateNewsCategoryDto extends PartialType(CreateNewsCategoryDto) {}
+export class UpdateArticleCategoryDto extends PartialType(CreateArticleCategoryDto) {}
 
-export class NewsCategoryFilterDto extends PaginationDto {
+export class ArticleCategoryFilterDto extends PaginationDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
@@ -283,7 +280,6 @@ export class NewsCategoryFilterDto extends PaginationDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @Type(() => Number)
-  @IsInt()
   parentId?: number;
 
   @ApiProperty({ required: false, example: 'vi' })
@@ -292,35 +288,106 @@ export class NewsCategoryFilterDto extends PaginationDto {
   lang?: string;
 }
 
-// ─── Tag ──────────────────────────────────────────────────────────────────────
+// ─── Tag CRUD ─────────────────────────────────────────────────────────────────
 
-export class CreateNewsTagDto {
-  @ApiProperty({ example: 'cong-nghe-ai' })
+export class CreateArticleTagDto {
+  @ApiProperty({ example: 'cong-nghe' })
   @IsString()
   @IsNotEmpty()
   slug: string;
 
-  @ApiProperty({ example: 'Công nghệ AI' })
+  @ApiProperty({ example: 'Công nghệ' })
   @IsString()
   @IsNotEmpty()
   nameVi: string;
 
-  @ApiProperty({ required: false, example: 'AI Technology' })
+  @ApiProperty({ required: false, example: 'Technology' })
   @IsOptional()
   @IsString()
   nameEn?: string;
 
-  @ApiProperty({ required: false, example: 'AI技術' })
+  @ApiProperty({ required: false, example: 'テクノロジー' })
   @IsOptional()
   @IsString()
   nameJa?: string;
 }
 
-export class UpdateNewsTagDto extends PartialType(CreateNewsTagDto) {}
+export class UpdateArticleTagDto extends PartialType(CreateArticleTagDto) {}
 
-export class NewsTagFilterDto extends PaginationDto {
+export class ArticleTagFilterDto extends PaginationDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
   search?: string;
+}
+
+// ─── Response ─────────────────────────────────────────────────────────────────
+
+export class ArticleTranslationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty() slug: string;
+  @ApiProperty() title: string;
+  @ApiProperty({ nullable: true }) excerpt: string;
+  @ApiProperty({ nullable: true }) metaTitle: string;
+  @ApiProperty({ nullable: true }) metaDescription: string;
+  @ApiProperty({ nullable: true }) metaKeywords: string;
+  @ApiProperty({ nullable: true }) ogTitle: string;
+  @ApiProperty({ nullable: true }) ogDescription: string;
+  @ApiProperty({ nullable: true }) ogImage: string;
+  @ApiProperty({ nullable: true }) canonicalUrl: string;
+}
+
+export class ArticleBlockResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty() type: string;
+  @ApiProperty() order: number;
+  @ApiProperty({ nullable: true }) content: string;
+  @ApiProperty({ nullable: true }) caption: string;
+  @ApiProperty({ nullable: true, type: 'object' }) metadata: Record<string, any>;
+}
+
+export class ArticleResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty({ nullable: true }) thumbnail: string;
+  @ApiProperty() status: string;
+  @ApiProperty({ nullable: true }) publishedAt: Date;
+  @ApiProperty() viewCount: number;
+  @ApiProperty() isFeatured: boolean;
+  @ApiProperty({ type: [ArticleTranslationResponseDto] }) translations: ArticleTranslationResponseDto[];
+  @ApiProperty({ type: [ArticleBlockResponseDto] }) blocks: ArticleBlockResponseDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}
+
+export class ArticleCategoryTranslationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty() slug: string;
+  @ApiProperty() name: string;
+  @ApiProperty({ nullable: true }) metaTitle: string;
+  @ApiProperty({ nullable: true }) metaDescription: string;
+}
+
+export class ArticleCategoryResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty({ nullable: true }) parentId: number;
+  @ApiProperty() order: number;
+  @ApiProperty({ type: [ArticleCategoryTranslationResponseDto] }) translations: ArticleCategoryTranslationResponseDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}
+
+export class ArticleTagResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty() slug: string;
+  @ApiProperty() nameVi: string;
+  @ApiProperty({ nullable: true }) nameEn: string;
+  @ApiProperty({ nullable: true }) nameJa: string;
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
 }

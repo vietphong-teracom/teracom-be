@@ -322,3 +322,82 @@ export class ProductValueFilterDto extends PaginationDto {
   @IsString()
   lang?: string;
 }
+
+// ─── Response ─────────────────────────────────────────────────────────────────
+
+export class ProductTranslationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty({ nullable: true }) bannerTitle: string;
+  @ApiProperty({ nullable: true }) bannerSubtitle: string;
+  @ApiProperty({ nullable: true }) bannerButtonText: string;
+  @ApiProperty({ nullable: true }) introTitle: string;
+  @ApiProperty({ nullable: true }) introContent: string;
+  @ApiProperty({ nullable: true, type: 'array', items: { type: 'object', properties: { url: { type: 'string' }, alt: { type: 'string' } } } }) introImages: any[];
+  @ApiProperty({ nullable: true }) challengesSectionTitle: string;
+  @ApiProperty({ nullable: true }) solutionsSectionTitle: string;
+  @ApiProperty({ nullable: true }) valuesSectionTitle: string;
+}
+
+export class ProductResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty({ nullable: true }) bannerImageUrl: string;
+  @ApiProperty({ nullable: true }) bannerButtonLink: string;
+  @ApiProperty() isActive: boolean;
+  @ApiProperty({ type: [ProductTranslationResponseDto] }) translations: ProductTranslationResponseDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}
+
+export class ProductChallengeTranslationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty({ nullable: true }) title: string;
+  @ApiProperty({ nullable: true }) description: string;
+}
+
+export class ProductChallengeResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() productId: number;
+  @ApiProperty({ nullable: true }) iconUrl: string;
+  @ApiProperty() order: number;
+  @ApiProperty({ type: [ProductChallengeTranslationResponseDto] }) translations: ProductChallengeTranslationResponseDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}
+
+export class ProductSolutionTranslationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty({ nullable: true }) title: string;
+  @ApiProperty({ nullable: true }) content: string;
+}
+
+export class ProductSolutionResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() productId: number;
+  @ApiProperty({ nullable: true }) imageUrl: string;
+  @ApiProperty() imagePosition: string;
+  @ApiProperty() order: number;
+  @ApiProperty({ type: [ProductSolutionTranslationResponseDto] }) translations: ProductSolutionTranslationResponseDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}
+
+export class ProductValueTranslationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty({ nullable: true }) title: string;
+  @ApiProperty({ nullable: true }) description: string;
+}
+
+export class ProductValueResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() productId: number;
+  @ApiProperty({ nullable: true }) imageUrl: string;
+  @ApiProperty() order: number;
+  @ApiProperty({ type: [ProductValueTranslationResponseDto] }) translations: ProductValueTranslationResponseDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}

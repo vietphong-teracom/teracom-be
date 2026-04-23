@@ -11,18 +11,20 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
 import { Public } from '../../decorators/public.decorator';
 import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
+import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
 import { BannersService } from './banners.service';
 import {
-  CreateBannerDto,
-  UpdateBannerDto,
   BannerFilterDto,
+  BannerResponseDto,
+  CreateBannerDto,
   PublicBannerFilterDto,
+  UpdateBannerDto,
 } from './banners.dto';
 
 // ─── Admin ────────────────────────────────────────────────────────────────────
@@ -35,6 +37,7 @@ export class BannersController {
 
   @Get()
   @ApiOperation({ summary: 'Danh sách banner (admin)' })
+  @ApiOkResponse({ type: PaginateOf(BannerResponseDto) })
   async findAll(
     @Query() filter: BannerFilterDto,
     @Language() lang: string,
@@ -46,6 +49,7 @@ export class BannersController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Chi tiết banner (admin)' })
+  @ApiOkResponse({ type: SuccessOf(BannerResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -58,6 +62,7 @@ export class BannersController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Thêm banner mới' })
+  @ApiCreatedResponse({ type: SuccessOf(BannerResponseDto) })
   async create(
     @Body() body: CreateBannerDto,
     @Language() lang: string,
@@ -69,6 +74,7 @@ export class BannersController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Cập nhật banner' })
+  @ApiOkResponse({ type: SuccessOf(BannerResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateBannerDto,
@@ -81,6 +87,7 @@ export class BannersController {
 
   @Patch(':id/order')
   @ApiOperation({ summary: 'Cập nhật thứ tự hiển thị banner' })
+  @ApiOkResponse({ type: SuccessOf(BannerResponseDto) })
   async updateOrder(
     @Param('id', ParseIntPipe) id: number,
     @Body('order', ParseIntPipe) order: number,
@@ -93,6 +100,7 @@ export class BannersController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Xóa mềm banner' })
+  @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -113,6 +121,7 @@ export class PublicBannersController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách banner (website) – chỉ active, sắp theo order' })
+  @ApiOkResponse({ type: PaginateOf(BannerResponseDto) })
   async findAll(
     @Query() filter: PublicBannerFilterDto,
     @Language() lang: string,

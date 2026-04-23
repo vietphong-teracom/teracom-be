@@ -94,3 +94,25 @@ export class PublicPageSectionFilterDto {
   @IsString()
   lang?: string;
 }
+
+// ─── Response ─────────────────────────────────────────────────────────────────
+
+export class PageSectionTranslationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty() tag: string;
+  @ApiProperty() heading: string;
+  @ApiProperty({ nullable: true }) subheading: string;
+}
+
+export class PageSectionResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty() sectionKey: string;
+  @ApiProperty() order: number;
+  @ApiProperty() isActive: boolean;
+  @ApiProperty({ nullable: true }) image: string;
+  @ApiProperty({ type: [PageSectionTranslationResponseDto] }) translations: PageSectionTranslationResponseDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}

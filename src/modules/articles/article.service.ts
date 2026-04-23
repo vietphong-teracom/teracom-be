@@ -8,60 +8,60 @@ import { In, Repository } from 'typeorm';
 import { BaseService } from '../../shared/base.service';
 import { PaginationResponseDto } from '../../base/base.dto';
 import { transMessage } from '../../shared/tran-message';
-import { News, NewsTranslation, NewsBlock } from './news.entity';
-import { NewsCategory, NewsCategoryTranslation } from './news-category.entity';
-import { NewsTag } from './news-tag.entity';
+import { Article, ArticleTranslation, ArticleBlock } from './article.entity';
+import { ArticleCategory, ArticleCategoryTranslation } from './article-category.entity';
+import { ArticleTag } from './article-tag.entity';
 import {
-  CreateNewsDto,
-  UpdateNewsDto,
-  NewsFilterDto,
-  CreateNewsCategoryDto,
-  UpdateNewsCategoryDto,
-  NewsCategoryFilterDto,
-  CreateNewsTagDto,
-  UpdateNewsTagDto,
-  NewsTagFilterDto,
-  PublicNewsFilterDto,
-} from './news.dto';
-import { NewsStatus } from './news.enum';
+  CreateArticleDto,
+  UpdateArticleDto,
+  ArticleFilterDto,
+  CreateArticleCategoryDto,
+  UpdateArticleCategoryDto,
+  ArticleCategoryFilterDto,
+  CreateArticleTagDto,
+  UpdateArticleTagDto,
+  ArticleTagFilterDto,
+  PublicArticleFilterDto,
+} from './article.dto';
+import { ArticleStatus } from './article.enum';
 
 @Injectable()
-export class NewsService extends BaseService {
+export class ArticleService extends BaseService {
   constructor(
-    @InjectRepository(News)
-    private readonly newsRepo: Repository<News>,
-    @InjectRepository(NewsTranslation)
-    private readonly translationRepo: Repository<NewsTranslation>,
-    @InjectRepository(NewsBlock)
-    private readonly blockRepo: Repository<NewsBlock>,
-    @InjectRepository(NewsCategory)
-    private readonly categoryRepo: Repository<NewsCategory>,
-    @InjectRepository(NewsCategoryTranslation)
-    private readonly categoryTranslationRepo: Repository<NewsCategoryTranslation>,
-    @InjectRepository(NewsTag)
-    private readonly tagRepo: Repository<NewsTag>,
+    @InjectRepository(Article)
+    private readonly articleRepo: Repository<Article>,
+    @InjectRepository(ArticleTranslation)
+    private readonly translationRepo: Repository<ArticleTranslation>,
+    @InjectRepository(ArticleBlock)
+    private readonly blockRepo: Repository<ArticleBlock>,
+    @InjectRepository(ArticleCategory)
+    private readonly categoryRepo: Repository<ArticleCategory>,
+    @InjectRepository(ArticleCategoryTranslation)
+    private readonly categoryTranslationRepo: Repository<ArticleCategoryTranslation>,
+    @InjectRepository(ArticleTag)
+    private readonly tagRepo: Repository<ArticleTag>,
   ) {
     super();
   }
 
-  // ─── News ──────────────────────────────────────────────────────────────────
+  // ─── Article ───────────────────────────────────────────────────────────────
 
-  async findAll(filter: NewsFilterDto, siteId: number): Promise<PaginationResponseDto<News>> {
+  async findAll(filter: ArticleFilterDto, siteId: number): Promise<PaginationResponseDto<Article>> {
     const lang = filter.lang ?? 'vi';
-    const query = this.newsRepo
-      .createQueryBuilder('n')
-      .leftJoinAndSelect('n.translations', 't', 't.lang = :lang', { lang })
-      .where('n.siteId = :siteId', { siteId });
+    const query = this.articleRepo
+      .createQueryBuilder('a')
+      .leftJoinAndSelect('a.translations', 't', 't.lang = :lang', { lang })
+      .where('a.siteId = :siteId', { siteId });
 
     if (filter.status) {
-      query.andWhere('n.status = :status', { status: filter.status });
+      query.andWhere('a.status = :status', { status: filter.status });
     }
     if (filter.isFeatured !== undefined) {
-      query.andWhere('n.isFeatured = :isFeatured', { isFeatured: filter.isFeatured });
+      query.andWhere('a.isFeatured = :isFeatured', { isFeatured: filter.isFeatured });
     }
     if (filter.categoryId) {
       query
-        .innerJoin('n.categories', 'cat')
+        .innerJoin('a.categories', 'cat')
         .andWhere('cat.id = :categoryId', { categoryId: filter.categoryId });
     }
     if (filter.search) {
@@ -71,52 +71,52 @@ export class NewsService extends BaseService {
     query
       .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 10))
       .take(filter.limit ?? 10)
-      .orderBy('n.publishedAt', 'DESC')
-      .addOrderBy('n.createdAt', 'DESC');
+      .orderBy('a.publishedAt', 'DESC')
+      .addOrderBy('a.createdAt', 'DESC');
 
     const [data, total] = await query.getManyAndCount();
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findOne(id: number, lang: string, siteId: number): Promise<News> {
-    const news = await this.newsRepo
-      .createQueryBuilder('n')
-      .leftJoinAndSelect('n.translations', 't', 't.lang = :lang', { lang })
-      .leftJoinAndSelect('n.blocks', 'b', 'b.lang = :lang', { lang })
-      .leftJoinAndSelect('n.categories', 'cat')
+  async findOne(id: number, lang: string, siteId: number): Promise<Article> {
+    const article = await this.articleRepo
+      .createQueryBuilder('a')
+      .leftJoinAndSelect('a.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('a.blocks', 'b', 'b.lang = :lang', { lang })
+      .leftJoinAndSelect('a.categories', 'cat')
       .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
-      .leftJoinAndSelect('n.tags', 'tag')
-      .where('n.id = :id', { id })
-      .andWhere('n.siteId = :siteId', { siteId })
+      .leftJoinAndSelect('a.tags', 'tag')
+      .where('a.id = :id', { id })
+      .andWhere('a.siteId = :siteId', { siteId })
       .orderBy('b.order', 'ASC')
       .getOne();
 
-    if (!news) {
-      throw new NotFoundException(transMessage(lang, 'NEWS.NOT_FOUND'));
+    if (!article) {
+      throw new NotFoundException(transMessage(lang, 'ARTICLE.NOT_FOUND'));
     }
-    return news;
+    return article;
   }
 
-  async findBySlug(slug: string, lang: string, siteId: number): Promise<News> {
+  async findBySlug(slug: string, lang: string, siteId: number): Promise<Article> {
     const translation = await this.translationRepo.findOne({
       where: { slug },
-      relations: ['news'],
+      relations: ['article'],
     });
-    if (!translation || !translation.news) {
-      throw new NotFoundException(transMessage(lang, 'NEWS.NOT_FOUND'));
+    if (!translation || !translation.article) {
+      throw new NotFoundException(transMessage(lang, 'ARTICLE.NOT_FOUND'));
     }
-    return this.findOne(translation.news.id, lang, siteId);
+    return this.findOne(translation.article.id, lang, siteId);
   }
 
-  async create(dto: CreateNewsDto, lang: string, siteId: number): Promise<News> {
+  async create(dto: CreateArticleDto, lang: string, siteId: number): Promise<Article> {
     for (const t of dto.translations) {
       const exists = await this.translationRepo.findOne({ where: { slug: t.slug } });
       if (exists) {
-        throw new BadRequestException(transMessage(lang, 'NEWS.ALREADY_EXISTS'));
+        throw new BadRequestException(transMessage(lang, 'ARTICLE.ALREADY_EXISTS'));
       }
     }
 
-    const news = this.newsRepo.create({
+    const article = this.articleRepo.create({
       siteId,
       thumbnail: dto.thumbnail,
       status: dto.status,
@@ -125,28 +125,28 @@ export class NewsService extends BaseService {
     });
 
     if (dto.categoryIds?.length) {
-      news.categories = await this.categoryRepo.find({
+      article.categories = await this.categoryRepo.find({
         where: { id: In(dto.categoryIds), siteId },
       });
     }
     if (dto.tagIds?.length) {
-      news.tags = await this.tagRepo.find({
+      article.tags = await this.tagRepo.find({
         where: { id: In(dto.tagIds), siteId },
       });
     }
 
-    const saved = await this.newsRepo.save(news);
+    const saved = await this.articleRepo.save(article);
 
     if (dto.translations?.length) {
       const translations = dto.translations.map((t) =>
-        this.translationRepo.create({ ...t, newsId: saved.id }),
+        this.translationRepo.create({ ...t, articleId: saved.id }),
       );
       await this.translationRepo.save(translations);
     }
 
     if (dto.blocks?.length) {
       const blocks = dto.blocks.map((b) =>
-        this.blockRepo.create({ ...b, newsId: saved.id }),
+        this.blockRepo.create({ ...b, articleId: saved.id }),
       );
       await this.blockRepo.save(blocks);
     }
@@ -154,56 +154,56 @@ export class NewsService extends BaseService {
     return this.findOne(saved.id, lang, siteId);
   }
 
-  async update(id: number, dto: UpdateNewsDto, lang: string, siteId: number): Promise<News> {
-    const news = await this.newsRepo.findOne({
+  async update(id: number, dto: UpdateArticleDto, lang: string, siteId: number): Promise<Article> {
+    const article = await this.articleRepo.findOne({
       where: { id, siteId, deletedAt: null },
     });
-    if (!news) {
-      throw new NotFoundException(transMessage(lang, 'NEWS.NOT_FOUND'));
+    if (!article) {
+      throw new NotFoundException(transMessage(lang, 'ARTICLE.NOT_FOUND'));
     }
 
     if (dto.translations?.length) {
       for (const t of dto.translations) {
         const existing = await this.translationRepo.findOne({ where: { slug: t.slug } });
-        if (existing && existing.newsId !== id) {
-          throw new BadRequestException(transMessage(lang, 'NEWS.ALREADY_EXISTS'));
+        if (existing && existing.articleId !== id) {
+          throw new BadRequestException(transMessage(lang, 'ARTICLE.ALREADY_EXISTS'));
         }
       }
     }
 
-    Object.assign(news, {
-      thumbnail: dto.thumbnail ?? news.thumbnail,
-      status: dto.status ?? news.status,
-      publishedAt: dto.publishedAt ?? news.publishedAt,
-      isFeatured: dto.isFeatured ?? news.isFeatured,
+    Object.assign(article, {
+      thumbnail: dto.thumbnail ?? article.thumbnail,
+      status: dto.status ?? article.status,
+      publishedAt: dto.publishedAt ?? article.publishedAt,
+      isFeatured: dto.isFeatured ?? article.isFeatured,
     });
 
     if (dto.categoryIds !== undefined) {
-      news.categories = dto.categoryIds.length
+      article.categories = dto.categoryIds.length
         ? await this.categoryRepo.find({ where: { id: In(dto.categoryIds), siteId } })
         : [];
     }
     if (dto.tagIds !== undefined) {
-      news.tags = dto.tagIds.length
+      article.tags = dto.tagIds.length
         ? await this.tagRepo.find({ where: { id: In(dto.tagIds), siteId } })
         : [];
     }
 
-    await this.newsRepo.save(news);
+    await this.articleRepo.save(article);
 
     if (dto.translations?.length) {
       for (const t of dto.translations) {
         await this.translationRepo.upsert(
-          { ...t, newsId: id },
-          { conflictPaths: ['newsId', 'lang'] },
+          { ...t, articleId: id },
+          { conflictPaths: ['articleId', 'lang'] },
         );
       }
     }
 
     if (dto.blocks?.length) {
-      await this.blockRepo.delete({ newsId: id });
+      await this.blockRepo.delete({ articleId: id });
       const blocks = dto.blocks.map((b) =>
-        this.blockRepo.create({ ...b, newsId: id }),
+        this.blockRepo.create({ ...b, articleId: id }),
       );
       await this.blockRepo.save(blocks);
     }
@@ -212,35 +212,35 @@ export class NewsService extends BaseService {
   }
 
   async softDelete(id: number, lang: string, siteId: number): Promise<void> {
-    const news = await this.newsRepo.findOne({ where: { id, siteId, deletedAt: null } });
-    if (!news) {
-      throw new NotFoundException(transMessage(lang, 'NEWS.NOT_FOUND'));
+    const article = await this.articleRepo.findOne({ where: { id, siteId, deletedAt: null } });
+    if (!article) {
+      throw new NotFoundException(transMessage(lang, 'ARTICLE.NOT_FOUND'));
     }
-    await this.newsRepo.softDelete(id);
+    await this.articleRepo.softDelete(id);
   }
 
   async incrementViewCount(id: number): Promise<void> {
-    await this.newsRepo.increment({ id }, 'viewCount', 1);
+    await this.articleRepo.increment({ id }, 'viewCount', 1);
   }
 
   // ─── Public (website) ──────────────────────────────────────────────────────
 
   async findPublishedList(
-    filter: PublicNewsFilterDto,
+    filter: PublicArticleFilterDto,
     siteId: number,
-  ): Promise<PaginationResponseDto<News>> {
+  ): Promise<PaginationResponseDto<Article>> {
     const lang = filter.lang ?? 'vi';
-    const query = this.newsRepo
-      .createQueryBuilder('n')
-      .leftJoinAndSelect('n.translations', 't', 't.lang = :lang', { lang })
-      .leftJoinAndSelect('n.categories', 'cat')
+    const query = this.articleRepo
+      .createQueryBuilder('a')
+      .leftJoinAndSelect('a.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('a.categories', 'cat')
       .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
-      .leftJoinAndSelect('n.tags', 'tag')
-      .where('n.siteId = :siteId', { siteId })
-      .andWhere('n.status = :status', { status: NewsStatus.PUBLISHED });
+      .leftJoinAndSelect('a.tags', 'tag')
+      .where('a.siteId = :siteId', { siteId })
+      .andWhere('a.status = :status', { status: ArticleStatus.PUBLISHED });
 
     if (filter.isFeatured !== undefined) {
-      query.andWhere('n.isFeatured = :isFeatured', { isFeatured: filter.isFeatured });
+      query.andWhere('a.isFeatured = :isFeatured', { isFeatured: filter.isFeatured });
     }
     if (filter.categoryId) {
       query.andWhere('cat.id = :categoryId', { categoryId: filter.categoryId });
@@ -252,38 +252,38 @@ export class NewsService extends BaseService {
     query
       .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 10))
       .take(filter.limit ?? 10)
-      .orderBy('n.publishedAt', 'DESC')
-      .addOrderBy('n.createdAt', 'DESC');
+      .orderBy('a.publishedAt', 'DESC')
+      .addOrderBy('a.createdAt', 'DESC');
 
     const [data, total] = await query.getManyAndCount();
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findPublishedOne(id: number, lang: string, siteId: number): Promise<News> {
-    const news = await this.findOne(id, lang, siteId);
-    if (news.status !== NewsStatus.PUBLISHED) {
-      throw new NotFoundException(transMessage(lang, 'NEWS.NOT_FOUND'));
+  async findPublishedOne(id: number, lang: string, siteId: number): Promise<Article> {
+    const article = await this.findOne(id, lang, siteId);
+    if (article.status !== ArticleStatus.PUBLISHED) {
+      throw new NotFoundException(transMessage(lang, 'ARTICLE.NOT_FOUND'));
     }
-    return news;
+    return article;
   }
 
-  async findPublishedBySlug(slug: string, lang: string, siteId: number): Promise<News> {
+  async findPublishedBySlug(slug: string, lang: string, siteId: number): Promise<Article> {
     const translation = await this.translationRepo.findOne({
       where: { slug },
-      relations: ['news'],
+      relations: ['article'],
     });
-    if (!translation?.news) {
-      throw new NotFoundException(transMessage(lang, 'NEWS.NOT_FOUND'));
+    if (!translation?.article) {
+      throw new NotFoundException(transMessage(lang, 'ARTICLE.NOT_FOUND'));
     }
-    return this.findPublishedOne(translation.news.id, lang, siteId);
+    return this.findPublishedOne(translation.article.id, lang, siteId);
   }
 
   // ─── Category ──────────────────────────────────────────────────────────────
 
   async findAllCategories(
-    filter: NewsCategoryFilterDto,
+    filter: ArticleCategoryFilterDto,
     siteId: number,
-  ): Promise<PaginationResponseDto<NewsCategory>> {
+  ): Promise<PaginationResponseDto<ArticleCategory>> {
     const lang = filter.lang ?? 'vi';
     const query = this.categoryRepo
       .createQueryBuilder('c')
@@ -306,22 +306,22 @@ export class NewsService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findOneCategory(id: number, lang: string, siteId: number): Promise<NewsCategory> {
+  async findOneCategory(id: number, lang: string, siteId: number): Promise<ArticleCategory> {
     const category = await this.categoryRepo.findOne({
       where: { id, siteId, deletedAt: null },
       relations: ['translations', 'children', 'parent'],
     });
     if (!category) {
-      throw new NotFoundException(transMessage(lang, 'NEWS.CATEGORY_NOT_FOUND'));
+      throw new NotFoundException(transMessage(lang, 'ARTICLE.CATEGORY_NOT_FOUND'));
     }
     return category;
   }
 
-  async createCategory(dto: CreateNewsCategoryDto, lang: string, siteId: number): Promise<NewsCategory> {
+  async createCategory(dto: CreateArticleCategoryDto, lang: string, siteId: number): Promise<ArticleCategory> {
     for (const t of dto.translations) {
       const exists = await this.categoryTranslationRepo.findOne({ where: { slug: t.slug } });
       if (exists) {
-        throw new BadRequestException(transMessage(lang, 'NEWS.CATEGORY_ALREADY_EXISTS'));
+        throw new BadRequestException(transMessage(lang, 'ARTICLE.CATEGORY_ALREADY_EXISTS'));
       }
     }
 
@@ -342,20 +342,20 @@ export class NewsService extends BaseService {
 
   async updateCategory(
     id: number,
-    dto: UpdateNewsCategoryDto,
+    dto: UpdateArticleCategoryDto,
     lang: string,
     siteId: number,
-  ): Promise<NewsCategory> {
+  ): Promise<ArticleCategory> {
     const category = await this.categoryRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!category) {
-      throw new NotFoundException(transMessage(lang, 'NEWS.CATEGORY_NOT_FOUND'));
+      throw new NotFoundException(transMessage(lang, 'ARTICLE.CATEGORY_NOT_FOUND'));
     }
 
     if (dto.translations?.length) {
       for (const t of dto.translations) {
         const existing = await this.categoryTranslationRepo.findOne({ where: { slug: t.slug } });
         if (existing && existing.categoryId !== id) {
-          throw new BadRequestException(transMessage(lang, 'NEWS.CATEGORY_ALREADY_EXISTS'));
+          throw new BadRequestException(transMessage(lang, 'ARTICLE.CATEGORY_ALREADY_EXISTS'));
         }
       }
     }
@@ -381,14 +381,14 @@ export class NewsService extends BaseService {
   async softDeleteCategory(id: number, lang: string, siteId: number): Promise<void> {
     const category = await this.categoryRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!category) {
-      throw new NotFoundException(transMessage(lang, 'NEWS.CATEGORY_NOT_FOUND'));
+      throw new NotFoundException(transMessage(lang, 'ARTICLE.CATEGORY_NOT_FOUND'));
     }
     await this.categoryRepo.softDelete(id);
   }
 
   // ─── Tag ───────────────────────────────────────────────────────────────────
 
-  async findAllTags(filter: NewsTagFilterDto, siteId: number): Promise<PaginationResponseDto<NewsTag>> {
+  async findAllTags(filter: ArticleTagFilterDto, siteId: number): Promise<PaginationResponseDto<ArticleTag>> {
     const query = this.tagRepo
       .createQueryBuilder('t')
       .where('t.siteId = :siteId', { siteId });
@@ -409,29 +409,29 @@ export class NewsService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
-  async findOneTag(id: number, lang: string, siteId: number): Promise<NewsTag> {
+  async findOneTag(id: number, lang: string, siteId: number): Promise<ArticleTag> {
     const tag = await this.tagRepo.findOne({ where: { id, siteId, deletedAt: null } });
     if (!tag) {
-      throw new NotFoundException(transMessage(lang, 'NEWS.TAG_NOT_FOUND'));
+      throw new NotFoundException(transMessage(lang, 'ARTICLE.TAG_NOT_FOUND'));
     }
     return tag;
   }
 
-  async createTag(dto: CreateNewsTagDto, lang: string, siteId: number): Promise<NewsTag> {
+  async createTag(dto: CreateArticleTagDto, lang: string, siteId: number): Promise<ArticleTag> {
     const exists = await this.tagRepo.findOne({ where: { slug: dto.slug, siteId, deletedAt: null } });
     if (exists) {
-      throw new BadRequestException(transMessage(lang, 'NEWS.TAG_ALREADY_EXISTS'));
+      throw new BadRequestException(transMessage(lang, 'ARTICLE.TAG_ALREADY_EXISTS'));
     }
     const tag = this.tagRepo.create({ ...dto, siteId });
     return this.tagRepo.save(tag);
   }
 
-  async updateTag(id: number, dto: UpdateNewsTagDto, lang: string, siteId: number): Promise<NewsTag> {
+  async updateTag(id: number, dto: UpdateArticleTagDto, lang: string, siteId: number): Promise<ArticleTag> {
     const tag = await this.findOneTag(id, lang, siteId);
     if (dto.slug && dto.slug !== tag.slug) {
       const exists = await this.tagRepo.findOne({ where: { slug: dto.slug, siteId, deletedAt: null } });
       if (exists) {
-        throw new BadRequestException(transMessage(lang, 'NEWS.TAG_ALREADY_EXISTS'));
+        throw new BadRequestException(transMessage(lang, 'ARTICLE.TAG_ALREADY_EXISTS'));
       }
     }
     Object.assign(tag, dto);

@@ -297,3 +297,70 @@ export class JobApplicationFilterDto extends PaginationDto {
   @IsInt()
   careerId?: number;
 }
+
+// ─── Response ─────────────────────────────────────────────────────────────────
+
+export class CareerCategoryTranslationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty() slug: string;
+  @ApiProperty() name: string;
+}
+
+export class CareerCategoryResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty() order: number;
+  @ApiProperty({ type: [CareerCategoryTranslationResponseDto] }) translations: CareerCategoryTranslationResponseDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}
+
+export class CareerTranslationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty() slug: string;
+  @ApiProperty() title: string;
+  @ApiProperty({ nullable: true }) location: string;
+  @ApiProperty({ nullable: true }) description: string;
+  @ApiProperty({ nullable: true }) requirements: string;
+  @ApiProperty({ nullable: true }) benefits: string;
+  @ApiProperty({ nullable: true }) metaTitle: string;
+  @ApiProperty({ nullable: true }) metaDescription: string;
+  @ApiProperty({ nullable: true }) metaKeywords: string;
+}
+
+export class CareerResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty({ nullable: true }) categoryId: number;
+  @ApiProperty() status: string;
+  @ApiProperty() jobType: string;
+  @ApiProperty({ nullable: true }) salaryMin: number;
+  @ApiProperty({ nullable: true }) salaryMax: number;
+  @ApiProperty() salaryCurrency: string;
+  @ApiProperty() openings: number;
+  @ApiProperty({ nullable: true }) deadline: Date;
+  @ApiProperty() isFeatured: boolean;
+  @ApiProperty({ type: [CareerTranslationResponseDto] }) translations: CareerTranslationResponseDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}
+
+export class JobApplicationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty({ nullable: true }) careerId: number;
+  @ApiProperty() fullName: string;
+  @ApiProperty() email: string;
+  @ApiProperty({ nullable: true }) phone: string;
+  @ApiProperty({ nullable: true }) profileLink: string;
+  @ApiProperty({ nullable: true }) message: string;
+  @ApiProperty({ nullable: true }) cvFileKey: string;
+  @ApiProperty({ nullable: true }) cvFileUrl: string;
+  @ApiProperty({ nullable: true }) cvFileName: string;
+  @ApiProperty() status: string;
+  @ApiProperty({ nullable: true }) note: string;
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}

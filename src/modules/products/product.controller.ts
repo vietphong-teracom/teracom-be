@@ -11,7 +11,13 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { ProductService } from './product.service';
 import {
   CreateProductChallengeDto,
@@ -19,9 +25,13 @@ import {
   CreateProductSolutionDto,
   CreateProductValueDto,
   ProductChallengeFilterDto,
+  ProductChallengeResponseDto,
   ProductFilterDto,
+  ProductResponseDto,
   ProductSolutionFilterDto,
+  ProductSolutionResponseDto,
   ProductValueFilterDto,
+  ProductValueResponseDto,
   PublicProductFilterDto,
   ReorderDto,
   UpdateProductChallengeDto,
@@ -33,6 +43,7 @@ import { Language } from '../../decorators/language.decorator';
 import { Public } from '../../decorators/public.decorator';
 import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
+import { SuccessOf, PaginateOf } from '../../base/swagger.helper';
 
 // ─── CMS: Product ─────────────────────────────────────────────────────────────
 
@@ -43,6 +54,8 @@ export class ProductController {
   constructor(private readonly service: ProductService) {}
 
   @Get()
+  @ApiOperation({ summary: 'Danh sách sản phẩm (có phân trang, lọc)' })
+  @ApiOkResponse({ type: PaginateOf(ProductResponseDto) })
   async findAll(
     @Query() filter: ProductFilterDto,
     @Language() lang: string,
@@ -53,6 +66,8 @@ export class ProductController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Lấy sản phẩm theo ID' })
+  @ApiOkResponse({ type: SuccessOf(ProductResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -64,6 +79,8 @@ export class ProductController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Tạo sản phẩm mới' })
+  @ApiCreatedResponse({ type: SuccessOf(ProductResponseDto) })
   async create(
     @Body() body: CreateProductDto,
     @Language() lang: string,
@@ -74,6 +91,8 @@ export class ProductController {
   }
 
   @Patch(':id')
+  @ApiOperation({ summary: 'Cập nhật sản phẩm' })
+  @ApiOkResponse({ type: SuccessOf(ProductResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateProductDto,
@@ -85,6 +104,8 @@ export class ProductController {
   }
 
   @Delete(':id')
+  @ApiOperation({ summary: 'Xóa mềm sản phẩm' })
+  @ApiOkResponse({ description: 'Xóa sản phẩm thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -104,6 +125,8 @@ export class ProductChallengeController {
   constructor(private readonly service: ProductService) {}
 
   @Get()
+  @ApiOperation({ summary: 'Danh sách thách thức sản phẩm' })
+  @ApiOkResponse({ type: PaginateOf(ProductChallengeResponseDto) })
   async findAll(
     @Query() filter: ProductChallengeFilterDto,
     @Language() lang: string,
@@ -114,6 +137,8 @@ export class ProductChallengeController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Lấy thách thức theo ID' })
+  @ApiOkResponse({ type: SuccessOf(ProductChallengeResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -125,6 +150,8 @@ export class ProductChallengeController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Tạo thách thức mới' })
+  @ApiCreatedResponse({ type: SuccessOf(ProductChallengeResponseDto) })
   async create(
     @Body() body: CreateProductChallengeDto,
     @Language() lang: string,
@@ -135,6 +162,8 @@ export class ProductChallengeController {
   }
 
   @Patch(':id')
+  @ApiOperation({ summary: 'Cập nhật thách thức' })
+  @ApiOkResponse({ type: SuccessOf(ProductChallengeResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateProductChallengeDto,
@@ -146,6 +175,8 @@ export class ProductChallengeController {
   }
 
   @Patch(':id/order')
+  @ApiOperation({ summary: 'Cập nhật thứ tự thách thức' })
+  @ApiOkResponse({ type: SuccessOf(ProductChallengeResponseDto) })
   async updateOrder(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: ReorderDto,
@@ -157,6 +188,8 @@ export class ProductChallengeController {
   }
 
   @Delete(':id')
+  @ApiOperation({ summary: 'Xóa mềm thách thức' })
+  @ApiOkResponse({ description: 'Xóa thách thức thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -176,6 +209,8 @@ export class ProductSolutionController {
   constructor(private readonly service: ProductService) {}
 
   @Get()
+  @ApiOperation({ summary: 'Danh sách giải pháp sản phẩm' })
+  @ApiOkResponse({ type: PaginateOf(ProductSolutionResponseDto) })
   async findAll(
     @Query() filter: ProductSolutionFilterDto,
     @Language() lang: string,
@@ -186,6 +221,8 @@ export class ProductSolutionController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Lấy giải pháp theo ID' })
+  @ApiOkResponse({ type: SuccessOf(ProductSolutionResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -197,6 +234,8 @@ export class ProductSolutionController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Tạo giải pháp mới' })
+  @ApiCreatedResponse({ type: SuccessOf(ProductSolutionResponseDto) })
   async create(
     @Body() body: CreateProductSolutionDto,
     @Language() lang: string,
@@ -207,6 +246,8 @@ export class ProductSolutionController {
   }
 
   @Patch(':id')
+  @ApiOperation({ summary: 'Cập nhật giải pháp' })
+  @ApiOkResponse({ type: SuccessOf(ProductSolutionResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateProductSolutionDto,
@@ -218,6 +259,8 @@ export class ProductSolutionController {
   }
 
   @Patch(':id/order')
+  @ApiOperation({ summary: 'Cập nhật thứ tự giải pháp' })
+  @ApiOkResponse({ type: SuccessOf(ProductSolutionResponseDto) })
   async updateOrder(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: ReorderDto,
@@ -229,6 +272,8 @@ export class ProductSolutionController {
   }
 
   @Delete(':id')
+  @ApiOperation({ summary: 'Xóa mềm giải pháp' })
+  @ApiOkResponse({ description: 'Xóa giải pháp thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -248,6 +293,8 @@ export class ProductValueController {
   constructor(private readonly service: ProductService) {}
 
   @Get()
+  @ApiOperation({ summary: 'Danh sách giá trị sản phẩm' })
+  @ApiOkResponse({ type: PaginateOf(ProductValueResponseDto) })
   async findAll(
     @Query() filter: ProductValueFilterDto,
     @Language() lang: string,
@@ -258,6 +305,8 @@ export class ProductValueController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Lấy giá trị theo ID' })
+  @ApiOkResponse({ type: SuccessOf(ProductValueResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -269,6 +318,8 @@ export class ProductValueController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Tạo giá trị mới' })
+  @ApiCreatedResponse({ type: SuccessOf(ProductValueResponseDto) })
   async create(
     @Body() body: CreateProductValueDto,
     @Language() lang: string,
@@ -279,6 +330,8 @@ export class ProductValueController {
   }
 
   @Patch(':id')
+  @ApiOperation({ summary: 'Cập nhật giá trị' })
+  @ApiOkResponse({ type: SuccessOf(ProductValueResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateProductValueDto,
@@ -290,6 +343,8 @@ export class ProductValueController {
   }
 
   @Patch(':id/order')
+  @ApiOperation({ summary: 'Cập nhật thứ tự giá trị' })
+  @ApiOkResponse({ type: SuccessOf(ProductValueResponseDto) })
   async updateOrder(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: ReorderDto,
@@ -301,6 +356,8 @@ export class ProductValueController {
   }
 
   @Delete(':id')
+  @ApiOperation({ summary: 'Xóa mềm giá trị' })
+  @ApiOkResponse({ description: 'Xóa giá trị thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -320,6 +377,8 @@ export class PublicProductController {
 
   @Get()
   @Public()
+  @ApiOperation({ summary: 'Danh sách sản phẩm active (dành cho website)' })
+  @ApiOkResponse({ description: 'Danh sách sản phẩm active' })
   async findActive(
     @Query() filter: PublicProductFilterDto,
     @Language() lang: string,

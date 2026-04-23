@@ -10,8 +10,8 @@ import {
 import { BaseEntity } from '../../base/base.entity';
 import { Site } from '../sites/sites.entity';
 
-@Entity('news_categories')
-export class NewsCategory extends BaseEntity {
+@Entity('article_categories')
+export class ArticleCategory extends BaseEntity {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
@@ -25,32 +25,32 @@ export class NewsCategory extends BaseEntity {
   @Column({ name: 'parent_id', type: 'int', nullable: true })
   parentId: number;
 
-  @ManyToOne(() => NewsCategory, (c) => c.children, { nullable: true })
+  @ManyToOne(() => ArticleCategory, (c) => c.children, { nullable: true })
   @JoinColumn({ name: 'parent_id' })
-  parent: NewsCategory;
+  parent: ArticleCategory;
 
-  @OneToMany(() => NewsCategory, (c) => c.parent)
-  children: NewsCategory[];
+  @OneToMany(() => ArticleCategory, (c) => c.parent)
+  children: ArticleCategory[];
 
   @Column({ name: 'order', type: 'int', default: 0 })
   order: number;
 
-  @OneToMany(() => NewsCategoryTranslation, (t) => t.category, { cascade: true })
-  translations: NewsCategoryTranslation[];
+  @OneToMany(() => ArticleCategoryTranslation, (t) => t.category, { cascade: true })
+  translations: ArticleCategoryTranslation[];
 }
 
-@Entity('news_category_translations')
+@Entity('article_category_translations')
 @Unique(['categoryId', 'lang'])
-export class NewsCategoryTranslation {
+export class ArticleCategoryTranslation {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
   @Column({ name: 'category_id', type: 'int' })
   categoryId: number;
 
-  @ManyToOne(() => NewsCategory, (c) => c.translations, { onDelete: 'CASCADE' })
+  @ManyToOne(() => ArticleCategory, (c) => c.translations, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'category_id' })
-  category: NewsCategory;
+  category: ArticleCategory;
 
   @Column({ name: 'lang', type: 'varchar', length: 5 })
   lang: string;

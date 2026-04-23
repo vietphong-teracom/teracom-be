@@ -108,3 +108,25 @@ export class PublicLeadershipFilterDto extends PaginationDto {
   @IsBoolean()
   isFeature?: boolean;
 }
+
+// ─── Response ─────────────────────────────────────────────────────────────────
+
+export class LeadershipTranslationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty() name: string;
+  @ApiProperty() position: string;
+  @ApiProperty({ nullable: true }) message: string;
+}
+
+export class LeadershipResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty({ nullable: true }) avatar: string;
+  @ApiProperty() order: number;
+  @ApiProperty() isFeature: boolean;
+  @ApiProperty() status: string;
+  @ApiProperty({ type: [LeadershipTranslationResponseDto] }) translations: LeadershipTranslationResponseDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}

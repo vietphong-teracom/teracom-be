@@ -48,3 +48,17 @@ export class ContactFilterDto extends PaginationDto {
   @IsBoolean()
   isRead?: boolean;
 }
+
+// ─── Response ─────────────────────────────────────────────────────────────────
+
+export class ContactResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty() name: string;
+  @ApiProperty({ nullable: true }) phone: string;
+  @ApiProperty() email: string;
+  @ApiProperty() message: string;
+  @ApiProperty() isRead: boolean;
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}

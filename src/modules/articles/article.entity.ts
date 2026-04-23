@@ -10,13 +10,13 @@ import {
   Unique,
 } from 'typeorm';
 import { BaseEntity } from '../../base/base.entity';
-import { NewsStatus, NewsBlockType } from './news.enum';
-import { NewsCategory } from './news-category.entity';
-import { NewsTag } from './news-tag.entity';
+import { ArticleStatus, ArticleBlockType } from './article.enum';
+import { ArticleCategory } from './article-category.entity';
+import { ArticleTag } from './article-tag.entity';
 import { Site } from '../sites/sites.entity';
 
-@Entity('news')
-export class News extends BaseEntity {
+@Entity('articles')
+export class Article extends BaseEntity {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
@@ -33,10 +33,10 @@ export class News extends BaseEntity {
   @Column({
     name: 'status',
     type: 'enum',
-    enum: NewsStatus,
-    default: NewsStatus.DRAFT,
+    enum: ArticleStatus,
+    default: ArticleStatus.DRAFT,
   })
-  status: NewsStatus;
+  status: ArticleStatus;
 
   @Column({ name: 'published_at', type: 'timestamptz', nullable: true })
   publishedAt: Date;
@@ -47,41 +47,41 @@ export class News extends BaseEntity {
   @Column({ name: 'is_featured', type: 'boolean', default: false })
   isFeatured: boolean;
 
-  @OneToMany(() => NewsTranslation, (t) => t.news, { cascade: true })
-  translations: NewsTranslation[];
+  @OneToMany(() => ArticleTranslation, (t) => t.article, { cascade: true })
+  translations: ArticleTranslation[];
 
-  @OneToMany(() => NewsBlock, (b) => b.news, { cascade: true })
-  blocks: NewsBlock[];
+  @OneToMany(() => ArticleBlock, (b) => b.article, { cascade: true })
+  blocks: ArticleBlock[];
 
-  @ManyToMany(() => NewsCategory, { eager: false, cascade: false })
+  @ManyToMany(() => ArticleCategory, { eager: false, cascade: false })
   @JoinTable({
-    name: 'news_category_map',
-    joinColumn: { name: 'news_id', referencedColumnName: 'id' },
+    name: 'article_category_map',
+    joinColumn: { name: 'article_id', referencedColumnName: 'id' },
     inverseJoinColumn: { name: 'category_id', referencedColumnName: 'id' },
   })
-  categories: NewsCategory[];
+  categories: ArticleCategory[];
 
-  @ManyToMany(() => NewsTag, { eager: false, cascade: false })
+  @ManyToMany(() => ArticleTag, { eager: false, cascade: false })
   @JoinTable({
-    name: 'news_tag_map',
-    joinColumn: { name: 'news_id', referencedColumnName: 'id' },
+    name: 'article_tag_map',
+    joinColumn: { name: 'article_id', referencedColumnName: 'id' },
     inverseJoinColumn: { name: 'tag_id', referencedColumnName: 'id' },
   })
-  tags: NewsTag[];
+  tags: ArticleTag[];
 }
 
-@Entity('news_translations')
-@Unique(['newsId', 'lang'])
-export class NewsTranslation {
+@Entity('article_translations')
+@Unique(['articleId', 'lang'])
+export class ArticleTranslation {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
-  @Column({ name: 'news_id', type: 'int' })
-  newsId: number;
+  @Column({ name: 'article_id', type: 'int' })
+  articleId: number;
 
-  @ManyToOne(() => News, (n) => n.translations, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'news_id' })
-  news: News;
+  @ManyToOne(() => Article, (a) => a.translations, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'article_id' })
+  article: Article;
 
   @Column({ name: 'lang', type: 'varchar', length: 5 })
   lang: string;
@@ -117,18 +117,18 @@ export class NewsTranslation {
   canonicalUrl: string;
 }
 
-@Entity('news_blocks')
-@Unique(['newsId', 'lang', 'order'])
-export class NewsBlock {
+@Entity('article_blocks')
+@Unique(['articleId', 'lang', 'order'])
+export class ArticleBlock {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
-  @Column({ name: 'news_id', type: 'int' })
-  newsId: number;
+  @Column({ name: 'article_id', type: 'int' })
+  articleId: number;
 
-  @ManyToOne(() => News, (n) => n.blocks, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'news_id' })
-  news: News;
+  @ManyToOne(() => Article, (a) => a.blocks, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'article_id' })
+  article: Article;
 
   @Column({ name: 'lang', type: 'varchar', length: 5 })
   lang: string;
@@ -136,10 +136,10 @@ export class NewsBlock {
   @Column({
     name: 'type',
     type: 'enum',
-    enum: NewsBlockType,
-    default: NewsBlockType.RICHTEXT,
+    enum: ArticleBlockType,
+    default: ArticleBlockType.RICHTEXT,
   })
-  type: NewsBlockType;
+  type: ArticleBlockType;
 
   @Column({ name: 'order', type: 'int' })
   order: number;

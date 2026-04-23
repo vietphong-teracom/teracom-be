@@ -11,15 +11,17 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
 import { Public } from '../../decorators/public.decorator';
 import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
+import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
 import { AchievementsService } from './achievements.service';
 import {
   AchievementFilterDto,
+  AchievementResponseDto,
   CreateAchievementDto,
   PublicAchievementFilterDto,
   UpdateAchievementDto,
@@ -35,6 +37,7 @@ export class AchievementsController {
 
   @Get()
   @ApiOperation({ summary: 'Danh sách thành tựu (admin)' })
+  @ApiOkResponse({ type: PaginateOf(AchievementResponseDto) })
   async findAll(
     @Query() filter: AchievementFilterDto,
     @Language() lang: string,
@@ -46,6 +49,7 @@ export class AchievementsController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Chi tiết thành tựu (admin)' })
+  @ApiOkResponse({ type: SuccessOf(AchievementResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -58,6 +62,7 @@ export class AchievementsController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Thêm thành tựu mới' })
+  @ApiCreatedResponse({ type: SuccessOf(AchievementResponseDto) })
   async create(
     @Body() body: CreateAchievementDto,
     @Language() lang: string,
@@ -69,6 +74,7 @@ export class AchievementsController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Cập nhật thành tựu' })
+  @ApiOkResponse({ type: SuccessOf(AchievementResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateAchievementDto,
@@ -81,6 +87,7 @@ export class AchievementsController {
 
   @Patch(':id/order')
   @ApiOperation({ summary: 'Cập nhật thứ tự ưu tiên hiển thị' })
+  @ApiOkResponse({ type: SuccessOf(AchievementResponseDto) })
   async updateOrder(
     @Param('id', ParseIntPipe) id: number,
     @Body('order', ParseIntPipe) order: number,
@@ -93,6 +100,7 @@ export class AchievementsController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Xóa mềm thành tựu' })
+  @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -113,6 +121,7 @@ export class PublicAchievementsController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách thành tựu (website) – chỉ active, sắp theo order' })
+  @ApiOkResponse({ type: PaginateOf(AchievementResponseDto) })
   async findAll(
     @Query() filter: PublicAchievementFilterDto,
     @Language() lang: string,

@@ -81,3 +81,23 @@ export class PublicAchievementFilterDto extends PaginationDto {
   @IsString()
   lang?: string;
 }
+
+// ─── Response ─────────────────────────────────────────────────────────────────
+
+export class AchievementTranslationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty() title: string;
+  @ApiProperty() subtitle: string;
+}
+
+export class AchievementResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty({ nullable: true }) icon: string;
+  @ApiProperty() order: number;
+  @ApiProperty() isActive: boolean;
+  @ApiProperty({ type: [AchievementTranslationResponseDto] }) translations: AchievementTranslationResponseDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}

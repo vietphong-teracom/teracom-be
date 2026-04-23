@@ -11,39 +11,50 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
 import { Public } from '../../decorators/public.decorator';
 import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
-import { NewsService } from './news.service';
+import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
+import { ArticleService } from './article.service';
 import { PageSectionsService } from '../page-sections/page-sections.service';
 import {
-  CreateNewsCategoryDto,
-  CreateNewsDto,
-  CreateNewsTagDto,
-  NewsCategoryFilterDto,
-  NewsFilterDto,
-  NewsTagFilterDto,
-  PublicNewsFilterDto,
-  UpdateNewsCategoryDto,
-  UpdateNewsDto,
-  UpdateNewsTagDto,
-} from './news.dto';
+  ArticleCategoryFilterDto,
+  ArticleCategoryResponseDto,
+  ArticleFilterDto,
+  ArticleResponseDto,
+  ArticleTagFilterDto,
+  ArticleTagResponseDto,
+  CreateArticleCategoryDto,
+  CreateArticleDto,
+  CreateArticleTagDto,
+  PublicArticleFilterDto,
+  UpdateArticleCategoryDto,
+  UpdateArticleDto,
+  UpdateArticleTagDto,
+} from './article.dto';
 
-// ─── News ──────────────────────────────────────────────────────────────────────
+// ─── Article ──────────────────────────────────────────────────────────────────
 
-@Controller('news')
-@ApiTags('News')
+@Controller('articles')
+@ApiTags('Articles')
 @ApiBearerAuth()
-export class NewsController {
-  constructor(private readonly service: NewsService) { }
+export class ArticleController {
+  constructor(private readonly service: ArticleService) {}
 
   @Get()
   @ApiOperation({ summary: 'Danh sách bài viết (có phân trang, lọc)' })
+  @ApiOkResponse({ type: PaginateOf(ArticleResponseDto) })
   async findAll(
-    @Query() filter: NewsFilterDto,
+    @Query() filter: ArticleFilterDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
@@ -53,6 +64,7 @@ export class NewsController {
 
   @Get('by-slug/:slug')
   @ApiOperation({ summary: 'Lấy bài viết theo slug (SEO URL)' })
+  @ApiOkResponse({ type: SuccessOf(ArticleResponseDto) })
   async findBySlug(
     @Param('slug') slug: string,
     @Language() lang: string,
@@ -65,6 +77,7 @@ export class NewsController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Lấy bài viết theo ID' })
+  @ApiOkResponse({ type: SuccessOf(ArticleResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -77,8 +90,9 @@ export class NewsController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo bài viết mới' })
+  @ApiCreatedResponse({ type: SuccessOf(ArticleResponseDto) })
   async create(
-    @Body() body: CreateNewsDto,
+    @Body() body: CreateArticleDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
@@ -88,9 +102,10 @@ export class NewsController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Cập nhật bài viết' })
+  @ApiOkResponse({ type: SuccessOf(ArticleResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: UpdateNewsDto,
+    @Body() body: UpdateArticleDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
@@ -100,6 +115,7 @@ export class NewsController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Xóa mềm bài viết' })
+  @ApiOkResponse({ description: 'Xóa bài viết thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -110,19 +126,20 @@ export class NewsController {
   }
 }
 
-// ─── Category ──────────────────────────────────────────────────────────────────
+// ─── Category ─────────────────────────────────────────────────────────────────
 
-@Controller('news-categories')
-@ApiTags('News Categories')
+@Controller('article-categories')
+@ApiTags('Article Categories')
 @ApiBearerAuth()
-export class NewsCategoryController {
-  constructor(private readonly service: NewsService) { }
+export class ArticleCategoryController {
+  constructor(private readonly service: ArticleService) {}
 
   @Get()
   @Public()
-  @ApiOperation({ summary: 'Danh sách danh mục' })
+  @ApiOperation({ summary: 'Danh sách danh mục bài viết' })
+  @ApiOkResponse({ type: PaginateOf(ArticleCategoryResponseDto) })
   async findAll(
-    @Query() filter: NewsCategoryFilterDto,
+    @Query() filter: ArticleCategoryFilterDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
@@ -133,6 +150,7 @@ export class NewsCategoryController {
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Lấy danh mục theo ID' })
+  @ApiOkResponse({ type: SuccessOf(ArticleCategoryResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -145,8 +163,9 @@ export class NewsCategoryController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo danh mục mới' })
+  @ApiCreatedResponse({ type: SuccessOf(ArticleCategoryResponseDto) })
   async create(
-    @Body() body: CreateNewsCategoryDto,
+    @Body() body: CreateArticleCategoryDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
@@ -156,9 +175,10 @@ export class NewsCategoryController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Cập nhật danh mục' })
+  @ApiOkResponse({ type: SuccessOf(ArticleCategoryResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: UpdateNewsCategoryDto,
+    @Body() body: UpdateArticleCategoryDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
@@ -168,6 +188,7 @@ export class NewsCategoryController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Xóa mềm danh mục' })
+  @ApiOkResponse({ description: 'Xóa danh mục thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -178,19 +199,20 @@ export class NewsCategoryController {
   }
 }
 
-// ─── Tag ───────────────────────────────────────────────────────────────────────
+// ─── Tag ──────────────────────────────────────────────────────────────────────
 
-@Controller('news-tags')
-@ApiTags('News Tags')
+@Controller('article-tags')
+@ApiTags('Article Tags')
 @ApiBearerAuth()
-export class NewsTagController {
-  constructor(private readonly service: NewsService) { }
+export class ArticleTagController {
+  constructor(private readonly service: ArticleService) {}
 
   @Get()
   @Public()
-  @ApiOperation({ summary: 'Danh sách thẻ' })
+  @ApiOperation({ summary: 'Danh sách thẻ bài viết' })
+  @ApiOkResponse({ type: PaginateOf(ArticleTagResponseDto) })
   async findAll(
-    @Query() filter: NewsTagFilterDto,
+    @Query() filter: ArticleTagFilterDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
@@ -201,6 +223,7 @@ export class NewsTagController {
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Lấy thẻ theo ID' })
+  @ApiOkResponse({ type: SuccessOf(ArticleTagResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -213,8 +236,9 @@ export class NewsTagController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo thẻ mới' })
+  @ApiCreatedResponse({ type: SuccessOf(ArticleTagResponseDto) })
   async create(
-    @Body() body: CreateNewsTagDto,
+    @Body() body: CreateArticleTagDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
@@ -224,9 +248,10 @@ export class NewsTagController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Cập nhật thẻ' })
+  @ApiOkResponse({ type: SuccessOf(ArticleTagResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: UpdateNewsTagDto,
+    @Body() body: UpdateArticleTagDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
@@ -236,6 +261,7 @@ export class NewsTagController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Xóa mềm thẻ' })
+  @ApiOkResponse({ description: 'Xóa thẻ thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -246,27 +272,28 @@ export class NewsTagController {
   }
 }
 
-// ─── Public (website) ──────────────────────────────────────────────────────────
+// ─── Public (website) ─────────────────────────────────────────────────────────
 
-@Controller('public/news')
-@ApiTags('Public News')
-export class PublicNewsController {
+@Controller('public/articles')
+@ApiTags('Public Articles')
+export class PublicArticleController {
   constructor(
-    private readonly service: NewsService,
+    private readonly service: ArticleService,
     private readonly pageSectionsService: PageSectionsService,
   ) {}
 
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách bài viết đã xuất bản (dành cho website)' })
+  @ApiOkResponse({ description: 'Danh sách bài viết kèm section metadata' })
   async findAll(
-    @Query() filter: PublicNewsFilterDto,
+    @Query() filter: PublicArticleFilterDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
     const [pagination, section] = await Promise.all([
       this.service.findPublishedList(filter, siteId),
-      this.pageSectionsService.findPublicByKeyOrNull('news', lang, siteId),
+      this.pageSectionsService.findPublicByKeyOrNull('articles', lang, siteId),
     ]);
     return { ...buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination), section };
   }
@@ -274,6 +301,7 @@ export class PublicNewsController {
   @Get('slug/:slug')
   @Public()
   @ApiOperation({ summary: 'Chi tiết bài viết theo slug (dành cho website)' })
+  @ApiOkResponse({ type: SuccessOf(ArticleResponseDto) })
   async findBySlug(
     @Param('slug') slug: string,
     @Language() lang: string,
@@ -287,6 +315,7 @@ export class PublicNewsController {
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Chi tiết bài viết theo ID (dành cho website)' })
+  @ApiOkResponse({ type: SuccessOf(ArticleResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,

@@ -11,17 +11,25 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
 import { Public } from '../../decorators/public.decorator';
 import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
+import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
 import { LeadershipService } from './leadership.service';
 import { PageSectionsService } from '../page-sections/page-sections.service';
 import {
   CreateLeadershipDto,
   LeadershipFilterDto,
+  LeadershipResponseDto,
   PublicLeadershipFilterDto,
   UpdateLeadershipDto,
 } from './leadership.dto';
@@ -36,6 +44,7 @@ export class LeadershipController {
 
   @Get()
   @ApiOperation({ summary: 'Danh sách ban lãnh đạo (admin)' })
+  @ApiOkResponse({ type: PaginateOf(LeadershipResponseDto) })
   async findAll(
     @Query() filter: LeadershipFilterDto,
     @Language() lang: string,
@@ -47,6 +56,7 @@ export class LeadershipController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Chi tiết thành viên lãnh đạo (admin)' })
+  @ApiOkResponse({ type: SuccessOf(LeadershipResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -59,6 +69,7 @@ export class LeadershipController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Thêm thành viên ban lãnh đạo' })
+  @ApiCreatedResponse({ type: SuccessOf(LeadershipResponseDto) })
   async create(
     @Body() body: CreateLeadershipDto,
     @Language() lang: string,
@@ -70,6 +81,7 @@ export class LeadershipController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Cập nhật thông tin thành viên' })
+  @ApiOkResponse({ type: SuccessOf(LeadershipResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateLeadershipDto,
@@ -82,6 +94,7 @@ export class LeadershipController {
 
   @Patch(':id/order')
   @ApiOperation({ summary: 'Cập nhật thứ tự ưu tiên hiển thị' })
+  @ApiOkResponse({ type: SuccessOf(LeadershipResponseDto) })
   async updateOrder(
     @Param('id', ParseIntPipe) id: number,
     @Body('order', ParseIntPipe) order: number,
@@ -94,6 +107,7 @@ export class LeadershipController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Xóa mềm thành viên' })
+  @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -117,6 +131,7 @@ export class PublicLeadershipController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách ban lãnh đạo (website) – chỉ trả active, sắp theo order' })
+  @ApiOkResponse({ description: 'Danh sách ban lãnh đạo kèm section metadata' })
   async findAll(
     @Query() filter: PublicLeadershipFilterDto,
     @Language() lang: string,
@@ -132,6 +147,7 @@ export class PublicLeadershipController {
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Chi tiết thành viên lãnh đạo (website)' })
+  @ApiOkResponse({ type: SuccessOf(LeadershipResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,

@@ -11,7 +11,13 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
 import { Language } from '../../decorators/language.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
@@ -19,6 +25,7 @@ import {
   AssignPermissionsDto,
   CreateRoleDto,
   RoleFilterDto,
+  RoleResponseDto,
   UpdateRoleDto,
 } from './roles.dto';
 import { RolesService } from './roles.service';
@@ -30,12 +37,14 @@ export class RolesController {
   constructor(private readonly service: RolesService) {}
 
   @Get()
+  @ApiOkResponse({ type: PaginateOf(RoleResponseDto) })
   async findAll(@Query() filter: RoleFilterDto, @Language() lang: string) {
     const pagination = await this.service.findAll(filter);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
   @Get(':id')
+  @ApiOkResponse({ type: SuccessOf(RoleResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -46,12 +55,14 @@ export class RolesController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @ApiCreatedResponse({ type: SuccessOf(RoleResponseDto) })
   async create(@Body() body: CreateRoleDto, @Language() lang: string) {
     const data = await this.service.create(body, lang);
     return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
   }
 
   @Patch(':id')
+  @ApiOkResponse({ type: SuccessOf(RoleResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateRoleDto,
@@ -62,6 +73,7 @@ export class RolesController {
   }
 
   @Delete(':id')
+  @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -71,6 +83,7 @@ export class RolesController {
   }
 
   @Get(':id/permissions')
+  @ApiOkResponse({ description: 'Danh sách permissions của role' })
   async getPermissions(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -81,6 +94,7 @@ export class RolesController {
 
   @Post(':id/assign-permissions')
   @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: SuccessOf(RoleResponseDto) })
   async assignPermissions(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: AssignPermissionsDto,
@@ -91,6 +105,7 @@ export class RolesController {
   }
 
   @Delete(':id/remove-permissions')
+  @ApiOkResponse({ type: SuccessOf(RoleResponseDto) })
   async removePermissions(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: AssignPermissionsDto,

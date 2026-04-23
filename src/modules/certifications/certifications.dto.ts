@@ -145,3 +145,40 @@ export class PublicCertificationFilterDto extends PaginationDto {
   @IsInt()
   categoryId?: number;
 }
+
+// ─── Response ─────────────────────────────────────────────────────────────────
+
+export class CertificationCategoryTranslationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty() name: string;
+}
+
+export class CertificationCategoryResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty() order: number;
+  @ApiProperty() isActive: boolean;
+  @ApiProperty({ type: [CertificationCategoryTranslationResponseDto] }) translations: CertificationCategoryTranslationResponseDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}
+
+export class CertificationTranslationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty() name: string;
+  @ApiProperty({ nullable: true }) description: string;
+}
+
+export class CertificationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty() categoryId: number;
+  @ApiProperty({ nullable: true }) logo: string;
+  @ApiProperty() order: number;
+  @ApiProperty() isActive: boolean;
+  @ApiProperty({ type: [CertificationTranslationResponseDto] }) translations: CertificationTranslationResponseDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}

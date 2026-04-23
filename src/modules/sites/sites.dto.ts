@@ -63,3 +63,24 @@ export class AssignUserDto {
   @IsInt()
   userId: number;
 }
+
+// ─── Response ─────────────────────────────────────────────────────────────────
+
+export class SiteResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() name: string;
+  @ApiProperty() slug: string;
+  @ApiProperty({ nullable: true }) domain: string;
+  @ApiProperty() isActive: boolean;
+  @ApiProperty({ nullable: true, type: 'object' }) config: Record<string, any>;
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}
+
+export class SiteUserResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() email: string;
+  @ApiProperty() fullName: string;
+  @ApiProperty({ nullable: true }) avatar: string;
+  @ApiProperty() isActive: boolean;
+}

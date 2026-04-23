@@ -2,8 +2,8 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 't
 import { BaseEntity } from '../../base/base.entity';
 import { Site } from '../sites/sites.entity';
 
-@Entity('news_tags')
-export class NewsTag extends BaseEntity {
+@Entity('article_tags')
+export class ArticleTag extends BaseEntity {
   @PrimaryGeneratedColumn('increment')
   id: number;
 

@@ -11,17 +11,27 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
+import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
 import { SitesService } from './sites.service';
 import {
   AssignUserDto,
   CreateSiteDto,
   SiteFilterDto,
+  SiteResponseDto,
+  SiteUserResponseDto,
   UpdateSiteDto,
 } from './sites.dto';
+import { UserResponseDto } from '../users/users.dto';
 
 @Controller('sites')
 @ApiTags('Sites')
@@ -31,6 +41,7 @@ export class SitesController {
 
   @Get()
   @ApiOperation({ summary: 'Danh sách sites' })
+  @ApiOkResponse({ type: PaginateOf(SiteResponseDto) })
   async findAll(@Query() filter: SiteFilterDto, @Language() lang: string) {
     const pagination = await this.service.findAll(filter);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
@@ -38,6 +49,7 @@ export class SitesController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Lấy site theo ID' })
+  @ApiOkResponse({ type: SuccessOf(SiteResponseDto) })
   async findOne(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
     const data = await this.service.findOne(id, lang);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
@@ -46,6 +58,7 @@ export class SitesController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo site mới' })
+  @ApiCreatedResponse({ type: SuccessOf(SiteResponseDto) })
   async create(@Body() body: CreateSiteDto, @Language() lang: string) {
     const data = await this.service.create(body, lang);
     return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
@@ -53,6 +66,7 @@ export class SitesController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Cập nhật site' })
+  @ApiOkResponse({ type: SuccessOf(SiteResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateSiteDto,
@@ -64,6 +78,7 @@ export class SitesController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Xóa mềm site' })
+  @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
     await this.service.softDelete(id, lang);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
@@ -73,6 +88,7 @@ export class SitesController {
 
   @Get(':id/users')
   @ApiOperation({ summary: 'Danh sách users của site' })
+  @ApiOkResponse({ type: SuccessOf(SiteUserResponseDto) })
   async findUsers(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
     const data = await this.service.findUsersOfSite(id, lang);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
@@ -81,6 +97,7 @@ export class SitesController {
   @Post(':id/users')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Thêm user vào site' })
+  @ApiCreatedResponse({ type: SuccessOf(UserResponseDto) })
   async assignUser(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: AssignUserDto,
@@ -92,6 +109,7 @@ export class SitesController {
 
   @Delete(':id/users/:userId')
   @ApiOperation({ summary: 'Xóa user khỏi site' })
+  @ApiOkResponse({ description: 'Xóa thành công' })
   async removeUser(
     @Param('id', ParseIntPipe) id: number,
     @Param('userId', ParseIntPipe) userId: number,

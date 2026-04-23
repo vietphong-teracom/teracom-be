@@ -11,7 +11,13 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Public } from '../../decorators/public.decorator';
 import { Language } from '../../decorators/language.decorator';
 import { CurrentSite } from '../../decorators/current-site.decorator';
@@ -19,11 +25,14 @@ import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { CareersService } from './careers.service';
 import {
+  CareerCategoryResponseDto,
   CareerFilterDto,
+  CareerResponseDto,
   CreateCareerCategoryDto,
   CreateCareerDto,
   CreateJobApplicationDto,
   JobApplicationFilterDto,
+  JobApplicationResponseDto,
   PresignCvDto,
   UpdateCareerCategoryDto,
   UpdateCareerDto,
@@ -31,6 +40,7 @@ import {
 } from './careers.dto';
 import { UploadsService } from '../uploads/uploads.service';
 import { UploadFolder } from '../uploads/uploads.enum';
+import { SuccessOf, PaginateOf } from '../../base/swagger.helper';
 
 // ─── Career Category ───────────────────────────────────────────────────────────
 
@@ -42,6 +52,7 @@ export class CareerCategoryController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách danh mục tuyển dụng (public)' })
+  @ApiOkResponse({ type: SuccessOf(CareerCategoryResponseDto) })
   async findAll(
     @Query('lang') lang = 'vi',
     @CurrentSite() siteId: number,
@@ -53,6 +64,7 @@ export class CareerCategoryController {
   @Get(':id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Chi tiết danh mục' })
+  @ApiOkResponse({ type: SuccessOf(CareerCategoryResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -66,6 +78,7 @@ export class CareerCategoryController {
   @ApiBearerAuth()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo danh mục tuyển dụng (admin)' })
+  @ApiCreatedResponse({ type: SuccessOf(CareerCategoryResponseDto) })
   async create(
     @Body() body: CreateCareerCategoryDto,
     @Language() lang: string,
@@ -78,6 +91,7 @@ export class CareerCategoryController {
   @Patch(':id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Cập nhật danh mục (admin)' })
+  @ApiOkResponse({ type: SuccessOf(CareerCategoryResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateCareerCategoryDto,
@@ -91,6 +105,7 @@ export class CareerCategoryController {
   @Delete(':id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Xóa mềm danh mục (admin)' })
+  @ApiOkResponse({ description: 'Xóa danh mục thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -111,6 +126,7 @@ export class CareersController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách vị trí tuyển dụng (public)' })
+  @ApiOkResponse({ type: PaginateOf(CareerResponseDto) })
   async findAll(
     @Query() filter: CareerFilterDto,
     @Language() lang: string,
@@ -123,6 +139,7 @@ export class CareersController {
   @Get('by-slug/:slug')
   @Public()
   @ApiOperation({ summary: 'Lấy vị trí tuyển dụng theo slug (public)' })
+  @ApiOkResponse({ type: SuccessOf(CareerResponseDto) })
   async findBySlug(
     @Param('slug') slug: string,
     @Language() lang: string,
@@ -135,6 +152,7 @@ export class CareersController {
   @Get(':id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Lấy vị trí tuyển dụng theo ID (admin)' })
+  @ApiOkResponse({ type: SuccessOf(CareerResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -148,6 +166,7 @@ export class CareersController {
   @ApiBearerAuth()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo vị trí tuyển dụng (admin)' })
+  @ApiCreatedResponse({ type: SuccessOf(CareerResponseDto) })
   async create(
     @Body() body: CreateCareerDto,
     @Language() lang: string,
@@ -160,6 +179,7 @@ export class CareersController {
   @Patch(':id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Cập nhật vị trí tuyển dụng (admin)' })
+  @ApiOkResponse({ type: SuccessOf(CareerResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateCareerDto,
@@ -173,6 +193,7 @@ export class CareersController {
   @Delete(':id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Xóa mềm vị trí tuyển dụng (admin)' })
+  @ApiOkResponse({ description: 'Xóa vị trí tuyển dụng thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -207,6 +228,7 @@ export class JobApplicationController {
 3. Khi submit form, gửi \`fileKey\`, \`publicUrl\`, \`fileName\` trong body \`POST /job-applications\`
     `,
   })
+  @ApiOkResponse({ description: 'Presigned URL thông tin upload CV' })
   async presignCv(@Body() body: PresignCvDto, @Language() lang: string) {
     const data = await this.uploadsService.presignDocument(
       body.fileName,
@@ -220,6 +242,7 @@ export class JobApplicationController {
   @Public()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Nộp hồ sơ ứng tuyển (public)' })
+  @ApiCreatedResponse({ type: SuccessOf(JobApplicationResponseDto) })
   async create(
     @Body() body: CreateJobApplicationDto,
     @Language() lang: string,
@@ -232,6 +255,7 @@ export class JobApplicationController {
   @Get()
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Danh sách hồ sơ ứng tuyển (admin)' })
+  @ApiOkResponse({ type: PaginateOf(JobApplicationResponseDto) })
   async findAll(
     @Query() filter: JobApplicationFilterDto,
     @Language() lang: string,
@@ -244,6 +268,7 @@ export class JobApplicationController {
   @Get(':id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Chi tiết hồ sơ ứng tuyển (admin)' })
+  @ApiOkResponse({ type: SuccessOf(JobApplicationResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -256,6 +281,7 @@ export class JobApplicationController {
   @Patch(':id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Cập nhật trạng thái hồ sơ (admin)' })
+  @ApiOkResponse({ type: SuccessOf(JobApplicationResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateJobApplicationDto,
@@ -269,6 +295,7 @@ export class JobApplicationController {
   @Delete(':id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Xóa mềm hồ sơ (admin)' })
+  @ApiOkResponse({ description: 'Xóa hồ sơ ứng tuyển thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,

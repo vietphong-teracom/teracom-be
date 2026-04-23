@@ -7,13 +7,23 @@ import {
   Param,
   Post,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import { SuccessOf } from '../../base/swagger.helper';
 import { Public } from '../../decorators/public.decorator';
 import { Language } from '../../decorators/language.decorator';
 import { buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { UploadsService } from './uploads.service';
-import { PresignDownloadDto, PresignUploadDto } from './uploads.dto';
+import {
+  PresignDownloadDto,
+  PresignUploadDto,
+  PresignUploadResponseDto,
+} from './uploads.dto';
 
 @Controller('uploads')
 @ApiTags('Uploads')
@@ -34,6 +44,7 @@ export class UploadsController {
 **Lưu ý:** \`uploadUrl\` có hiệu lực trong \`expiresIn\` giây (mặc định 300s)
     `,
   })
+  @ApiOkResponse({ type: SuccessOf(PresignUploadResponseDto) })
   async presignUpload(@Body() body: PresignUploadDto, @Language() lang: string) {
     const data = await this.service.presignUpload(body);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
@@ -44,6 +55,7 @@ export class UploadsController {
   @ApiOperation({
     summary: 'Lấy presigned GET URL để xem/tải file (dùng cho file private)',
   })
+  @ApiOkResponse({ description: 'Trả về presigned download URL' })
   async presignDownload(@Body() body: PresignDownloadDto, @Language() lang: string) {
     const url = await this.service.presignDownload(body);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), { url });
@@ -51,6 +63,7 @@ export class UploadsController {
 
   @Delete(':fileKey(*)')
   @ApiOperation({ summary: 'Xóa file khỏi MinIO theo fileKey (admin)' })
+  @ApiOkResponse({ description: 'Xóa file thành công' })
   async deleteFile(@Param('fileKey') fileKey: string, @Language() lang: string) {
     await this.service.deleteFile(fileKey);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));

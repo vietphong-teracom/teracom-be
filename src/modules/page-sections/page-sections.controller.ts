@@ -11,16 +11,24 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
 import { Public } from '../../decorators/public.decorator';
 import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
+import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
 import { PageSectionsService } from './page-sections.service';
 import {
   CreatePageSectionDto,
   PageSectionFilterDto,
+  PageSectionResponseDto,
   PublicPageSectionFilterDto,
   UpdatePageSectionDto,
 } from './page-sections.dto';
@@ -35,6 +43,7 @@ export class PageSectionsController {
 
   @Get()
   @ApiOperation({ summary: 'Danh sách page sections' })
+  @ApiOkResponse({ type: PaginateOf(PageSectionResponseDto) })
   async findAll(
     @Query() filter: PageSectionFilterDto,
     @Language() lang: string,
@@ -46,6 +55,7 @@ export class PageSectionsController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Lấy page section theo ID' })
+  @ApiOkResponse({ type: SuccessOf(PageSectionResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -58,6 +68,7 @@ export class PageSectionsController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo page section mới' })
+  @ApiCreatedResponse({ type: SuccessOf(PageSectionResponseDto) })
   async create(
     @Body() body: CreatePageSectionDto,
     @Language() lang: string,
@@ -69,6 +80,7 @@ export class PageSectionsController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Cập nhật page section' })
+  @ApiOkResponse({ type: SuccessOf(PageSectionResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdatePageSectionDto,
@@ -81,6 +93,7 @@ export class PageSectionsController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Xóa mềm page section' })
+  @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -101,6 +114,7 @@ export class PublicPageSectionsController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Tất cả active sections (dành cho website)' })
+  @ApiOkResponse({ type: SuccessOf(PageSectionResponseDto) })
   async findAll(
     @Query() filter: PublicPageSectionFilterDto,
     @Language() lang: string,
@@ -113,6 +127,7 @@ export class PublicPageSectionsController {
   @Get(':key')
   @Public()
   @ApiOperation({ summary: 'Lấy section theo section_key' })
+  @ApiOkResponse({ type: SuccessOf(PageSectionResponseDto) })
   async findByKey(
     @Param('key') key: string,
     @Query() filter: PublicPageSectionFilterDto,

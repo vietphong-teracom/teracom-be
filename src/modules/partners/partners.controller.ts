@@ -11,18 +11,20 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
 import { Public } from '../../decorators/public.decorator';
 import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
+import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
 import { PartnersService } from './partners.service';
 import { PageSectionsService } from '../page-sections/page-sections.service';
 import {
   CreatePartnerDto,
   UpdatePartnerDto,
   PartnerFilterDto,
+  PartnerResponseDto,
   PublicPartnerFilterDto,
 } from './partners.dto';
 
@@ -36,6 +38,7 @@ export class PartnersController {
 
   @Get()
   @ApiOperation({ summary: 'Danh sách đối tác (admin)' })
+  @ApiOkResponse({ type: PaginateOf(PartnerResponseDto) })
   async findAll(
     @Query() filter: PartnerFilterDto,
     @Language() lang: string,
@@ -47,6 +50,7 @@ export class PartnersController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Chi tiết đối tác (admin)' })
+  @ApiOkResponse({ type: SuccessOf(PartnerResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -59,6 +63,7 @@ export class PartnersController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Thêm đối tác mới' })
+  @ApiCreatedResponse({ type: SuccessOf(PartnerResponseDto) })
   async create(
     @Body() body: CreatePartnerDto,
     @Language() lang: string,
@@ -70,6 +75,7 @@ export class PartnersController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Cập nhật thông tin đối tác' })
+  @ApiOkResponse({ type: SuccessOf(PartnerResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdatePartnerDto,
@@ -82,6 +88,7 @@ export class PartnersController {
 
   @Patch(':id/order')
   @ApiOperation({ summary: 'Cập nhật thứ tự hiển thị đối tác' })
+  @ApiOkResponse({ type: SuccessOf(PartnerResponseDto) })
   async updateOrder(
     @Param('id', ParseIntPipe) id: number,
     @Body('order', ParseIntPipe) order: number,
@@ -94,6 +101,7 @@ export class PartnersController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Xóa mềm đối tác' })
+  @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
@@ -117,6 +125,7 @@ export class PublicPartnersController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách đối tác (website) – chỉ active, sắp theo order' })
+  @ApiOkResponse({ type: PaginateOf(PartnerResponseDto) })
   async findAll(
     @Query() filter: PublicPartnerFilterDto,
     @Language() lang: string,

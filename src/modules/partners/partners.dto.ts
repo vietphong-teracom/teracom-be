@@ -62,3 +62,17 @@ export class PublicPartnerFilterDto extends PaginationDto {
   // Giữ PaginationDto để client có thể phân trang nếu cần,
   // nhưng mặc định limit=100 để load toàn bộ logo trong 1 request
 }
+
+// ─── Response ─────────────────────────────────────────────────────────────────
+
+export class PartnerResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty() name: string;
+  @ApiProperty() logo: string;
+  @ApiProperty({ nullable: true }) website: string;
+  @ApiProperty() order: number;
+  @ApiProperty({ enum: PartnerStatus }) status: PartnerStatus;
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}

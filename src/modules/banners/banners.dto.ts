@@ -79,3 +79,24 @@ export class BannerFilterDto extends PaginationDto {
 }
 
 export class PublicBannerFilterDto extends PaginationDto {}
+
+// ─── Response ─────────────────────────────────────────────────────────────────
+
+export class BannerTranslationResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() lang: string;
+  @ApiProperty({ nullable: true }) title: string;
+  @ApiProperty({ nullable: true }) subtitle: string;
+}
+
+export class BannerResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty() image: string;
+  @ApiProperty({ nullable: true }) link: string;
+  @ApiProperty() order: number;
+  @ApiProperty({ enum: BannerStatus }) status: BannerStatus;
+  @ApiProperty({ type: [BannerTranslationResponseDto] }) translations: BannerTranslationResponseDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}

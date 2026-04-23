@@ -76,21 +76,45 @@ export class FeatureService extends BaseService {
 export class FeatureController {
   constructor(private readonly service: FeatureService) {}
 
+  @Get()
+  @ApiOperation({ summary: 'Danh sách ...' })
+  @ApiOkResponse({ type: PaginateOf(FeatureResponseDto) })
+  findAll(@Query() filter: FeatureFilterDto, @Language() lang: string, @CurrentSite() siteId: number) {
+    // ...
+  }
+
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Tạo mới ...' })
+  @ApiCreatedResponse({ type: SuccessOf(FeatureResponseDto) })
   create(@Body() body: FeatureCreateDto, @Language() lang: string) {
     return this.service.create(body, lang);
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Chi tiết ...' })
+  @ApiOkResponse({ type: SuccessOf(FeatureResponseDto) })
   findOne(
     @Param('id', ParseIntPipe) id: number,
-    @UserProfile() user: UserProfileDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
   ) {
-    return this.service.findOne(id, user.id, lang);
+    return this.service.findOne(id, lang, siteId);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Xóa ...' })
+  @ApiOkResponse({ description: 'Xóa thành công' })
+  remove(@Param('id', ParseIntPipe) id: number, @Language() lang: string, @CurrentSite() siteId: number) {
+    // ...
   }
 }
 ```
+
+- Import `SuccessOf`, `PaginateOf` từ `../../base/swagger.helper`
+- Import `ApiOkResponse`, `ApiCreatedResponse` từ `@nestjs/swagger`
+- Mọi endpoint **bắt buộc** có `@ApiOkResponse` hoặc `@ApiCreatedResponse`
+- Mỗi module DTO file phải có `FeatureResponseDto` với đầy đủ `@ApiProperty`
 
 ## Module file
 

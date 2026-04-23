@@ -11,7 +11,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
-import { NewsModule } from './modules/news/news.module';
+import { ArticleModule } from './modules/articles/article.module';
 import { LeadershipModule } from './modules/leadership/leadership.module';
 import { ContactsModule } from './modules/contacts/contacts.module';
 import { CareersModule } from './modules/careers/careers.module';
@@ -25,6 +25,7 @@ import { SiteResolverMiddleware } from './middlewares/site-resolver.middleware';
 import { BannersModule } from './modules/banners/banners.module';
 import { AchievementsModule } from './modules/achievements/achievements.module';
 import { PageSectionsModule } from './modules/page-sections/page-sections.module';
+import { AboutUsModule } from './modules/about-us/about-us.module';
 
 @Module({
   imports: [
@@ -35,7 +36,7 @@ import { PageSectionsModule } from './modules/page-sections/page-sections.module
     UsersModule,
     RolesModule,
     PermissionsModule,
-    NewsModule,
+    ArticleModule,
     LeadershipModule,
     ContactsModule,
     CareersModule,
@@ -47,6 +48,7 @@ import { PageSectionsModule } from './modules/page-sections/page-sections.module
     BannersModule,
     AchievementsModule,
     PageSectionsModule,
+    AboutUsModule,
   ],
   controllers: [AppController],
   providers: [

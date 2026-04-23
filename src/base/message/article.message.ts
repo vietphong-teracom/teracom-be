@@ -1,18 +1,18 @@
-export const NEWS_MESSAGE = {
+export const ARTICLE_MESSAGE = {
   NOT_FOUND: {
     vi: 'Bài viết không tồn tại.',
-    en: 'News article not found.',
-    ja: 'ニュース記事が見つかりません。',
+    en: 'Article not found.',
+    ja: '記事が見つかりません。',
   },
   ALREADY_EXISTS: {
     vi: 'Slug bài viết đã tồn tại.',
-    en: 'News slug already exists.',
-    ja: 'ニューススラッグはすでに存在します。',
+    en: 'Article slug already exists.',
+    ja: '記事のスラッグはすでに存在します。',
   },
   CATEGORY_NOT_FOUND: {
     vi: 'Danh mục không tồn tại.',
-    en: 'News category not found.',
-    ja: 'ニュースカテゴリが見つかりません。',
+    en: 'Article category not found.',
+    ja: '記事カテゴリが見つかりません。',
   },
   CATEGORY_ALREADY_EXISTS: {
     vi: 'Slug danh mục đã tồn tại.',
@@ -21,8 +21,8 @@ export const NEWS_MESSAGE = {
   },
   TAG_NOT_FOUND: {
     vi: 'Thẻ không tồn tại.',
-    en: 'News tag not found.',
-    ja: 'ニュースタグが見つかりません。',
+    en: 'Article tag not found.',
+    ja: '記事タグが見つかりません。',
   },
   TAG_ALREADY_EXISTS: {
     vi: 'Slug thẻ đã tồn tại.',

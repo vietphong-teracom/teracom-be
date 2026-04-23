@@ -1,10 +1,10 @@
-export enum NewsStatus {
+export enum ArticleStatus {
   DRAFT = 'draft',
   PUBLISHED = 'published',
   ARCHIVED = 'archived',
 }
 
-export enum NewsBlockType {
+export enum ArticleBlockType {
   RICHTEXT = 'richtext',
   IMAGE = 'image',
   VIDEO = 'video',
