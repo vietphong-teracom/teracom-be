@@ -39,7 +39,6 @@ import {
   UpdateJobApplicationDto,
 } from './careers.dto';
 import { UploadsService } from '../uploads/uploads.service';
-import { UploadFolder } from '../uploads/uploads.enum';
 import { SuccessOf, PaginateOf } from '../../base/swagger.helper';
 
 // ─── Career Category ───────────────────────────────────────────────────────────
@@ -233,7 +232,7 @@ export class JobApplicationController {
     const data = await this.uploadsService.presignDocument(
       body.fileName,
       body.contentType,
-      UploadFolder.CAREERS,
+      'careers',
     );
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }

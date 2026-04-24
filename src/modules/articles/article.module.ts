@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { PageSectionsModule } from '../page-sections/page-sections.module';
+import { ArticleSectionsModule } from '../article-sections/article-sections.module';
 import { Article, ArticleBlock, ArticleTranslation } from './article.entity';
 import { ArticleCategory, ArticleCategoryTranslation } from './article-category.entity';
 import { ArticleTag } from './article-tag.entity';
@@ -22,7 +22,7 @@ import {
       ArticleCategoryTranslation,
       ArticleTag,
     ]),
-    PageSectionsModule,
+    ArticleSectionsModule,
   ],
   controllers: [ArticleController, ArticleCategoryController, ArticleTagController, PublicArticleController],
   providers: [ArticleService],

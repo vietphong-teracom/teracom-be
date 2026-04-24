@@ -17,7 +17,7 @@ Backend API cho website giới thiệu công ty Teracom. Các domain chính:
 | `partners` | Đối tác (i18n); `GET /public/partners` kèm `section` |
 | `careers` | Tuyển dụng – tin tuyển dụng + danh mục (i18n) |
 | `contacts` | Nhận form liên hệ từ website; `GET /public/contact` trả section info (tag, heading, image) |
-| `products` | Sản phẩm / giải pháp công ty |
+| `products` | Sản phẩm / giải pháp — section-based dynamic content; 6 bảng: `products`, `product_translations`, `product_sections`, `product_section_translations`, `product_section_items`, `product_section_item_translations`; public endpoints `GET /public/products` (kèm `section` từ page-sections key=`products`) và `GET /public/products/:slug` (trả sections đã transform); section keys: `hero`, `intro`, `challenges`, `solution`, `value` |
 | `uploads` | Upload file lên MinIO (S3-compatible) |
 | `certifications` | Chứng chỉ quốc tế – ISO, ISTQB, PMP… (categories + i18n); `GET /public/certifications` kèm `section` |
 | `banners` | Banner trang chủ (i18n – title/subtitle qua `BannerTranslation`); public endpoint `GET /public/banners` |

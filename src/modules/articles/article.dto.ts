@@ -117,6 +117,11 @@ export class CreateArticleDto {
   @IsString()
   thumbnail?: string;
 
+  @ApiProperty({ required: false, description: 'Ảnh banner hiển thị ở header trang chi tiết bài viết' })
+  @IsOptional()
+  @IsString()
+  banner?: string;
+
   @ApiProperty({ enum: ArticleStatus, default: ArticleStatus.DRAFT, required: false })
   @IsOptional()
   @IsEnum(ArticleStatus)
@@ -252,10 +257,15 @@ export class ArticleCategoryTranslationDto {
 }
 
 export class CreateArticleCategoryDto {
-  @ApiProperty({ required: false })
+  @ApiProperty({ required: false, description: 'URL hoặc class name của icon' })
   @IsOptional()
-  @Type(() => Number)
-  parentId?: number;
+  @IsString()
+  icon?: string;
+
+  @ApiProperty({ required: false, default: true })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
 
   @ApiProperty({ required: false, default: 0 })
   @IsOptional()
@@ -276,11 +286,6 @@ export class ArticleCategoryFilterDto extends PaginationDto {
   @IsOptional()
   @IsString()
   search?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  parentId?: number;
 
   @ApiProperty({ required: false, example: 'vi' })
   @IsOptional()
@@ -352,6 +357,7 @@ export class ArticleResponseDto {
   @ApiProperty() id: number;
   @ApiProperty() siteId: number;
   @ApiProperty({ nullable: true }) thumbnail: string;
+  @ApiProperty({ nullable: true }) banner: string;
   @ApiProperty() status: string;
   @ApiProperty({ nullable: true }) publishedAt: Date;
   @ApiProperty() viewCount: number;
@@ -374,7 +380,8 @@ export class ArticleCategoryTranslationResponseDto {
 export class ArticleCategoryResponseDto {
   @ApiProperty() id: number;
   @ApiProperty() siteId: number;
-  @ApiProperty({ nullable: true }) parentId: number;
+  @ApiProperty({ nullable: true }) icon: string;
+  @ApiProperty() isActive: boolean;
   @ApiProperty() order: number;
   @ApiProperty({ type: [ArticleCategoryTranslationResponseDto] }) translations: ArticleCategoryTranslationResponseDto[];
   @ApiProperty() createdAt: Date;

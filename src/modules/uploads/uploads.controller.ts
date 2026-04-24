@@ -4,7 +4,6 @@ import {
   Delete,
   HttpCode,
   HttpStatus,
-  Param,
   Post,
 } from '@nestjs/common';
 import {
@@ -20,6 +19,7 @@ import { buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { UploadsService } from './uploads.service';
 import {
+  DeleteFileDto,
   PresignDownloadDto,
   PresignUploadDto,
   PresignUploadResponseDto,
@@ -61,11 +61,15 @@ export class UploadsController {
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), { url });
   }
 
-  @Delete(':fileKey(*)')
-  @ApiOperation({ summary: 'Xóa file khỏi MinIO theo fileKey (admin)' })
+  @Delete()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Xóa file khỏi MinIO',
+    description: 'Chấp nhận `fileKey` (vd: `general/uuid.jpg`) hoặc full public URL của file',
+  })
   @ApiOkResponse({ description: 'Xóa file thành công' })
-  async deleteFile(@Param('fileKey') fileKey: string, @Language() lang: string) {
-    await this.service.deleteFile(fileKey);
+  async deleteFile(@Body() body: DeleteFileDto, @Language() lang: string) {
+    await this.service.deleteFile(body.file);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
   }
 }

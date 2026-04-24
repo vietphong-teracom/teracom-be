@@ -1,3 +1,21 @@
+export const ARTICLE_SECTIONS_MESSAGE = {
+  NOT_FOUND: {
+    vi: 'Article section không tồn tại.',
+    en: 'Article section not found.',
+    ja: 'アーティクルセクションが見つかりません。',
+  },
+  DUPLICATE_KEY: {
+    vi: 'Section key đã tồn tại cho site này.',
+    en: 'Section key already exists for this site.',
+    ja: 'このサイトにセクションキーが既に存在します。',
+  },
+  DUPLICATE_LANG: {
+    vi: 'Ngôn ngữ bị trùng trong danh sách translations.',
+    en: 'Duplicate language in translations list.',
+    ja: '翻訳リストに重複した言語があります。',
+  },
+};
+
 export const ARTICLE_MESSAGE = {
   NOT_FOUND: {
     vi: 'Bài viết không tồn tại.',

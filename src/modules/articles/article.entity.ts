@@ -30,6 +30,9 @@ export class Article extends BaseEntity {
   @Column({ name: 'thumbnail', type: 'varchar', length: 500, nullable: true })
   thumbnail: string;
 
+  @Column({ name: 'banner', type: 'varchar', length: 500, nullable: true })
+  banner: string;
+
   @Column({
     name: 'status',
     type: 'enum',
@@ -86,7 +89,7 @@ export class ArticleTranslation {
   @Column({ name: 'lang', type: 'varchar', length: 5 })
   lang: string;
 
-  @Column({ name: 'slug', type: 'varchar', length: 255, unique: true })
+  @Column({ name: 'slug', type: 'varchar', length: 255 })
   slug: string;
 
   @Column({ name: 'title', type: 'varchar', length: 500 })

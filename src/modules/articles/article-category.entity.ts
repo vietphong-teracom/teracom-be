@@ -22,15 +22,11 @@ export class ArticleCategory extends BaseEntity {
   @JoinColumn({ name: 'site_id' })
   site: Site;
 
-  @Column({ name: 'parent_id', type: 'int', nullable: true })
-  parentId: number;
+  @Column({ name: 'icon', type: 'varchar', length: 500, nullable: true })
+  icon: string;
 
-  @ManyToOne(() => ArticleCategory, (c) => c.children, { nullable: true })
-  @JoinColumn({ name: 'parent_id' })
-  parent: ArticleCategory;
-
-  @OneToMany(() => ArticleCategory, (c) => c.parent)
-  children: ArticleCategory[];
+  @Column({ name: 'is_active', type: 'boolean', default: true })
+  isActive: boolean;
 
   @Column({ name: 'order', type: 'int', default: 0 })
   order: number;
@@ -55,7 +51,7 @@ export class ArticleCategoryTranslation {
   @Column({ name: 'lang', type: 'varchar', length: 5 })
   lang: string;
 
-  @Column({ name: 'slug', type: 'varchar', unique: true })
+  @Column({ name: 'slug', type: 'varchar' })
   slug: string;
 
   @Column({ name: 'name', type: 'varchar', length: 255 })

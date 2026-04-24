@@ -6,6 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { BaseService } from '../../shared/base.service';
+import { TransactionService } from '../../database/transaction.service';
 import { PaginationResponseDto } from '../../base/base.dto';
 import { transMessage } from '../../shared/tran-message';
 import { Article, ArticleTranslation, ArticleBlock } from './article.entity';
@@ -40,6 +41,7 @@ export class ArticleService extends BaseService {
     private readonly categoryTranslationRepo: Repository<ArticleCategoryTranslation>,
     @InjectRepository(ArticleTag)
     private readonly tagRepo: Repository<ArticleTag>,
+    private readonly transactionService: TransactionService,
   ) {
     super();
   }
@@ -81,10 +83,10 @@ export class ArticleService extends BaseService {
   async findOne(id: number, lang: string, siteId: number): Promise<Article> {
     const article = await this.articleRepo
       .createQueryBuilder('a')
-      .leftJoinAndSelect('a.translations', 't', 't.lang = :lang', { lang })
-      .leftJoinAndSelect('a.blocks', 'b', 'b.lang = :lang', { lang })
+      .leftJoinAndSelect('a.translations', 't')
+      .leftJoinAndSelect('a.blocks', 'b')
       .leftJoinAndSelect('a.categories', 'cat')
-      .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
+      .leftJoinAndSelect('cat.translations', 'ct')
       .leftJoinAndSelect('a.tags', 'tag')
       .where('a.id = :id', { id })
       .andWhere('a.siteId = :siteId', { siteId })
@@ -109,16 +111,10 @@ export class ArticleService extends BaseService {
   }
 
   async create(dto: CreateArticleDto, lang: string, siteId: number): Promise<Article> {
-    for (const t of dto.translations) {
-      const exists = await this.translationRepo.findOne({ where: { slug: t.slug } });
-      if (exists) {
-        throw new BadRequestException(transMessage(lang, 'ARTICLE.ALREADY_EXISTS'));
-      }
-    }
-
     const article = this.articleRepo.create({
       siteId,
       thumbnail: dto.thumbnail,
+      banner: dto.banner,
       status: dto.status,
       publishedAt: dto.publishedAt,
       isFeatured: dto.isFeatured ?? false,
@@ -162,17 +158,9 @@ export class ArticleService extends BaseService {
       throw new NotFoundException(transMessage(lang, 'ARTICLE.NOT_FOUND'));
     }
 
-    if (dto.translations?.length) {
-      for (const t of dto.translations) {
-        const existing = await this.translationRepo.findOne({ where: { slug: t.slug } });
-        if (existing && existing.articleId !== id) {
-          throw new BadRequestException(transMessage(lang, 'ARTICLE.ALREADY_EXISTS'));
-        }
-      }
-    }
-
     Object.assign(article, {
       thumbnail: dto.thumbnail ?? article.thumbnail,
+      banner: dto.banner !== undefined ? dto.banner : article.banner,
       status: dto.status ?? article.status,
       publishedAt: dto.publishedAt ?? article.publishedAt,
       isFeatured: dto.isFeatured ?? article.isFeatured,
@@ -259,6 +247,23 @@ export class ArticleService extends BaseService {
     return this.paginate(data, total, filter.page, filter.limit);
   }
 
+  async findFeaturedPublished(siteId: number, lang: string, limit = 6): Promise<Article[]> {
+    return this.articleRepo
+      .createQueryBuilder('a')
+      .leftJoinAndSelect('a.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('a.categories', 'cat')
+      .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
+      .leftJoinAndSelect('a.tags', 'tag')
+      .where('a.siteId = :siteId', { siteId })
+      .andWhere('a.isFeatured = true')
+      .andWhere('a.status = :status', { status: ArticleStatus.PUBLISHED })
+      .andWhere('a.deletedAt IS NULL')
+      .orderBy('a.publishedAt', 'DESC')
+      .addOrderBy('a.createdAt', 'DESC')
+      .take(limit)
+      .getMany();
+  }
+
   async findPublishedOne(id: number, lang: string, siteId: number): Promise<Article> {
     const article = await this.findOne(id, lang, siteId);
     if (article.status !== ArticleStatus.PUBLISHED) {
@@ -290,9 +295,6 @@ export class ArticleService extends BaseService {
       .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
       .where('c.siteId = :siteId', { siteId });
 
-    if (filter.parentId !== undefined) {
-      query.andWhere('c.parentId = :parentId', { parentId: filter.parentId });
-    }
     if (filter.search) {
       query.andWhere('t.name ILIKE :search', { search: `%${filter.search}%` });
     }
@@ -309,7 +311,7 @@ export class ArticleService extends BaseService {
   async findOneCategory(id: number, lang: string, siteId: number): Promise<ArticleCategory> {
     const category = await this.categoryRepo.findOne({
       where: { id, siteId, deletedAt: null },
-      relations: ['translations', 'children', 'parent'],
+      relations: ['translations'],
     });
     if (!category) {
       throw new NotFoundException(transMessage(lang, 'ARTICLE.CATEGORY_NOT_FOUND'));
@@ -318,26 +320,24 @@ export class ArticleService extends BaseService {
   }
 
   async createCategory(dto: CreateArticleCategoryDto, lang: string, siteId: number): Promise<ArticleCategory> {
-    for (const t of dto.translations) {
-      const exists = await this.categoryTranslationRepo.findOne({ where: { slug: t.slug } });
-      if (exists) {
-        throw new BadRequestException(transMessage(lang, 'ARTICLE.CATEGORY_ALREADY_EXISTS'));
-      }
-    }
+    const savedId = await this.transactionService.runInTransaction(async (qr) => {
+      const category = qr.manager.create(ArticleCategory, {
+        siteId,
+        icon: dto.icon,
+        isActive: dto.isActive ?? true,
+        order: dto.order ?? 0,
+      });
+      const saved = await qr.manager.save(ArticleCategory, category);
 
-    const category = this.categoryRepo.create({
-      siteId,
-      parentId: dto.parentId,
-      order: dto.order ?? 0,
+      const translations = dto.translations.map((t) =>
+        qr.manager.create(ArticleCategoryTranslation, { ...t, categoryId: saved.id }),
+      );
+      await qr.manager.save(ArticleCategoryTranslation, translations);
+
+      return saved.id;
     });
-    const saved = await this.categoryRepo.save(category);
 
-    const translations = dto.translations.map((t) =>
-      this.categoryTranslationRepo.create({ ...t, categoryId: saved.id }),
-    );
-    await this.categoryTranslationRepo.save(translations);
-
-    return this.findOneCategory(saved.id, lang, siteId);
+    return this.findOneCategory(savedId, lang, siteId);
   }
 
   async updateCategory(
@@ -351,17 +351,9 @@ export class ArticleService extends BaseService {
       throw new NotFoundException(transMessage(lang, 'ARTICLE.CATEGORY_NOT_FOUND'));
     }
 
-    if (dto.translations?.length) {
-      for (const t of dto.translations) {
-        const existing = await this.categoryTranslationRepo.findOne({ where: { slug: t.slug } });
-        if (existing && existing.categoryId !== id) {
-          throw new BadRequestException(transMessage(lang, 'ARTICLE.CATEGORY_ALREADY_EXISTS'));
-        }
-      }
-    }
-
     Object.assign(category, {
-      parentId: dto.parentId ?? category.parentId,
+      icon: dto.icon !== undefined ? dto.icon : category.icon,
+      isActive: dto.isActive !== undefined ? dto.isActive : category.isActive,
       order: dto.order ?? category.order,
     });
     await this.categoryRepo.save(category);

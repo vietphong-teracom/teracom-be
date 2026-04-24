@@ -25,7 +25,7 @@ import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
 import { ArticleService } from './article.service';
-import { PageSectionsService } from '../page-sections/page-sections.service';
+import { ArticleSectionsService } from '../article-sections/article-sections.service';
 import {
   ArticleCategoryFilterDto,
   ArticleCategoryResponseDto,
@@ -279,23 +279,34 @@ export class ArticleTagController {
 export class PublicArticleController {
   constructor(
     private readonly service: ArticleService,
-    private readonly pageSectionsService: PageSectionsService,
+    private readonly articleSectionsService: ArticleSectionsService,
   ) {}
 
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách bài viết đã xuất bản (dành cho website)' })
-  @ApiOkResponse({ description: 'Danh sách bài viết kèm section metadata' })
+  @ApiOkResponse({
+    description: `Trả về: data[] (paginated), featured[] (top 6 isFeatured), banner (section key=articles-banner), sectionFeatured (key=articles-featured), section (key=articles). Các section null nếu chưa cấu hình.`,
+  })
   async findAll(
     @Query() filter: PublicArticleFilterDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const [pagination, section] = await Promise.all([
+    const [pagination, featured, banner, sectionFeatured, section] = await Promise.all([
       this.service.findPublishedList(filter, siteId),
-      this.pageSectionsService.findPublicByKeyOrNull('articles', lang, siteId),
+      this.service.findFeaturedPublished(siteId, lang),
+      this.articleSectionsService.findPublicByKeyOrNull('banner', lang, siteId),
+      this.articleSectionsService.findPublicByKeyOrNull('featured', lang, siteId),
+      this.articleSectionsService.findPublicByKeyOrNull('list', lang, siteId),
     ]);
-    return { ...buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination), section };
+    return {
+      ...buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination),
+      banner,
+      sectionFeatured,
+      featured,
+      section,
+    };
   }
 
   @Get('slug/:slug')

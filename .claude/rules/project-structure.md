@@ -94,7 +94,7 @@ src/
 | `partners` | `Partner`, `PartnerTranslation` | i18n |
 | `careers` | `Career`, `CareerTranslation`, `CareerCategory` | i18n, phân loại theo danh mục |
 | `contacts` | `Contact` | Nhận form từ website; `PublicContactsController` tại `/public/contact` trả section info (tag, heading, image) |
-| `products` | `Product` | Sản phẩm / giải pháp |
+| `products` | `Product`, `ProductTranslation`, `ProductSection`, `ProductSectionTranslation`, `ProductSectionItem`, `ProductSectionItemTranslation` | Section-based dynamic content; enums: `ProductStatus` (draft/published/archived), `ProductSectionItemType` (bullet/stat/card/numbered/link); section keys: `hero`, `intro`, `challenges`, `solution`, `value`; `solution` section transform: flat items → `{ bullets[], panel: { heading, groups[] } }` via `groupLinkItems()`; `images` JSONB trên section cho gallery; `group_key`/`group_label` trên item cho utility card grouping; public endpoints: `GET /public/products` (kèm `section` key=`products`) và `GET /public/products/:slug` |
 | `uploads` | _(no entity)_ | Upload file lên MinIO, trả về URL |
 | `certifications` | `Certification`, `CertificationTranslation`, `CertificationCategory`, `CertificationCategoryTranslation` | i18n; public endpoint tại `/public/certifications` trả về danh sách nhóm theo category |
 | `banners` | `Banner`, `BannerTranslation` | i18n — `title`/`subtitle` nằm trong bảng `banner_translations`; public endpoint tại `/public/banners` |

@@ -12,7 +12,6 @@ import {
   ALLOWED_ALL_TYPES,
   ALLOWED_DOCUMENT_TYPES,
   PUBLIC_FOLDERS,
-  UploadFolder,
 } from './uploads.enum';
 import {
   PresignDownloadDto,
@@ -95,7 +94,7 @@ export class UploadsService implements OnModuleInit {
     return this.presignInternal(
       dto.fileName,
       dto.contentType,
-      dto.folder ?? UploadFolder.GENERAL,
+      dto.folder ?? 'general',
       ALLOWED_ALL_TYPES,
     );
   }
@@ -103,7 +102,7 @@ export class UploadsService implements OnModuleInit {
   async presignDocument(
     fileName: string,
     contentType: string,
-    folder: UploadFolder,
+    folder: string,
   ): Promise<PresignUploadResponseDto> {
     return this.presignInternal(fileName, contentType, folder, ALLOWED_DOCUMENT_TYPES);
   }
@@ -111,7 +110,7 @@ export class UploadsService implements OnModuleInit {
   private async presignInternal(
     fileName: string,
     contentType: string,
-    folder: UploadFolder,
+    folder: string,
     allowedTypes: string[],
   ): Promise<PresignUploadResponseDto> {
     if (!allowedTypes.includes(contentType)) {
@@ -146,7 +145,29 @@ export class UploadsService implements OnModuleInit {
     );
   }
 
-  async deleteFile(fileKey: string): Promise<void> {
+  resolveFileKey(input: string): string {
+    if (!input.startsWith('http://') && !input.startsWith('https://')) {
+      return input;
+    }
+
+    const url = new URL(input);
+    const expectedBase = new URL(this.publicBase);
+
+    if (url.host !== expectedBase.host) {
+      throw new BadRequestException(`URL không thuộc MinIO server của hệ thống`);
+    }
+
+    // pathname: /<bucket>/<fileKey...>
+    const prefix = `/${this.bucket}/`;
+    if (!url.pathname.startsWith(prefix)) {
+      throw new BadRequestException(`URL không thuộc bucket "${this.bucket}"`);
+    }
+
+    return url.pathname.slice(prefix.length);
+  }
+
+  async deleteFile(input: string): Promise<void> {
+    const fileKey = this.resolveFileKey(input);
     try {
       await this.client.removeObject(this.bucket, fileKey);
     } catch (err) {

@@ -158,7 +158,37 @@ async findAll(@Query() filter, @Language() lang: string, @CurrentSite() siteId: 
 
 - `section` là `null` nếu chưa có data — FE tự xử lý
 - `image` trong section không phụ thuộc ngôn ngữ, lưu ở bảng `page_sections`
-- Các section key hiện có: `news`, `partners`, `certifications`, `leadership`, `contact`
+- Các section key hiện có: `news`, `partners`, `certifications`, `leadership`, `contact`, `products`
+
+## Pattern: Section-based dynamic content (products)
+
+Module `products` dùng mô hình đặc biệt — nội dung từng trang product được chia thành nhiều **section** động, mỗi section có **items**. Transform tại service layer cho public endpoint:
+
+```
+products → product_sections → product_section_items
+                 ↓                      ↓
+    product_section_translations  product_section_item_translations
+```
+
+**Item types**: `bullet` | `stat` | `card` | `numbered` | `link`
+
+**Section `solution` transform** — public response không trả flat `items[]` mà transform thành:
+```json
+{
+  "bullets": [...],
+  "panel": {
+    "heading": "Các tiện ích",
+    "groups": [
+      { "key": "di-kem", "label": "Đi kèm", "items": [...] },
+      { "key": "cho-phep", "label": "Cho phép", "items": [...] }
+    ]
+  }
+}
+```
+
+**Gallery images**: lưu dạng JSONB array `images` ở bảng `product_sections` (không dùng item type `image`).
+
+**Grouping key**: `product_section_items.group_key` (varchar) + `product_section_item_translations.group_label` (i18n) — dùng cho `type='link'` trong solution section. `groupLinkItems()` ở service layer group và dedup label trước khi trả FE.
 
 ## Cron Service
 

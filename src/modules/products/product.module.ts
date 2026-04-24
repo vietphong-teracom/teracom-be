@@ -2,43 +2,29 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
   Product,
-  ProductChallenge,
-  ProductChallengeTranslation,
-  ProductSolution,
-  ProductSolutionTranslation,
+  ProductSection,
+  ProductSectionItem,
+  ProductSectionItemTranslation,
+  ProductSectionTranslation,
   ProductTranslation,
-  ProductValue,
-  ProductValueTranslation,
 } from './product.entity';
 import { ProductService } from './product.service';
-import {
-  ProductChallengeController,
-  ProductController,
-  ProductSolutionController,
-  ProductValueController,
-  PublicProductController,
-} from './product.controller';
+import { ProductController, PublicProductController } from './product.controller';
+import { PageSectionsModule } from '../page-sections/page-sections.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
       Product,
       ProductTranslation,
-      ProductChallenge,
-      ProductChallengeTranslation,
-      ProductSolution,
-      ProductSolutionTranslation,
-      ProductValue,
-      ProductValueTranslation,
+      ProductSection,
+      ProductSectionTranslation,
+      ProductSectionItem,
+      ProductSectionItemTranslation,
     ]),
+    PageSectionsModule,
   ],
-  controllers: [
-    ProductController,
-    ProductChallengeController,
-    ProductSolutionController,
-    ProductValueController,
-    PublicProductController,
-  ],
+  controllers: [ProductController, PublicProductController],
   providers: [ProductService],
   exports: [ProductService],
 })

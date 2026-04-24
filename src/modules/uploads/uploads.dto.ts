@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { UploadFolder } from './uploads.enum';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class PresignUploadDto {
   @ApiProperty({ example: 'avatar.jpg', description: 'Tên file gốc (bao gồm extension)' })
@@ -14,14 +13,13 @@ export class PresignUploadDto {
   contentType: string;
 
   @ApiProperty({
-    enum: UploadFolder,
-    default: UploadFolder.GENERAL,
+    example: 'articles/thumbnails',
     required: false,
-    description: 'Thư mục lưu trữ trong bucket',
+    description: 'Thư mục lưu trữ trong bucket (tự do, mặc định: general)',
   })
   @IsOptional()
-  @IsEnum(UploadFolder)
-  folder?: UploadFolder;
+  @IsString()
+  folder?: string;
 }
 
 export class PresignUploadResponseDto {
@@ -46,4 +44,14 @@ export class PresignDownloadDto {
   @IsString()
   @IsNotEmpty()
   fileKey: string;
+}
+
+export class DeleteFileDto {
+  @ApiProperty({
+    description: 'fileKey (vd: general/uuid.jpg) hoặc public URL đầy đủ của file cần xóa',
+    example: 'general/abc123.jpg',
+  })
+  @IsString()
+  @IsNotEmpty()
+  file: string;
 }

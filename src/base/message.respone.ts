@@ -3,7 +3,7 @@ import { COMMON_MESSAGE } from './message/common.message';
 import { USERS_MESSAGE } from './message/users.message';
 import { ROLES_MESSAGE } from './message/roles.message';
 import { PERMISSIONS_MESSAGE } from './message/permissions.message';
-import { ARTICLE_MESSAGE } from './message/article.message';
+import { ARTICLE_MESSAGE, ARTICLE_SECTIONS_MESSAGE } from './message/article.message';
 import { CONTACTS_MESSAGE } from './message/contacts.message';
 import { CAREERS_MESSAGE } from './message/careers.message';
 import { LEADERSHIP_MESSAGE } from './message/leadership.message';
@@ -23,6 +23,7 @@ export const MESSAGE_KEYS = {
   ROLES: ROLES_MESSAGE,
   PERMISSIONS: PERMISSIONS_MESSAGE,
   ARTICLE: ARTICLE_MESSAGE,
+  ARTICLE_SECTIONS: ARTICLE_SECTIONS_MESSAGE,
   CONTACTS: CONTACTS_MESSAGE,
   CAREERS: CAREERS_MESSAGE,
   LEADERSHIP: LEADERSHIP_MESSAGE,
