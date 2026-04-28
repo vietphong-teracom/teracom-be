@@ -25,7 +25,6 @@ import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
 import { ArticleService } from './article.service';
-import { ArticleSectionsService } from '../article-sections/article-sections.service';
 import {
   ArticleCategoryFilterDto,
   ArticleCategoryResponseDto,
@@ -36,7 +35,9 @@ import {
   CreateArticleCategoryDto,
   CreateArticleDto,
   CreateArticleTagDto,
+  PublicArticleDetailDto,
   PublicArticleFilterDto,
+  PublicArticleItemDto,
   UpdateArticleCategoryDto,
   UpdateArticleDto,
   UpdateArticleTagDto,
@@ -277,48 +278,31 @@ export class ArticleTagController {
 @Controller('public/articles')
 @ApiTags('Public Articles')
 export class PublicArticleController {
-  constructor(
-    private readonly service: ArticleService,
-    private readonly articleSectionsService: ArticleSectionsService,
-  ) {}
+  constructor(private readonly service: ArticleService) {}
 
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách bài viết đã xuất bản (dành cho website)' })
-  @ApiOkResponse({
-    description: `Trả về: data[] (paginated), featured[] (top 6 isFeatured), banner (section key=articles-banner), sectionFeatured (key=articles-featured), section (key=articles). Các section null nếu chưa cấu hình.`,
-  })
+  @ApiOkResponse({ type: PaginateOf(PublicArticleItemDto) })
   async findAll(
     @Query() filter: PublicArticleFilterDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const [pagination, featured, banner, sectionFeatured, section] = await Promise.all([
-      this.service.findPublishedList(filter, siteId),
-      this.service.findFeaturedPublished(siteId, lang),
-      this.articleSectionsService.findPublicByKeyOrNull('banner', lang, siteId),
-      this.articleSectionsService.findPublicByKeyOrNull('featured', lang, siteId),
-      this.articleSectionsService.findPublicByKeyOrNull('list', lang, siteId),
-    ]);
-    return {
-      ...buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination),
-      banner,
-      sectionFeatured,
-      featured,
-      section,
-    };
+    const pagination = await this.service.findPublishedListMapped(filter, siteId);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
   @Get('slug/:slug')
   @Public()
   @ApiOperation({ summary: 'Chi tiết bài viết theo slug (dành cho website)' })
-  @ApiOkResponse({ type: SuccessOf(ArticleResponseDto) })
+  @ApiOkResponse({ type: SuccessOf(PublicArticleDetailDto) })
   async findBySlug(
     @Param('slug') slug: string,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findPublishedBySlug(slug, lang, siteId);
+    const data = await this.service.findPublishedBySlugMapped(slug, lang, siteId);
     await this.service.incrementViewCount(data.id);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
@@ -326,13 +310,13 @@ export class PublicArticleController {
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Chi tiết bài viết theo ID (dành cho website)' })
-  @ApiOkResponse({ type: SuccessOf(ArticleResponseDto) })
+  @ApiOkResponse({ type: SuccessOf(PublicArticleDetailDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findPublishedOne(id, lang, siteId);
+    const data = await this.service.findPublishedOneMapped(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 }

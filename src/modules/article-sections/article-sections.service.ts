@@ -127,16 +127,28 @@ export class ArticleSectionsService extends BaseService {
 
   // ─── Public ────────────────────────────────────────────────────────────────
 
+  async findPublicList(lang: string, siteId: number) {
+    const sections = await this.sectionRepo
+      .createQueryBuilder('s')
+      .leftJoinAndSelect('s.translations', 't', 't.lang = :lang', { lang })
+      .where('s.siteId = :siteId', { siteId })
+      .andWhere('s.isActive = true')
+      .andWhere('s.deletedAt IS NULL')
+      .orderBy('s.order', 'ASC')
+      .getMany();
+    return sections.map((s) => this.flattenTranslation(s));
+  }
+
   private flattenTranslation(section: ArticleSection) {
     const t = section.translations?.[0];
     return {
       id: section.id,
       sectionKey: section.sectionKey,
       order: section.order,
-      ...(section.image ? { image: section.image } : {}),
+      image: section.image ?? null,
       tag: t?.tag ?? null,
       heading: t?.heading ?? null,
-      ...(t?.subheading ? { subheading: t.subheading } : {}),
+      subheading: t?.subheading ?? null,
     };
   }
 

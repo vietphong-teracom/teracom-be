@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ArticleSectionsModule } from '../article-sections/article-sections.module';
 import { Article, ArticleBlock, ArticleTranslation } from './article.entity';
 import { ArticleCategory, ArticleCategoryTranslation } from './article-category.entity';
 import { ArticleTag } from './article-tag.entity';
@@ -22,7 +21,6 @@ import {
       ArticleCategoryTranslation,
       ArticleTag,
     ]),
-    ArticleSectionsModule,
   ],
   controllers: [ArticleController, ArticleCategoryController, ArticleTagController, PublicArticleController],
   providers: [ArticleService],

@@ -23,6 +23,8 @@ import {
   UpdateArticleTagDto,
   ArticleTagFilterDto,
   PublicArticleFilterDto,
+  PublicArticleItemDto,
+  PublicArticleDetailDto,
 } from './article.dto';
 import { ArticleStatus } from './article.enum';
 
@@ -213,6 +215,55 @@ export class ArticleService extends BaseService {
 
   // ─── Public (website) ──────────────────────────────────────────────────────
 
+  private mapPublicArticle(article: Article): PublicArticleItemDto {
+    const t = article.translations?.[0];
+    return {
+      id: article.id,
+      thumbnail: article.thumbnail ?? null,
+      banner: article.banner ?? null,
+      status: article.status,
+      publishedAt: article.publishedAt ?? null,
+      viewCount: article.viewCount,
+      isFeatured: article.isFeatured,
+      slug: t?.slug ?? null,
+      title: t?.title ?? null,
+      excerpt: t?.excerpt ?? null,
+      metaTitle: t?.metaTitle ?? null,
+      metaDescription: t?.metaDescription ?? null,
+      metaKeywords: t?.metaKeywords ?? null,
+      ogTitle: t?.ogTitle ?? null,
+      ogDescription: t?.ogDescription ?? null,
+      ogImage: t?.ogImage ?? null,
+      canonicalUrl: t?.canonicalUrl ?? null,
+      categories: (article.categories ?? []).map((c) => {
+        const ct = c.translations?.[0];
+        return { id: c.id, slug: ct?.slug ?? null, name: ct?.name ?? null };
+      }),
+      tags: (article.tags ?? []).map((tag) => ({
+        id: tag.id,
+        slug: tag.slug,
+        name: null,
+      })),
+      createdAt: article.createdAt,
+      updatedAt: article.updatedAt,
+    };
+  }
+
+  private mapPublicArticleDetail(article: Article): PublicArticleDetailDto {
+    return {
+      ...this.mapPublicArticle(article),
+      blocks: (article.blocks ?? []).map((b) => ({
+        id: b.id,
+        lang: b.lang,
+        type: b.type,
+        order: b.order,
+        content: b.content ?? null,
+        caption: b.caption ?? null,
+        metadata: b.metadata ?? null,
+      })),
+    };
+  }
+
   async findPublishedList(
     filter: PublicArticleFilterDto,
     siteId: number,
@@ -232,6 +283,13 @@ export class ArticleService extends BaseService {
     }
     if (filter.categoryId) {
       query.andWhere('cat.id = :categoryId', { categoryId: filter.categoryId });
+    }
+    if (filter.categorySlug) {
+      query
+        .innerJoin('a.categories', 'catSlug')
+        .innerJoin('catSlug.translations', 'ctSlug', 'ctSlug.slug = :categorySlug', {
+          categorySlug: filter.categorySlug,
+        });
     }
     if (filter.search) {
       query.andWhere('t.title ILIKE :search', { search: `%${filter.search}%` });
@@ -281,6 +339,25 @@ export class ArticleService extends BaseService {
       throw new NotFoundException(transMessage(lang, 'ARTICLE.NOT_FOUND'));
     }
     return this.findPublishedOne(translation.article.id, lang, siteId);
+  }
+
+  // Public flat-mapped methods (dùng cho public endpoints)
+  async findPublishedListMapped(
+    filter: PublicArticleFilterDto,
+    siteId: number,
+  ): Promise<PaginationResponseDto<PublicArticleItemDto>> {
+    const raw = await this.findPublishedList(filter, siteId);
+    return { ...raw, data: raw.data.map((a) => this.mapPublicArticle(a)) };
+  }
+
+  async findPublishedOneMapped(id: number, lang: string, siteId: number): Promise<PublicArticleDetailDto> {
+    const article = await this.findPublishedOne(id, lang, siteId);
+    return this.mapPublicArticleDetail(article);
+  }
+
+  async findPublishedBySlugMapped(slug: string, lang: string, siteId: number): Promise<PublicArticleDetailDto> {
+    const article = await this.findPublishedBySlug(slug, lang, siteId);
+    return this.mapPublicArticleDetail(article);
   }
 
   // ─── Category ──────────────────────────────────────────────────────────────

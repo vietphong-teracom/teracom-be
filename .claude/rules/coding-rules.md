@@ -158,7 +158,42 @@ async findAll(@Query() filter, @Language() lang: string, @CurrentSite() siteId: 
 
 - `section` là `null` nếu chưa có data — FE tự xử lý
 - `image` trong section không phụ thuộc ngôn ngữ, lưu ở bảng `page_sections`
-- Các section key hiện có: `news`, `partners`, `certifications`, `leadership`, `contact`, `products`
+- Các section key hiện có: `partners`, `certifications`, `leadership`, `contact`, `products`
+
+## Pattern: Public flat response (articles)
+
+Module `articles` dùng pattern riêng — public endpoint **không** trả entity thô với `translations[]`, thay vào đó flatten sang DTO phẳng. Section metadata tách hoàn toàn ra module `article-sections`.
+
+```typescript
+// service.ts — private mapper
+private mapPublicArticle(article: Article): PublicArticleItemDto {
+  const t = article.translations?.[0]; // đã filter đúng lang qua query
+  return {
+    id: article.id,
+    slug: t?.slug ?? null,
+    title: t?.title ?? null,
+    // ... các trường i18n flatten
+    categories: article.categories.map(c => ({ id: c.id, slug: c.translations?.[0]?.slug, name: c.translations?.[0]?.name })),
+    tags: article.tags.map(tag => ({ id: tag.id, slug: tag.slug, name: null })),
+  };
+}
+
+// public methods trả mapped data
+async findPublishedListMapped(filter, siteId): Promise<PaginationResponseDto<PublicArticleItemDto>>
+async findPublishedOneMapped(id, lang, siteId): Promise<PublicArticleDetailDto>   // kèm blocks[]
+async findPublishedBySlugMapped(slug, lang, siteId): Promise<PublicArticleDetailDto>
+```
+
+**FE gọi trang Articles:**
+```
+GET /public/article-sections                         → tất cả section metadata (banner, featured, news, blog)
+GET /public/article-sections/articles-banner         → section hero
+GET /public/articles?isFeatured=true&limit=3         → featured articles
+GET /public/articles?categorySlug=news               → tin tức
+GET /public/articles?categorySlug=blog               → Life at TERACOM
+```
+
+**Lưu ý:** `PublicArticleItemDto` và `PublicArticleDetailDto` nằm trong `article.dto.ts`. Không expose `deletedAt`, `createdBy`, `updatedBy` ra public endpoint.
 
 ## Pattern: Section-based dynamic content (products)
 

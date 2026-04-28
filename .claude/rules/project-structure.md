@@ -89,7 +89,8 @@ src/
 | `roles` | `Role` | RBAC |
 | `permissions` | `Permission` | RBAC, HTTP method + path |
 | `sites` | `Site`, `UserSite` | Multi-site management; guard `site-access.guard.ts` |
-| `articles` | `Article`, `ArticleTranslation`, `ArticleBlock`, `ArticleCategory`, `ArticleCategoryTranslation`, `ArticleTag` | i18n, slug, blocks, categories, tags; routes: `/articles`, `/article-categories`, `/article-tags`; public endpoint `GET /public/articles` kèm section (key=`articles`) |
+| `articles` | `Article`, `ArticleTranslation`, `ArticleBlock`, `ArticleCategory`, `ArticleCategoryTranslation`, `ArticleTag` | i18n, slug, blocks, categories, tags; routes: `/articles`, `/article-categories`, `/article-tags`; public endpoints: `GET /public/articles` (flat response — `PublicArticleItemDto`, filter `?categorySlug=<slug>` / `?isFeatured=true`), `GET /public/articles/slug/:slug`, `GET /public/articles/:id` (flat `PublicArticleDetailDto` kèm `blocks[]`); **không** kèm section trong response — FE gọi `article-sections` riêng |
+| `article-sections` | `ArticleSection`, `ArticleSectionTranslation` | Section metadata cho trang Articles (tách khỏi `page-sections`); bảng: `article_sections`, `article_section_translations`; `image` lưu ở bảng cha; section keys hiện có (site 1): `articles-banner` (hero image đã set), `articles-featured`, `articles-news`, `articles-blog`; admin CRUD tại `/article-sections`; public: `GET /public/article-sections` (tất cả active, flat), `GET /public/article-sections/:key`; service method `findPublicByKeyOrNull(key, lang, siteId)` và `findPublicList(lang, siteId)` |
 | `leadership` | `Leadership`, `LeadershipTranslation` | i18n |
 | `partners` | `Partner`, `PartnerTranslation` | i18n |
 | `careers` | `Career`, `CareerTranslation`, `CareerCategory` | i18n, phân loại theo danh mục |

@@ -12,7 +12,8 @@ Backend API cho website giới thiệu công ty Teracom. Các domain chính:
 | `users` | CRUD người dùng, quản lý trạng thái |
 | `roles` | Quản lý vai trò (RBAC) |
 | `permissions` | Quản lý quyền (RBAC) |
-| `articles` | Bài viết chung (news + blog) — categories, tags, blocks, i18n, slug; `GET /public/articles` kèm `section`; section key = `articles` |
+| `articles` | Bài viết chung (news + blog) — categories, tags, blocks, i18n, slug; `GET /public/articles` trả **flat response** (không có `translations[]`, không expose internal fields); filter `?categorySlug=<slug>` để lọc theo category; section metadata tách riêng sang module `article-sections` |
+| `article-sections` | Section metadata riêng cho trang Articles (tách khỏi `page-sections`); bảng `article_sections` + `article_section_translations`; section keys hiện có: `articles-banner` (hero, có `image`), `articles-featured` (Featured News), `articles-news` (tin tức), `articles-blog` (Life at TERACOM); public endpoints `GET /public/article-sections` (tất cả active) và `GET /public/article-sections/:key` |
 | `leadership` | Ban lãnh đạo (i18n); `GET /public/leadership` kèm `section` |
 | `partners` | Đối tác (i18n); `GET /public/partners` kèm `section` |
 | `careers` | Tuyển dụng – tin tuyển dụng + danh mục (i18n) |

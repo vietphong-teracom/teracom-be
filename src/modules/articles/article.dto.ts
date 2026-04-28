@@ -219,6 +219,11 @@ export class PublicArticleFilterDto extends PaginationDto {
   @Type(() => Number)
   categoryId?: number;
 
+  @ApiProperty({ required: false, description: 'Lọc theo slug của category (vi), vd: tin-tuc, blog, thong-bao' })
+  @IsOptional()
+  @IsString()
+  categorySlug?: string;
+
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
@@ -397,4 +402,46 @@ export class ArticleTagResponseDto {
   @ApiProperty({ nullable: true }) nameJa: string;
   @ApiProperty() createdAt: Date;
   @ApiProperty() updatedAt: Date;
+}
+
+// ─── Public flat response ──────────────────────────────────────────────────────
+
+export class PublicArticleCategoryDto {
+  @ApiProperty() id: number;
+  @ApiProperty({ nullable: true }) slug: string;
+  @ApiProperty({ nullable: true }) name: string;
+}
+
+export class PublicArticleTagDto {
+  @ApiProperty() id: number;
+  @ApiProperty() slug: string;
+  @ApiProperty({ nullable: true }) name: string;
+}
+
+export class PublicArticleItemDto {
+  @ApiProperty() id: number;
+  @ApiProperty({ nullable: true }) thumbnail: string;
+  @ApiProperty({ nullable: true }) banner: string;
+  @ApiProperty() status: string;
+  @ApiProperty({ nullable: true }) publishedAt: Date;
+  @ApiProperty() viewCount: number;
+  @ApiProperty() isFeatured: boolean;
+  @ApiProperty({ nullable: true }) slug: string;
+  @ApiProperty({ nullable: true }) title: string;
+  @ApiProperty({ nullable: true }) excerpt: string;
+  @ApiProperty({ nullable: true }) metaTitle: string;
+  @ApiProperty({ nullable: true }) metaDescription: string;
+  @ApiProperty({ nullable: true }) metaKeywords: string;
+  @ApiProperty({ nullable: true }) ogTitle: string;
+  @ApiProperty({ nullable: true }) ogDescription: string;
+  @ApiProperty({ nullable: true }) ogImage: string;
+  @ApiProperty({ nullable: true }) canonicalUrl: string;
+  @ApiProperty({ type: [PublicArticleCategoryDto] }) categories: PublicArticleCategoryDto[];
+  @ApiProperty({ type: [PublicArticleTagDto] }) tags: PublicArticleTagDto[];
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+}
+
+export class PublicArticleDetailDto extends PublicArticleItemDto {
+  @ApiProperty({ type: [ArticleBlockResponseDto] }) blocks: ArticleBlockResponseDto[];
 }

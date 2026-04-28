@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Param,
   ParseIntPipe,
   Patch,
@@ -19,6 +20,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
+import { Public } from '../../decorators/public.decorator';
 import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
@@ -65,7 +67,7 @@ export class ArticleSectionsController {
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Tạo article section mới',
-    description: 'Section keys: `banner` (hero image), `featured` (Featured News), `list` (danh sách bài viết)',
+    description: 'Section keys: `articles-banner` (hero), `articles-featured` (Featured News), `articles-news` (tin tức), `articles-blog` (Life at TERACOM)',
   })
   @ApiCreatedResponse({ type: SuccessOf(ArticleSectionResponseDto) })
   async create(
@@ -100,5 +102,42 @@ export class ArticleSectionsController {
   ) {
     await this.service.softDelete(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
+
+// ─── Public ───────────────────────────────────────────────────────────────────
+
+@Controller('public/article-sections')
+@ApiTags('Public Article Sections')
+export class PublicArticleSectionsController {
+  constructor(private readonly service: ArticleSectionsService) {}
+
+  @Get()
+  @Public()
+  @ApiOperation({ summary: 'Danh sách tất cả sections đang active (dành cho website)' })
+  @ApiOkResponse({ type: SuccessOf(ArticleSectionResponseDto), isArray: true })
+  async findAll(
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findPublicList(lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Get(':key')
+  @Public()
+  @ApiOperation({
+    summary: 'Lấy section theo key (dành cho website)',
+    description: 'Keys: `articles-banner`, `articles-featured`, `articles-news`, `articles-blog`',
+  })
+  @ApiOkResponse({ type: SuccessOf(ArticleSectionResponseDto) })
+  async findByKey(
+    @Param('key') key: string,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const section = await this.service.findPublicByKeyOrNull(key, lang, siteId);
+    if (!section) throw new NotFoundException(transMessage(lang, 'ARTICLE_SECTIONS.NOT_FOUND'));
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), section);
   }
 }
