@@ -10,7 +10,7 @@ import {
 import { BaseEntity } from '../../base/base.entity';
 import { Site } from '../sites/sites.entity';
 
-@Entity('page_sections')
+@Entity('home_sections')
 @Unique(['siteId', 'sectionKey'])
 export class PageSection extends BaseEntity {
   @PrimaryGeneratedColumn('increment')
@@ -39,7 +39,7 @@ export class PageSection extends BaseEntity {
   translations: PageSectionTranslation[];
 }
 
-@Entity('page_section_translations')
+@Entity('home_section_translations')
 @Unique(['sectionId', 'lang'])
 export class PageSectionTranslation {
   @PrimaryGeneratedColumn('increment')

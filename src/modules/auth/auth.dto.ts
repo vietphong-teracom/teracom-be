@@ -47,6 +47,17 @@ export class LogoutDto {
   refreshToken?: string;
 }
 
+export class AuthRoleDto {
+  @ApiProperty()
+  id: number;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  displayName: string;
+}
+
 /** Thông tin user trả về trong response login */
 export class AuthUserDto {
   @ApiProperty()
@@ -57,6 +68,9 @@ export class AuthUserDto {
 
   @ApiProperty()
   fullName: string;
+
+  @ApiProperty({ type: () => AuthRoleDto, nullable: true })
+  role: AuthRoleDto | null;
 }
 
 /** Thông tin site user có thể truy cập */

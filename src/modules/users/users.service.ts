@@ -70,7 +70,7 @@ export class UsersService extends BaseService {
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    return this.repo.findOne({ where: { email, deletedAt: null } });
+    return this.repo.findOne({ where: { email, deletedAt: null }, relations: ['roles'] });
   }
 
   async validatePassword(plain: string, hashed: string): Promise<boolean> {

@@ -55,7 +55,12 @@ export class AuthService extends BaseService {
     return {
       accessToken,
       refreshToken,
-      user: { id: user.id, email: user.email, fullName: user.fullName },
+      user: {
+        id: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        role: user.roles?.[0] ? { id: user.roles[0].id, name: user.roles[0].name, displayName: user.roles[0].displayName } : null,
+      },
       accessibleSites,
     };
   }
@@ -78,7 +83,12 @@ export class AuthService extends BaseService {
     return {
       accessToken,
       refreshToken,
-      user: { id: user.id, email: user.email, fullName: user.fullName },
+      user: {
+        id: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        role: user.roles?.[0] ? { id: user.roles[0].id, name: user.roles[0].name, displayName: user.roles[0].displayName } : null,
+      },
       accessibleSites,
     };
   }

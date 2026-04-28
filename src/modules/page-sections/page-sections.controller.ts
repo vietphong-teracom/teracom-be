@@ -35,8 +35,8 @@ import {
 
 // ─── Admin ─────────────────────────────────────────────────────────────────────
 
-@Controller('page-sections')
-@ApiTags('Page Sections')
+@Controller('home-sections')
+@ApiTags('Home Sections')
 @ApiBearerAuth()
 export class PageSectionsController {
   constructor(private readonly service: PageSectionsService) {}
@@ -106,8 +106,8 @@ export class PageSectionsController {
 
 // ─── Public ────────────────────────────────────────────────────────────────────
 
-@Controller('public/page-sections')
-@ApiTags('Public Page Sections')
+@Controller('public/home-sections')
+@ApiTags('Public Home Sections')
 export class PublicPageSectionsController {
   constructor(private readonly service: PageSectionsService) {}
 

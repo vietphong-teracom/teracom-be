@@ -57,7 +57,7 @@ export class UploadsService implements OnModuleInit {
       } else {
         this.logger.log(`Bucket "${this.bucket}" ready`);
       }
-      await this.applyPublicReadPolicy();
+      // await this.applyPublicReadPolicy();
     } catch (err) {
       this.logger.error(`MinIO init error: ${err.message}`);
     }
