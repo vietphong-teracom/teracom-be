@@ -68,4 +68,7 @@ export class LeadershipTranslation {
 
   @Column({ name: 'message', type: 'text', nullable: true })
   message: string;
+
+  @Column({ name: 'quote', type: 'varchar', length: 500, nullable: true })
+  quote: string;
 }

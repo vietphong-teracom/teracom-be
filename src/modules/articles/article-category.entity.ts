@@ -25,6 +25,9 @@ export class ArticleCategory extends BaseEntity {
   @Column({ name: 'icon', type: 'varchar', length: 500, nullable: true })
   icon: string;
 
+  @Column({ name: 'banner', type: 'varchar', length: 500, nullable: true })
+  banner: string;
+
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 

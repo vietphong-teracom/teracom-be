@@ -12,7 +12,6 @@ import { UsersModule } from './modules/users/users.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
 import { ArticleModule } from './modules/articles/article.module';
-import { ArticleSectionsModule } from './modules/article-sections/article-sections.module';
 import { LeadershipModule } from './modules/leadership/leadership.module';
 import { ContactsModule } from './modules/contacts/contacts.module';
 import { CareersModule } from './modules/careers/careers.module';
@@ -40,7 +39,6 @@ import { ServicesModule } from './modules/services/services.module';
     RolesModule,
     PermissionsModule,
     ArticleModule,
-    ArticleSectionsModule,
     LeadershipModule,
     ContactsModule,
     CareersModule,

@@ -30,10 +30,15 @@ export class LeadershipTranslationDto {
   @IsNotEmpty()
   position: string;
 
-  @ApiProperty({ required: false, description: 'Thông điệp / trích dẫn (dùng cho phần nổi bật)' })
+  @ApiProperty({ required: false, description: 'Thông điệp / mô tả dài (dùng cho phần nổi bật)' })
   @IsOptional()
   @IsString()
   message?: string;
+
+  @ApiProperty({ required: false, description: 'Câu trích dẫn ngắn hiển thị dưới profile (tối đa 500 ký tự)' })
+  @IsOptional()
+  @IsString()
+  quote?: string;
 }
 
 // ─── CRUD ─────────────────────────────────────────────────────────────────────
@@ -117,6 +122,7 @@ export class LeadershipTranslationResponseDto {
   @ApiProperty() name: string;
   @ApiProperty() position: string;
   @ApiProperty({ nullable: true }) message: string;
+  @ApiProperty({ nullable: true }) quote: string;
 }
 
 export class LeadershipResponseDto {

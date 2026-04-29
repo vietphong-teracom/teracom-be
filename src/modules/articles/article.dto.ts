@@ -267,6 +267,11 @@ export class CreateArticleCategoryDto {
   @IsString()
   icon?: string;
 
+  @ApiProperty({ required: false, description: 'URL ảnh banner hiển thị ở header trang category' })
+  @IsOptional()
+  @IsString()
+  banner?: string;
+
   @ApiProperty({ required: false, default: true })
   @IsOptional()
   @IsBoolean()
@@ -386,6 +391,7 @@ export class ArticleCategoryResponseDto {
   @ApiProperty() id: number;
   @ApiProperty() siteId: number;
   @ApiProperty({ nullable: true }) icon: string;
+  @ApiProperty({ nullable: true }) banner: string;
   @ApiProperty() isActive: boolean;
   @ApiProperty() order: number;
   @ApiProperty({ type: [ArticleCategoryTranslationResponseDto] }) translations: ArticleCategoryTranslationResponseDto[];
@@ -411,6 +417,9 @@ export class PublicArticleCategoryDto {
   @ApiProperty({ nullable: true }) slug: string;
   @ApiProperty({ nullable: true }) name: string;
   @ApiProperty({ nullable: true }) icon: string;
+  @ApiProperty({ nullable: true }) banner: string;
+  @ApiProperty({ nullable: true }) metaTitle: string;
+  @ApiProperty({ nullable: true }) metaDescription: string;
   @ApiProperty() order: number;
 }
 

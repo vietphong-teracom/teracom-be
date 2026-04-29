@@ -238,7 +238,7 @@ export class ArticleService extends BaseService {
       canonicalUrl: t?.canonicalUrl ?? null,
       categories: (article.categories ?? []).map((c) => {
         const ct = c.translations?.[0];
-        return { id: c.id, slug: ct?.slug ?? null, name: ct?.name ?? null, icon: c.icon ?? null, order: c.order };
+        return { id: c.id, slug: ct?.slug ?? null, name: ct?.name ?? null, icon: c.icon ?? null, banner: c.banner ?? null, metaTitle: ct?.metaTitle ?? null, metaDescription: ct?.metaDescription ?? null, order: c.order };
       }),
       tags: (article.tags ?? []).map((tag) => ({
         id: tag.id,
@@ -380,6 +380,9 @@ export class ArticleService extends BaseService {
         slug: t?.slug ?? null,
         name: t?.name ?? null,
         icon: c.icon ?? null,
+        banner: c.banner ?? null,
+        metaTitle: t?.metaTitle ?? null,
+        metaDescription: t?.metaDescription ?? null,
         order: c.order,
       };
     });
@@ -405,6 +408,9 @@ export class ArticleService extends BaseService {
       slug: t?.slug ?? null,
       name: t?.name ?? null,
       icon: category.icon ?? null,
+      banner: category.banner ?? null,
+      metaTitle: t?.metaTitle ?? null,
+      metaDescription: t?.metaDescription ?? null,
       order: category.order,
     };
   }
@@ -450,6 +456,7 @@ export class ArticleService extends BaseService {
       const category = qr.manager.create(ArticleCategory, {
         siteId,
         icon: dto.icon,
+        banner: dto.banner,
         isActive: dto.isActive ?? true,
         order: dto.order ?? 0,
       });
@@ -479,6 +486,7 @@ export class ArticleService extends BaseService {
 
     Object.assign(category, {
       icon: dto.icon !== undefined ? dto.icon : category.icon,
+      banner: dto.banner !== undefined ? dto.banner : category.banner,
       isActive: dto.isActive !== undefined ? dto.isActive : category.isActive,
       order: dto.order ?? category.order,
     });
