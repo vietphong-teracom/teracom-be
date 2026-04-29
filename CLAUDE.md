@@ -23,8 +23,10 @@ Backend API cho website giới thiệu công ty Teracom. Các domain chính:
 | `certifications` | Chứng chỉ quốc tế – ISO, ISTQB, PMP… (categories + i18n); `GET /public/certifications` kèm `section` |
 | `banners` | Banner trang chủ (i18n – title/subtitle qua `BannerTranslation`); public endpoint `GET /public/banners` |
 | `achievements` | Thành tựu / số liệu nổi bật (icon + i18n title/subtitle); public endpoint `GET /public/achievements` |
-| `page-sections` | Quản lý động tag/heading/image cho từng section (i18n); `findPublicByKeyOrNull(key, lang, siteId)` được inject vào articles, partners, certifications, leadership, contact — mỗi public endpoint trả thêm field `section`; public endpoints `GET /public/page-sections` và `GET /public/page-sections/:key` |
+| `page-sections` | Quản lý động tag/heading/image cho từng section (i18n); đổi tên route/tag thành **Home Sections** (admin `/home-sections`, public `/public/home-sections`); bảng DB: `home_sections` + `home_section_translations`; `findPublicByKeyOrNull(key, lang, siteId)` được inject vào partners, certifications, leadership, contact, products — mỗi public endpoint trả thêm field `section` |
 | `about-us` | Trang About Us – 3 section động: `who-we-are` (body + mission/vision trong `items[]`), `values` (danh sách giá trị), `corporate-locations` (stats); public endpoints `GET /public/about-us` và `GET /public/about-us/:key` |
+| `service-sections` | Section metadata riêng cho trang Services (tách khỏi `page-sections`, giống pattern `article-sections`); bảng `service_sections` + `service_section_translations`; section keys: `services-banner` (hero trang listing); public endpoints `GET /public/service-sections` (tất cả active) và `GET /public/service-sections/:key`; `findPublicByKeyOrNull()` được inject vào `PublicServicesController` |
+| `services` | Trang Dịch vụ — dynamic content per service; 4 bảng: `services`, `service_translations`, `service_blocks`, `service_block_translations`; mỗi service có nhiều **blocks** với JSONB `items[]`; block keys: `hero`, `overview` (dùng `body`), `features`, `process`, `why-us`, `technologies`; JSONB item types: `card`, `numbered`, `bullet`, `stat`; admin CRUD `/services` + `/services/:id/blocks`; public `GET /public/services` (kèm `section` từ service-sections key=`services-banner`) và `GET /public/services/:slug` (trả `blocks[]` đã flatten theo lang) |
 
 ## Commands
 
@@ -126,7 +128,7 @@ async findAll(filter: XxxFilterDto, siteId: number) {
 const entity = this.repo.create({ ...dto, siteId });
 ```
 
-**Login response** trả thêm `accessibleSites: [{id, name, slug}]` — frontend dùng để hiển thị site picker.
+**Login response** trả thêm `accessibleSites: [{id, name, slug}]` và `user.role: { id, name, displayName } | null` — mỗi user chỉ có 1 role (lấy `roles[0]`), frontend dùng `accessibleSites` để hiển thị site picker.
 
 ## Rules
 

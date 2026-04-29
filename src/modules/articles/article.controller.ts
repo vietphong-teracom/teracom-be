@@ -35,6 +35,7 @@ import {
   CreateArticleCategoryDto,
   CreateArticleDto,
   CreateArticleTagDto,
+  PublicArticleCategoryDto,
   PublicArticleDetailDto,
   PublicArticleFilterDto,
   PublicArticleItemDto,
@@ -270,6 +271,36 @@ export class ArticleTagController {
   ) {
     await this.service.softDeleteTag(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
+
+// ─── Public Category (website) ────────────────────────────────────────────────
+
+@Controller('public/article-categories')
+@ApiTags('Public Article Categories')
+export class PublicArticleCategoryController {
+  constructor(private readonly service: ArticleService) {}
+
+  @Get()
+  @Public()
+  @ApiOperation({ summary: 'Danh sách danh mục bài viết (dành cho website)' })
+  @ApiOkResponse({ description: 'Trả về array flat categories [{ id, slug, name, icon, order }]' })
+  async findAll(@Language() lang: string, @CurrentSite() siteId: number) {
+    const data = await this.service.findPublicCategories(lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Get(':slug')
+  @Public()
+  @ApiOperation({ summary: 'Chi tiết danh mục theo slug (dành cho website)' })
+  @ApiOkResponse({ type: SuccessOf(PublicArticleCategoryDto) })
+  async findBySlug(
+    @Param('slug') slug: string,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findPublicCategoryBySlug(slug, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 }
 

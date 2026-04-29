@@ -9,6 +9,7 @@ import {
   ArticleController,
   ArticleTagController,
   PublicArticleController,
+  PublicArticleCategoryController,
 } from './article.controller';
 
 @Module({
@@ -22,7 +23,7 @@ import {
       ArticleTag,
     ]),
   ],
-  controllers: [ArticleController, ArticleCategoryController, ArticleTagController, PublicArticleController],
+  controllers: [ArticleController, ArticleCategoryController, ArticleTagController, PublicArticleController, PublicArticleCategoryController],
   providers: [ArticleService],
   exports: [ArticleService],
 })

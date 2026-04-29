@@ -157,8 +157,9 @@ async findAll(@Query() filter, @Language() lang: string, @CurrentSite() siteId: 
 ```
 
 - `section` là `null` nếu chưa có data — FE tự xử lý
-- `image` trong section không phụ thuộc ngôn ngữ, lưu ở bảng `page_sections`
-- Các section key hiện có: `partners`, `certifications`, `leadership`, `contact`, `products`
+- `image` trong section không phụ thuộc ngôn ngữ, lưu ở bảng cha
+- Section key trong `page-sections` (home-sections): `partners`, `certifications`, `leadership`, `contact`, `products`
+- Module `services` dùng `ServiceSectionsService` thay vì `PageSectionsService` — inject `ServiceSectionsModule`, key = `services-banner`
 
 ## Pattern: Public flat response (articles)
 
@@ -224,6 +225,29 @@ products → product_sections → product_section_items
 **Gallery images**: lưu dạng JSONB array `images` ở bảng `product_sections` (không dùng item type `image`).
 
 **Grouping key**: `product_section_items.group_key` (varchar) + `product_section_item_translations.group_label` (i18n) — dùng cho `type='link'` trong solution section. `groupLinkItems()` ở service layer group và dedup label trước khi trả FE.
+
+## Pattern: Block-based dynamic content với JSONB items (services)
+
+Module `services` dùng mô hình hybrid — 2 cấp entity thay vì 3 cấp, items lưu trong JSONB trên translation:
+
+```
+services → service_blocks
+               ↓
+   service_block_translations (có cột `items` JSONB)
+```
+
+**Block keys**: `hero` | `overview` (có `body`) | `features` | `process` | `why-us` | `technologies`
+
+**JSONB item types** (`ServiceBlockItem` interface tại `services.interface.ts`):
+```typescript
+{ type: 'card' | 'numbered' | 'bullet' | 'stat'; icon?; heading?; description?; step?; value?; label? }
+```
+
+**Block `overview`** — dùng `body` (text) thay vì `items` để chứa đoạn mô tả dài.
+
+**Public transform**: service layer flatten translation (join theo lang) → trả `items` thẳng từ JSONB, không cần mapper phức tạp.
+
+**Section trang listing**: dùng `ServiceSectionsService` (module riêng `service-sections`), không phải `PageSectionsService`.
 
 ## Cron Service
 

@@ -27,6 +27,8 @@ import { BannersModule } from './modules/banners/banners.module';
 import { AchievementsModule } from './modules/achievements/achievements.module';
 import { PageSectionsModule } from './modules/page-sections/page-sections.module';
 import { AboutUsModule } from './modules/about-us/about-us.module';
+import { ServiceSectionsModule } from './modules/service-sections/service-sections.module';
+import { ServicesModule } from './modules/services/services.module';
 
 @Module({
   imports: [
@@ -51,6 +53,8 @@ import { AboutUsModule } from './modules/about-us/about-us.module';
     AchievementsModule,
     PageSectionsModule,
     AboutUsModule,
+    ServiceSectionsModule,
+    ServicesModule,
   ],
   controllers: [AppController],
   providers: [

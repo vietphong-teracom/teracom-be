@@ -410,6 +410,8 @@ export class PublicArticleCategoryDto {
   @ApiProperty() id: number;
   @ApiProperty({ nullable: true }) slug: string;
   @ApiProperty({ nullable: true }) name: string;
+  @ApiProperty({ nullable: true }) icon: string;
+  @ApiProperty() order: number;
 }
 
 export class PublicArticleTagDto {

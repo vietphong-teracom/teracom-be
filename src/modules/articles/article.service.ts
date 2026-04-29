@@ -25,6 +25,7 @@ import {
   PublicArticleFilterDto,
   PublicArticleItemDto,
   PublicArticleDetailDto,
+  PublicArticleCategoryDto,
 } from './article.dto';
 import { ArticleStatus } from './article.enum';
 
@@ -237,7 +238,7 @@ export class ArticleService extends BaseService {
       canonicalUrl: t?.canonicalUrl ?? null,
       categories: (article.categories ?? []).map((c) => {
         const ct = c.translations?.[0];
-        return { id: c.id, slug: ct?.slug ?? null, name: ct?.name ?? null };
+        return { id: c.id, slug: ct?.slug ?? null, name: ct?.name ?? null, icon: c.icon ?? null, order: c.order };
       }),
       tags: (article.tags ?? []).map((tag) => ({
         id: tag.id,
@@ -358,6 +359,54 @@ export class ArticleService extends BaseService {
   async findPublishedBySlugMapped(slug: string, lang: string, siteId: number): Promise<PublicArticleDetailDto> {
     const article = await this.findPublishedBySlug(slug, lang, siteId);
     return this.mapPublicArticleDetail(article);
+  }
+
+  // ─── Public Category ───────────────────────────────────────────────────────
+
+  async findPublicCategories(lang: string, siteId: number): Promise<PublicArticleCategoryDto[]> {
+    const categories = await this.categoryRepo
+      .createQueryBuilder('c')
+      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
+      .where('c.siteId = :siteId', { siteId })
+      .andWhere('c.isActive = true')
+      .andWhere('c.deletedAt IS NULL')
+      .orderBy('c.order', 'ASC')
+      .getMany();
+
+    return categories.map((c) => {
+      const t = c.translations?.[0];
+      return {
+        id: c.id,
+        slug: t?.slug ?? null,
+        name: t?.name ?? null,
+        icon: c.icon ?? null,
+        order: c.order,
+      };
+    });
+  }
+
+  async findPublicCategoryBySlug(slug: string, lang: string, siteId: number): Promise<PublicArticleCategoryDto> {
+    const category = await this.categoryRepo
+      .createQueryBuilder('c')
+      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
+      .innerJoin('c.translations', 'anyT', 'anyT.slug = :slug', { slug })
+      .where('c.siteId = :siteId', { siteId })
+      .andWhere('c.isActive = true')
+      .andWhere('c.deletedAt IS NULL')
+      .getOne();
+
+    if (!category) {
+      throw new NotFoundException(transMessage(lang, 'ARTICLE.CATEGORY_NOT_FOUND'));
+    }
+
+    const t = category.translations?.[0];
+    return {
+      id: category.id,
+      slug: t?.slug ?? null,
+      name: t?.name ?? null,
+      icon: category.icon ?? null,
+      order: category.order,
+    };
   }
 
   // ─── Category ──────────────────────────────────────────────────────────────

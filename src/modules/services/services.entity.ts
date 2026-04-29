@@ -1,0 +1,141 @@
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  Unique,
+} from 'typeorm';
+import { BaseEntity } from '../../base/base.entity';
+import { Site } from '../sites/sites.entity';
+import { ServiceStatus } from './services.enum';
+import { ServiceBlockItem } from './services.interface';
+
+@Entity('services')
+export class Service extends BaseEntity {
+  @PrimaryGeneratedColumn('increment')
+  id: number;
+
+  @Column({ name: 'site_id', type: 'int' })
+  siteId: number;
+
+  @ManyToOne(() => Site)
+  @JoinColumn({ name: 'site_id' })
+  site: Site;
+
+  @Column({ name: 'slug', type: 'varchar', length: 255 })
+  slug: string;
+
+  @Column({ name: 'thumbnail', type: 'varchar', length: 500, nullable: true })
+  thumbnail: string;
+
+  @Column({ name: 'icon', type: 'varchar', length: 500, nullable: true })
+  icon: string;
+
+  @Column({ name: 'order', type: 'int', default: 0 })
+  order: number;
+
+  @Column({
+    name: 'status',
+    type: 'enum',
+    enum: ServiceStatus,
+    default: ServiceStatus.DRAFT,
+  })
+  status: ServiceStatus;
+
+  @OneToMany(() => ServiceTranslation, (t) => t.service, { cascade: true })
+  translations: ServiceTranslation[];
+
+  @OneToMany(() => ServiceBlock, (b) => b.service, { cascade: true })
+  blocks: ServiceBlock[];
+}
+
+@Entity('service_translations')
+@Unique(['serviceId', 'lang'])
+export class ServiceTranslation {
+  @PrimaryGeneratedColumn('increment')
+  id: number;
+
+  @Column({ name: 'service_id', type: 'int' })
+  serviceId: number;
+
+  @ManyToOne(() => Service, (s) => s.translations, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'service_id' })
+  service: Service;
+
+  @Column({ name: 'lang', type: 'varchar', length: 5 })
+  lang: string;
+
+  @Column({ name: 'name', type: 'varchar', length: 255 })
+  name: string;
+
+  @Column({ name: 'short_description', type: 'varchar', length: 500, nullable: true })
+  shortDescription: string;
+
+  @Column({ name: 'meta_title', type: 'varchar', length: 70, nullable: true })
+  metaTitle: string;
+
+  @Column({ name: 'meta_description', type: 'varchar', length: 160, nullable: true })
+  metaDescription: string;
+}
+
+@Entity('service_blocks')
+export class ServiceBlock {
+  @PrimaryGeneratedColumn('increment')
+  id: number;
+
+  @Column({ name: 'service_id', type: 'int' })
+  serviceId: number;
+
+  @ManyToOne(() => Service, (s) => s.blocks, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'service_id' })
+  service: Service;
+
+  @Column({ name: 'block_key', type: 'varchar', length: 100 })
+  blockKey: string;
+
+  @Column({ name: 'order', type: 'int', default: 0 })
+  order: number;
+
+  @Column({ name: 'image', type: 'varchar', length: 500, nullable: true })
+  image: string;
+
+  @Column({ name: 'images', type: 'jsonb', nullable: true })
+  images: string[];
+
+  @OneToMany(() => ServiceBlockTranslation, (t) => t.block, { cascade: true })
+  translations: ServiceBlockTranslation[];
+}
+
+@Entity('service_block_translations')
+@Unique(['blockId', 'lang'])
+export class ServiceBlockTranslation {
+  @PrimaryGeneratedColumn('increment')
+  id: number;
+
+  @Column({ name: 'block_id', type: 'int' })
+  blockId: number;
+
+  @ManyToOne(() => ServiceBlock, (b) => b.translations, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'block_id' })
+  block: ServiceBlock;
+
+  @Column({ name: 'lang', type: 'varchar', length: 5 })
+  lang: string;
+
+  @Column({ name: 'tag', type: 'varchar', length: 100, nullable: true })
+  tag: string;
+
+  @Column({ name: 'heading', type: 'varchar', length: 255, nullable: true })
+  heading: string;
+
+  @Column({ name: 'subheading', type: 'varchar', length: 500, nullable: true })
+  subheading: string;
+
+  @Column({ name: 'body', type: 'text', nullable: true })
+  body: string;
+
+  @Column({ name: 'items', type: 'jsonb', nullable: true })
+  items: ServiceBlockItem[];
+}
