@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Career, CareerTranslation, JobApplication } from './careers.entity';
+import { Career, CareerBlock, CareerTranslation, JobApplication } from './careers.entity';
 import { CareerCategory, CareerCategoryTranslation } from './career-category.entity';
 import { CareersService } from './careers.service';
 import {
@@ -15,6 +15,7 @@ import { UploadsModule } from '../uploads/uploads.module';
     TypeOrmModule.forFeature([
       Career,
       CareerTranslation,
+      CareerBlock,
       CareerCategory,
       CareerCategoryTranslation,
       JobApplication,

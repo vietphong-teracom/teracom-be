@@ -18,3 +18,12 @@ export enum ApplicationStatus {
   ACCEPTED = 'accepted',
   REJECTED = 'rejected',
 }
+
+export enum CareerBlockType {
+  RICHTEXT = 'richtext',
+  IMAGE = 'image',
+  VIDEO = 'video',
+  QUOTE = 'quote',
+  DIVIDER = 'divider',
+}
+

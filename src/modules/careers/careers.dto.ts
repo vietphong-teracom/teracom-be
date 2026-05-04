@@ -13,7 +13,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PaginationDto } from '../../base/base.dto';
-import { ApplicationStatus, CareerStatus, JobType } from './careers.enum';
+import { ApplicationStatus, CareerBlockType, CareerStatus, JobType } from './careers.enum';
 
 // ─── Category ─────────────────────────────────────────────────────────────────
 
@@ -72,21 +72,6 @@ export class CareerTranslationDto {
   @IsString()
   location?: string;
 
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  description?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  requirements?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  benefits?: string;
-
   @ApiProperty({ required: false, maxLength: 70 })
   @IsOptional()
   @IsString()
@@ -103,6 +88,38 @@ export class CareerTranslationDto {
   @IsOptional()
   @IsString()
   metaKeywords?: string;
+}
+
+// ─── Career Block ─────────────────────────────────────────────────────────────
+
+export class CareerBlockDto {
+  @ApiProperty({ enum: CareerBlockType, example: CareerBlockType.RICHTEXT })
+  @IsEnum(CareerBlockType)
+  type: CareerBlockType;
+
+  @ApiProperty({ example: 'vi' })
+  @IsString()
+  @IsNotEmpty()
+  lang: string;
+
+  @ApiProperty({ example: 0 })
+  @IsInt()
+  @Min(0)
+  order: number;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  content?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  caption?: string;
+
+  @ApiProperty({ required: false, type: Object })
+  @IsOptional()
+  metadata?: Record<string, any>;
 }
 
 // ─── Career CRUD ──────────────────────────────────────────────────────────────
@@ -163,6 +180,12 @@ export class CreateCareerDto {
   @IsArray()
   @Type(() => CareerTranslationDto)
   translations: CareerTranslationDto[];
+
+  @ApiProperty({ type: [CareerBlockDto], required: false })
+  @IsOptional()
+  @IsArray()
+  @Type(() => CareerBlockDto)
+  blocks?: CareerBlockDto[];
 }
 
 export class UpdateCareerDto extends PartialType(CreateCareerDto) {}
@@ -322,12 +345,19 @@ export class CareerTranslationResponseDto {
   @ApiProperty() slug: string;
   @ApiProperty() title: string;
   @ApiProperty({ nullable: true }) location: string;
-  @ApiProperty({ nullable: true }) description: string;
-  @ApiProperty({ nullable: true }) requirements: string;
-  @ApiProperty({ nullable: true }) benefits: string;
   @ApiProperty({ nullable: true }) metaTitle: string;
   @ApiProperty({ nullable: true }) metaDescription: string;
   @ApiProperty({ nullable: true }) metaKeywords: string;
+}
+
+export class CareerBlockResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty({ enum: CareerBlockType }) type: CareerBlockType;
+  @ApiProperty() lang: string;
+  @ApiProperty() order: number;
+  @ApiProperty({ nullable: true }) content: string;
+  @ApiProperty({ nullable: true }) caption: string;
+  @ApiProperty({ nullable: true, type: Object }) metadata: Record<string, any>;
 }
 
 export class CareerResponseDto {
@@ -343,6 +373,7 @@ export class CareerResponseDto {
   @ApiProperty({ nullable: true }) deadline: Date;
   @ApiProperty() isFeatured: boolean;
   @ApiProperty({ type: [CareerTranslationResponseDto] }) translations: CareerTranslationResponseDto[];
+  @ApiProperty({ type: [CareerBlockResponseDto] }) blocks: CareerBlockResponseDto[];
   @ApiProperty() createdAt: Date;
   @ApiProperty() updatedAt: Date;
 }

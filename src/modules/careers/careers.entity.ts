@@ -8,7 +8,7 @@ import {
   Unique,
 } from 'typeorm';
 import { BaseEntity } from '../../base/base.entity';
-import { ApplicationStatus, CareerStatus, JobType } from './careers.enum';
+import { ApplicationStatus, CareerBlockType, CareerStatus, JobType } from './careers.enum';
 import { CareerCategory } from './career-category.entity';
 import { Site } from '../sites/sites.entity';
 
@@ -70,6 +70,9 @@ export class Career extends BaseEntity {
   @OneToMany(() => CareerTranslation, (t) => t.career, { cascade: true })
   translations: CareerTranslation[];
 
+  @OneToMany(() => CareerBlock, (b) => b.career, { cascade: true })
+  blocks: CareerBlock[];
+
   @OneToMany(() => JobApplication, (a) => a.career)
   applications: JobApplication[];
 }
@@ -101,15 +104,6 @@ export class CareerTranslation {
   @Column({ name: 'location', type: 'varchar', length: 255, nullable: true })
   location: string;
 
-  @Column({ name: 'description', type: 'text', nullable: true })
-  description: string;
-
-  @Column({ name: 'requirements', type: 'text', nullable: true })
-  requirements: string;
-
-  @Column({ name: 'benefits', type: 'text', nullable: true })
-  benefits: string;
-
   @Column({ name: 'meta_title', type: 'varchar', length: 70, nullable: true })
   metaTitle: string;
 
@@ -118,6 +112,40 @@ export class CareerTranslation {
 
   @Column({ name: 'meta_keywords', type: 'varchar', length: 500, nullable: true })
   metaKeywords: string;
+}
+
+// ─── Career Block ─────────────────────────────────────────────────────────────
+
+@Entity('career_blocks')
+@Unique(['careerId', 'lang', 'order'])
+export class CareerBlock {
+  @PrimaryGeneratedColumn('increment')
+  id: number;
+
+  @Column({ name: 'career_id', type: 'int' })
+  careerId: number;
+
+  @ManyToOne(() => Career, (c) => c.blocks, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'career_id' })
+  career: Career;
+
+  @Column({ name: 'lang', type: 'varchar', length: 5 })
+  lang: string;
+
+  @Column({ name: 'type', type: 'enum', enum: CareerBlockType, default: CareerBlockType.RICHTEXT })
+  type: CareerBlockType;
+
+  @Column({ name: 'order', type: 'int' })
+  order: number;
+
+  @Column({ name: 'content', type: 'text', nullable: true })
+  content: string;
+
+  @Column({ name: 'caption', type: 'varchar', length: 500, nullable: true })
+  caption: string;
+
+  @Column({ name: 'metadata', type: 'jsonb', nullable: true })
+  metadata: Record<string, any>;
 }
 
 // ─── Job Application ──────────────────────────────────────────────────────────

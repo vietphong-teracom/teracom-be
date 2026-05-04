@@ -8,7 +8,7 @@ import { Repository } from 'typeorm';
 import { BaseService } from '../../shared/base.service';
 import { PaginationResponseDto } from '../../base/base.dto';
 import { transMessage } from '../../shared/tran-message';
-import { Career, CareerTranslation, JobApplication } from './careers.entity';
+import { Career, CareerBlock, CareerTranslation, JobApplication } from './careers.entity';
 import { CareerCategory, CareerCategoryTranslation } from './career-category.entity';
 import {
   CareerFilterDto,
@@ -28,6 +28,8 @@ export class CareersService extends BaseService {
     private readonly careerRepo: Repository<Career>,
     @InjectRepository(CareerTranslation)
     private readonly translationRepo: Repository<CareerTranslation>,
+    @InjectRepository(CareerBlock)
+    private readonly blockRepo: Repository<CareerBlock>,
     @InjectRepository(CareerCategory)
     private readonly categoryRepo: Repository<CareerCategory>,
     @InjectRepository(CareerCategoryTranslation)
@@ -117,6 +119,7 @@ export class CareersService extends BaseService {
     const query = this.careerRepo
       .createQueryBuilder('c')
       .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('c.blocks', 'b', 'b.lang = :lang', { lang })
       .leftJoinAndSelect('c.category', 'cat')
       .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
       .where('c.siteId = :siteId', { siteId })
@@ -142,7 +145,8 @@ export class CareersService extends BaseService {
       .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 10))
       .take(filter.limit ?? 10)
       .orderBy('c.isFeatured', 'DESC')
-      .addOrderBy('c.createdAt', 'DESC');
+      .addOrderBy('c.createdAt', 'DESC')
+      .addOrderBy('b.order', 'ASC');
 
     const [data, total] = await query.getManyAndCount();
     return this.paginate(data, total, filter.page, filter.limit);
@@ -152,11 +156,13 @@ export class CareersService extends BaseService {
     const career = await this.careerRepo
       .createQueryBuilder('c')
       .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('c.blocks', 'b', 'b.lang = :lang', { lang })
       .leftJoinAndSelect('c.category', 'cat')
       .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
       .where('c.id = :id', { id })
       .andWhere('c.siteId = :siteId', { siteId })
       .andWhere('c.deleted_at IS NULL')
+      .orderBy('b.order', 'ASC')
       .getOne();
 
     if (!career) {
@@ -212,6 +218,13 @@ export class CareersService extends BaseService {
     );
     await this.translationRepo.save(translations);
 
+    if (dto.blocks?.length) {
+      const blocks = dto.blocks.map((b) =>
+        this.blockRepo.create({ ...b, careerId: saved.id }),
+      );
+      await this.blockRepo.save(blocks);
+    }
+
     return this.findOne(saved.id, lang, siteId);
   }
 
@@ -255,6 +268,16 @@ export class CareersService extends BaseService {
       isFeatured: dto.isFeatured ?? career.isFeatured,
     });
     await this.careerRepo.save(career);
+
+    if (dto.blocks !== undefined) {
+      await this.blockRepo.delete({ careerId: id });
+      if (dto.blocks.length) {
+        const blocks = dto.blocks.map((b) =>
+          this.blockRepo.create({ ...b, careerId: id }),
+        );
+        await this.blockRepo.save(blocks);
+      }
+    }
 
     return this.findOne(id, lang, siteId);
   }
