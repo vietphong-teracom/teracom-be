@@ -141,8 +141,8 @@ export class CareersService extends BaseService {
     query
       .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 10))
       .take(filter.limit ?? 10)
-      .orderBy('c.is_featured', 'DESC')
-      .addOrderBy('c.created_at', 'DESC');
+      .orderBy('c.isFeatured', 'DESC')
+      .addOrderBy('c.createdAt', 'DESC');
 
     const [data, total] = await query.getManyAndCount();
     return this.paginate(data, total, filter.page, filter.limit);
@@ -293,7 +293,7 @@ export class CareersService extends BaseService {
     query
       .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 10))
       .take(filter.limit ?? 10)
-      .orderBy('a.created_at', 'DESC');
+      .orderBy('a.createdAt', 'DESC');
 
     const [data, total] = await query.getManyAndCount();
     return this.paginate(data, total, filter.page, filter.limit);
