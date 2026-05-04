@@ -28,6 +28,7 @@ import {
   UserFilterDto,
   UserResponseDto,
 } from './users.dto';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { UsersService } from './users.service';
 
 @Controller('users')
@@ -37,6 +38,7 @@ export class UsersController {
   constructor(private readonly service: UsersService) {}
 
   @Get()
+  @RequirePermission('users:read')
   @ApiOkResponse({ type: PaginateOf(UserResponseDto) })
   async findAll(@Query() filter: UserFilterDto, @Language() lang: string) {
     const pagination = await this.service.findAll(filter);
@@ -44,6 +46,7 @@ export class UsersController {
   }
 
   @Get(':id')
+  @RequirePermission('users:read')
   @ApiOkResponse({ type: SuccessOf(UserResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -54,6 +57,7 @@ export class UsersController {
   }
 
   @Post()
+  @RequirePermission('users:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiCreatedResponse({ type: SuccessOf(UserResponseDto) })
   async create(@Body() body: CreateUserDto, @Language() lang: string) {
@@ -62,6 +66,7 @@ export class UsersController {
   }
 
   @Patch(':id')
+  @RequirePermission('users:update')
   @ApiOkResponse({ type: SuccessOf(UserResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -73,6 +78,7 @@ export class UsersController {
   }
 
   @Delete(':id')
+  @RequirePermission('users:delete')
   @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
@@ -83,6 +89,7 @@ export class UsersController {
   }
 
   @Post(':id/assign-roles')
+  @RequirePermission('users:update')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ type: SuccessOf(UserResponseDto) })
   async assignRoles(
@@ -95,6 +102,7 @@ export class UsersController {
   }
 
   @Delete(':id/remove-roles')
+  @RequirePermission('users:update')
   @ApiOkResponse({ type: SuccessOf(UserResponseDto) })
   async removeRoles(
     @Param('id', ParseIntPipe) id: number,

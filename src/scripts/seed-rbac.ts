@@ -19,17 +19,51 @@ dotenv.config();
 import { USERS_PERMISSIONS } from '../modules/users/users.permissions';
 import { ROLES_PERMISSIONS } from '../modules/roles/roles.permissions';
 import { PERMISSIONS_PERMISSIONS } from '../modules/permissions/permissions.permissions';
+import { ARTICLES_PERMISSIONS } from '../modules/articles/articles.permissions';
+import { ABOUT_US_PERMISSIONS } from '../modules/about-us/about-us.permissions';
+import { ACHIEVEMENTS_PERMISSIONS } from '../modules/achievements/achievements.permissions';
+import { BANNERS_PERMISSIONS } from '../modules/banners/banners.permissions';
+import { CAREERS_PERMISSIONS } from '../modules/careers/careers.permissions';
+import { CERTIFICATIONS_PERMISSIONS } from '../modules/certifications/certifications.permissions';
+import { CONTACTS_PERMISSIONS } from '../modules/contacts/contacts.permissions';
+import { LEADERSHIP_PERMISSIONS } from '../modules/leadership/leadership.permissions';
+import { PAGE_SECTIONS_PERMISSIONS } from '../modules/page-sections/page-sections.permissions';
+import { PARTNERS_PERMISSIONS } from '../modules/partners/partners.permissions';
+import { PRODUCTS_PERMISSIONS } from '../modules/products/products.permissions';
+import { SERVICE_SECTIONS_PERMISSIONS } from '../modules/service-sections/service-sections.permissions';
+import { SERVICES_PERMISSIONS } from '../modules/services/services.permissions';
+import { SITES_PERMISSIONS } from '../modules/sites/sites.permissions';
+import { UPLOADS_PERMISSIONS } from '../modules/uploads/uploads.permissions';
 
 // ---- All permissions aggregated ----
 const ALL_PERMISSIONS = [
   ...USERS_PERMISSIONS,
   ...ROLES_PERMISSIONS,
   ...PERMISSIONS_PERMISSIONS,
-  // Add new module permissions here as the project grows
+  ...ARTICLES_PERMISSIONS,
+  ...ABOUT_US_PERMISSIONS,
+  ...ACHIEVEMENTS_PERMISSIONS,
+  ...BANNERS_PERMISSIONS,
+  ...CAREERS_PERMISSIONS,
+  ...CERTIFICATIONS_PERMISSIONS,
+  ...CONTACTS_PERMISSIONS,
+  ...LEADERSHIP_PERMISSIONS,
+  ...PAGE_SECTIONS_PERMISSIONS,
+  ...PARTNERS_PERMISSIONS,
+  ...PRODUCTS_PERMISSIONS,
+  ...SERVICE_SECTIONS_PERMISSIONS,
+  ...SERVICES_PERMISSIONS,
+  ...SITES_PERMISSIONS,
+  ...UPLOADS_PERMISSIONS,
 ];
 
 // ---- Permissions excluded from the 'admin' role ----
-const ADMIN_EXCLUDED = new Set(['roles:delete', 'permissions:delete']);
+const ADMIN_EXCLUDED = new Set([
+  'roles:delete',
+  'permissions:delete',
+  'sites:delete',
+  'users:delete',
+]);
 
 async function seed() {
   const ds = new DataSource({

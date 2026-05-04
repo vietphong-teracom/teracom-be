@@ -31,6 +31,7 @@ import {
   SiteUserResponseDto,
   UpdateSiteDto,
 } from './sites.dto';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { UserResponseDto } from '../users/users.dto';
 
 @Controller('sites')
@@ -40,6 +41,7 @@ export class SitesController {
   constructor(private readonly service: SitesService) {}
 
   @Get()
+  @RequirePermission('sites:read')
   @ApiOperation({ summary: 'Danh sách sites' })
   @ApiOkResponse({ type: PaginateOf(SiteResponseDto) })
   async findAll(@Query() filter: SiteFilterDto, @Language() lang: string) {
@@ -48,6 +50,7 @@ export class SitesController {
   }
 
   @Get(':id')
+  @RequirePermission('sites:read')
   @ApiOperation({ summary: 'Lấy site theo ID' })
   @ApiOkResponse({ type: SuccessOf(SiteResponseDto) })
   async findOne(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
@@ -56,6 +59,7 @@ export class SitesController {
   }
 
   @Post()
+  @RequirePermission('sites:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo site mới' })
   @ApiCreatedResponse({ type: SuccessOf(SiteResponseDto) })
@@ -65,6 +69,7 @@ export class SitesController {
   }
 
   @Patch(':id')
+  @RequirePermission('sites:update')
   @ApiOperation({ summary: 'Cập nhật site' })
   @ApiOkResponse({ type: SuccessOf(SiteResponseDto) })
   async update(
@@ -77,6 +82,7 @@ export class SitesController {
   }
 
   @Delete(':id')
+  @RequirePermission('sites:delete')
   @ApiOperation({ summary: 'Xóa mềm site' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
@@ -87,6 +93,7 @@ export class SitesController {
   // ─── User management ───────────────────────────────────────────────────────
 
   @Get(':id/users')
+  @RequirePermission('sites:read')
   @ApiOperation({ summary: 'Danh sách users của site' })
   @ApiOkResponse({ type: SuccessOf(SiteUserResponseDto) })
   async findUsers(@Param('id', ParseIntPipe) id: number, @Language() lang: string) {
@@ -95,6 +102,7 @@ export class SitesController {
   }
 
   @Post(':id/users')
+  @RequirePermission('sites:update')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Thêm user vào site' })
   @ApiCreatedResponse({ type: SuccessOf(UserResponseDto) })
@@ -108,6 +116,7 @@ export class SitesController {
   }
 
   @Delete(':id/users/:userId')
+  @RequirePermission('sites:update')
   @ApiOperation({ summary: 'Xóa user khỏi site' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async removeUser(

@@ -18,6 +18,7 @@ import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { BannersService } from './banners.service';
 import {
   BannerFilterDto,
@@ -36,6 +37,7 @@ export class BannersController {
   constructor(private readonly service: BannersService) {}
 
   @Get()
+  @RequirePermission('banners:read')
   @ApiOperation({ summary: 'Danh sách banner (admin)' })
   @ApiOkResponse({ type: PaginateOf(BannerResponseDto) })
   async findAll(
@@ -48,6 +50,7 @@ export class BannersController {
   }
 
   @Get(':id')
+  @RequirePermission('banners:read')
   @ApiOperation({ summary: 'Chi tiết banner (admin)' })
   @ApiOkResponse({ type: SuccessOf(BannerResponseDto) })
   async findOne(
@@ -60,6 +63,7 @@ export class BannersController {
   }
 
   @Post()
+  @RequirePermission('banners:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Thêm banner mới' })
   @ApiCreatedResponse({ type: SuccessOf(BannerResponseDto) })
@@ -73,6 +77,7 @@ export class BannersController {
   }
 
   @Patch(':id')
+  @RequirePermission('banners:update')
   @ApiOperation({ summary: 'Cập nhật banner' })
   @ApiOkResponse({ type: SuccessOf(BannerResponseDto) })
   async update(
@@ -86,6 +91,7 @@ export class BannersController {
   }
 
   @Patch(':id/order')
+  @RequirePermission('banners:update')
   @ApiOperation({ summary: 'Cập nhật thứ tự hiển thị banner' })
   @ApiOkResponse({ type: SuccessOf(BannerResponseDto) })
   async updateOrder(
@@ -99,6 +105,7 @@ export class BannersController {
   }
 
   @Delete(':id')
+  @RequirePermission('banners:delete')
   @ApiOperation({ summary: 'Xóa mềm banner' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(

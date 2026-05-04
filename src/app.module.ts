@@ -7,6 +7,7 @@ import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
 import { AnyExceptionFilter } from './filters/any-exception.filter';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
+import { PermissionGuard } from './modules/auth/guards/permission.guard';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { RolesModule } from './modules/roles/roles.module';
@@ -68,6 +69,10 @@ import { ServicesModule } from './modules/services/services.module';
     {
       provide: APP_GUARD,
       useClass: SiteAccessGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: PermissionGuard,
     },
   ],
 })

@@ -17,6 +17,7 @@ import { Public } from '../../decorators/public.decorator';
 import { Language } from '../../decorators/language.decorator';
 import { buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { UploadsService } from './uploads.service';
 import {
   DeleteFileDto,
@@ -32,6 +33,7 @@ export class UploadsController {
   constructor(private readonly service: UploadsService) {}
 
   @Post('presign')
+  @RequirePermission('uploads:create')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Lấy presigned PUT URL để upload file lên MinIO',
@@ -51,6 +53,7 @@ export class UploadsController {
   }
 
   @Post('presign/download')
+  @RequirePermission('uploads:create')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Lấy presigned GET URL để xem/tải file (dùng cho file private)',
@@ -62,6 +65,7 @@ export class UploadsController {
   }
 
   @Delete()
+  @RequirePermission('uploads:delete')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Xóa file khỏi MinIO',

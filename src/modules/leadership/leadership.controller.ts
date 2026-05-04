@@ -24,6 +24,7 @@ import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { LeadershipService } from './leadership.service';
 import { PageSectionsService } from '../page-sections/page-sections.service';
 import {
@@ -43,6 +44,7 @@ export class LeadershipController {
   constructor(private readonly service: LeadershipService) {}
 
   @Get()
+  @RequirePermission('leadership:read')
   @ApiOperation({ summary: 'Danh sách ban lãnh đạo (admin)' })
   @ApiOkResponse({ type: PaginateOf(LeadershipResponseDto) })
   async findAll(
@@ -55,6 +57,7 @@ export class LeadershipController {
   }
 
   @Get(':id')
+  @RequirePermission('leadership:read')
   @ApiOperation({ summary: 'Chi tiết thành viên lãnh đạo (admin)' })
   @ApiOkResponse({ type: SuccessOf(LeadershipResponseDto) })
   async findOne(
@@ -67,6 +70,7 @@ export class LeadershipController {
   }
 
   @Post()
+  @RequirePermission('leadership:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Thêm thành viên ban lãnh đạo' })
   @ApiCreatedResponse({ type: SuccessOf(LeadershipResponseDto) })
@@ -80,6 +84,7 @@ export class LeadershipController {
   }
 
   @Patch(':id')
+  @RequirePermission('leadership:update')
   @ApiOperation({ summary: 'Cập nhật thông tin thành viên' })
   @ApiOkResponse({ type: SuccessOf(LeadershipResponseDto) })
   async update(
@@ -93,6 +98,7 @@ export class LeadershipController {
   }
 
   @Patch(':id/order')
+  @RequirePermission('leadership:update')
   @ApiOperation({ summary: 'Cập nhật thứ tự ưu tiên hiển thị' })
   @ApiOkResponse({ type: SuccessOf(LeadershipResponseDto) })
   async updateOrder(
@@ -106,6 +112,7 @@ export class LeadershipController {
   }
 
   @Delete(':id')
+  @RequirePermission('leadership:delete')
   @ApiOperation({ summary: 'Xóa mềm thành viên' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(

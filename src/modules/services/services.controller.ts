@@ -25,6 +25,7 @@ import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
 import { ServicesService } from './services.service';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { ServiceSectionsService } from '../service-sections/service-sections.service';
 import {
   CreateServiceBlockDto,
@@ -45,6 +46,7 @@ export class ServicesController {
   constructor(private readonly service: ServicesService) {}
 
   @Get()
+  @RequirePermission('services:read')
   @ApiOperation({ summary: 'Danh sách dịch vụ' })
   @ApiOkResponse({ type: PaginateOf(ServiceResponseDto) })
   async findAll(
@@ -57,6 +59,7 @@ export class ServicesController {
   }
 
   @Get(':id')
+  @RequirePermission('services:read')
   @ApiOperation({ summary: 'Chi tiết dịch vụ' })
   @ApiOkResponse({ type: SuccessOf(ServiceResponseDto) })
   async findOne(
@@ -69,6 +72,7 @@ export class ServicesController {
   }
 
   @Post()
+  @RequirePermission('services:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo dịch vụ mới' })
   @ApiCreatedResponse({ type: SuccessOf(ServiceResponseDto) })
@@ -82,6 +86,7 @@ export class ServicesController {
   }
 
   @Patch(':id')
+  @RequirePermission('services:update')
   @ApiOperation({ summary: 'Cập nhật dịch vụ' })
   @ApiOkResponse({ type: SuccessOf(ServiceResponseDto) })
   async update(
@@ -95,6 +100,7 @@ export class ServicesController {
   }
 
   @Delete(':id')
+  @RequirePermission('services:delete')
   @ApiOperation({ summary: 'Xóa mềm dịch vụ' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(
@@ -109,6 +115,7 @@ export class ServicesController {
   // ─── Blocks ─────────────────────────────────────────────────────────────────
 
   @Post(':id/blocks')
+  @RequirePermission('services:update')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Thêm block nội dung cho dịch vụ',
@@ -126,6 +133,7 @@ export class ServicesController {
   }
 
   @Patch(':id/blocks/:blockId')
+  @RequirePermission('services:update')
   @ApiOperation({ summary: 'Cập nhật block nội dung' })
   @ApiOkResponse({ type: SuccessOf(ServiceResponseDto) })
   async updateBlock(
@@ -140,6 +148,7 @@ export class ServicesController {
   }
 
   @Delete(':id/blocks/:blockId')
+  @RequirePermission('services:update')
   @ApiOperation({ summary: 'Xóa block nội dung' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async deleteBlock(

@@ -24,6 +24,7 @@ import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { AboutUsService } from './about-us.service';
 import {
   AboutSectionFilterDto,
@@ -41,6 +42,7 @@ export class AboutUsController {
   constructor(private readonly service: AboutUsService) {}
 
   @Get()
+  @RequirePermission('about-us:read')
   @ApiOperation({ summary: 'Danh sách sections trang About Us (admin)' })
   @ApiOkResponse({ type: PaginateOf(AboutSectionResponseDto) })
   async findAll(
@@ -53,6 +55,7 @@ export class AboutUsController {
   }
 
   @Get(':id')
+  @RequirePermission('about-us:read')
   @ApiOperation({ summary: 'Chi tiết section (admin) – kèm tất cả translations' })
   @ApiOkResponse({ type: SuccessOf(AboutSectionResponseDto) })
   async findOne(
@@ -65,6 +68,7 @@ export class AboutUsController {
   }
 
   @Post()
+  @RequirePermission('about-us:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo section mới' })
   @ApiCreatedResponse({ type: SuccessOf(AboutSectionResponseDto) })
@@ -78,6 +82,7 @@ export class AboutUsController {
   }
 
   @Patch(':id')
+  @RequirePermission('about-us:update')
   @ApiOperation({ summary: 'Cập nhật section' })
   @ApiOkResponse({ type: SuccessOf(AboutSectionResponseDto) })
   async update(
@@ -91,6 +96,7 @@ export class AboutUsController {
   }
 
   @Delete(':id')
+  @RequirePermission('about-us:delete')
   @ApiOperation({ summary: 'Xóa mềm section' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(

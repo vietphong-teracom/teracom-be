@@ -18,6 +18,7 @@ import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { PartnersService } from './partners.service';
 import { PageSectionsService } from '../page-sections/page-sections.service';
 import {
@@ -37,6 +38,7 @@ export class PartnersController {
   constructor(private readonly service: PartnersService) {}
 
   @Get()
+  @RequirePermission('partners:read')
   @ApiOperation({ summary: 'Danh sách đối tác (admin)' })
   @ApiOkResponse({ type: PaginateOf(PartnerResponseDto) })
   async findAll(
@@ -49,6 +51,7 @@ export class PartnersController {
   }
 
   @Get(':id')
+  @RequirePermission('partners:read')
   @ApiOperation({ summary: 'Chi tiết đối tác (admin)' })
   @ApiOkResponse({ type: SuccessOf(PartnerResponseDto) })
   async findOne(
@@ -61,6 +64,7 @@ export class PartnersController {
   }
 
   @Post()
+  @RequirePermission('partners:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Thêm đối tác mới' })
   @ApiCreatedResponse({ type: SuccessOf(PartnerResponseDto) })
@@ -74,6 +78,7 @@ export class PartnersController {
   }
 
   @Patch(':id')
+  @RequirePermission('partners:update')
   @ApiOperation({ summary: 'Cập nhật thông tin đối tác' })
   @ApiOkResponse({ type: SuccessOf(PartnerResponseDto) })
   async update(
@@ -87,6 +92,7 @@ export class PartnersController {
   }
 
   @Patch(':id/order')
+  @RequirePermission('partners:update')
   @ApiOperation({ summary: 'Cập nhật thứ tự hiển thị đối tác' })
   @ApiOkResponse({ type: SuccessOf(PartnerResponseDto) })
   async updateOrder(
@@ -100,6 +106,7 @@ export class PartnersController {
   }
 
   @Delete(':id')
+  @RequirePermission('partners:delete')
   @ApiOperation({ summary: 'Xóa mềm đối tác' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(

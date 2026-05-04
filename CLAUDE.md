@@ -39,6 +39,7 @@ npm run db:generate <PascalCaseName>   # tạo migration mới
 npm run db:migrate                     # chạy migration
 npm run db:revert                      # rollback migration gần nhất
 npm run db:show                        # xem trạng thái
+npm run db:seed                        # seed permissions, roles, admin user (idempotent)
 ```
 
 ## Architecture
@@ -52,7 +53,9 @@ NestJS + TypeORM + PostgreSQL (`125.212.225.148:5342`, DB `teracom`). i18n: `vi`
 - `src/database/` — `DatabaseModule` (@Global) + `TransactionService`
 - `src/modules/<feature>/` — feature modules (kebab-case, số nhiều)
 
-Global: `AnyExceptionFilter` (APP_FILTER), `JwtAuthGuard` (APP_GUARD), `SiteAccessGuard` (APP_GUARD), `LoggingInterceptor`, `ValidationPipe`.
+Global: `AnyExceptionFilter` (APP_FILTER), `JwtAuthGuard` (APP_GUARD), `SiteAccessGuard` (APP_GUARD), `PermissionGuard` (APP_GUARD), `LoggingInterceptor`, `ValidationPipe`.
+
+Guard execution order: `JwtAuthGuard` → `SiteAccessGuard` → `PermissionGuard`
 
 Swagger: `http://localhost:3000/docs`  
 Swagger JSON: `http://localhost:3000/docs-json`  
@@ -88,7 +91,7 @@ Mỗi module DTO file phải có `XxxResponseDto` class với đầy đủ `@Api
 ## CORS
 
 Được cấu hình tại `src/main.ts`. Mặc định cho phép:
-- `http://localhost:3000`, `http://localhost:3001`, `http://localhost:5173`, `http://localhost:5174`
+- `http://localhost:3000`, `http://localhost:3001`, `http://localhost:5173`, `http://localhost:5174`, `https://cms-new.teracom.vn`
 
 Để thêm origin khác, set biến môi trường:
 ```
@@ -129,6 +132,64 @@ const entity = this.repo.create({ ...dto, siteId });
 ```
 
 **Login response** trả thêm `accessibleSites: [{id, name, slug}]` và `user.role: { id, name, displayName } | null` — mỗi user chỉ có 1 role (lấy `roles[0]`), frontend dùng `accessibleSites` để hiển thị site picker.
+
+## RBAC (Role-Based Access Control)
+
+Hệ thống phân quyền đã hoàn thiện. **88 permissions** đã seed vào DB.
+
+### Cơ chế hoạt động
+
+```
+User (1 role) → Role (nhiều permissions) → PermissionGuard kiểm tra từng request
+```
+
+- `PermissionGuard` chạy sau `JwtAuthGuard`, đọc decorator `@RequirePermission` trên endpoint
+- Không có decorator → cho qua (public hoặc chưa restrict)
+- Super admin (role có permission `*`) → bypass tất cả
+- Redis cache 5 phút, fallback DB nếu Redis unavailable
+
+### Files quan trọng
+
+| File | Vai trò |
+|---|---|
+| `src/decorators/require-permission.decorator.ts` | `@RequirePermission('resource:action')`, `@RequireRoles('role')` |
+| `src/modules/auth/guards/permission.guard.ts` | Guard xử lý kiểm tra permission |
+| `src/modules/users/permission-checker.service.ts` | Load permission/role names của user từ DB |
+| `src/scripts/seed-rbac.ts` | Seed permissions + roles + admin user |
+
+### Pattern bắt buộc khi thêm admin endpoint mới
+
+```typescript
+import { RequirePermission } from '../../decorators/require-permission.decorator';
+
+@Get()
+@RequirePermission('resource:read')      // Khai báo permission cần có
+@ApiOkResponse({ ... })
+async findAll(...) {}
+
+// Public endpoint — KHÔNG gắn @RequirePermission:
+@Get()
+@Public()
+async findPublic(...) {}
+```
+
+### Thêm module mới vào RBAC
+
+1. Tạo `src/modules/<module>/<module>.permissions.ts` (theo pattern các file hiện có)
+2. Import vào `src/scripts/seed-rbac.ts`, thêm vào `ALL_PERMISSIONS`
+3. Gắn `@RequirePermission(...)` lên các admin endpoints
+4. Chạy `npm run db:seed`
+
+### Roles mặc định
+
+| Role | Permissions |
+|---|---|
+| `super_admin` | Tất cả (wildcard `*`) |
+| `admin` | Tất cả trừ `roles:delete`, `permissions:delete`, `sites:delete`, `users:delete` |
+
+### Permission resources hiện có (88 permissions)
+
+`users`, `roles`, `permissions`, `articles`, `article-categories`, `article-tags`, `about-us`, `achievements`, `banners`, `careers`, `career-categories`, `job-applications`, `certifications`, `certification-categories`, `contacts`, `home-sections`, `leadership`, `partners`, `products`, `service-sections`, `services`, `sites`, `uploads`
 
 ## Rules
 

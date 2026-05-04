@@ -77,6 +77,7 @@ export class FeatureController {
   constructor(private readonly service: FeatureService) {}
 
   @Get()
+  @RequirePermission('feature-name:read')   // BẮT BUỘC cho admin endpoints
   @ApiOperation({ summary: 'Danh sách ...' })
   @ApiOkResponse({ type: PaginateOf(FeatureResponseDto) })
   findAll(@Query() filter: FeatureFilterDto, @Language() lang: string, @CurrentSite() siteId: number) {
@@ -84,6 +85,7 @@ export class FeatureController {
   }
 
   @Post()
+  @RequirePermission('feature-name:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo mới ...' })
   @ApiCreatedResponse({ type: SuccessOf(FeatureResponseDto) })
@@ -92,6 +94,7 @@ export class FeatureController {
   }
 
   @Get(':id')
+  @RequirePermission('feature-name:read')
   @ApiOperation({ summary: 'Chi tiết ...' })
   @ApiOkResponse({ type: SuccessOf(FeatureResponseDto) })
   findOne(
@@ -103,6 +106,7 @@ export class FeatureController {
   }
 
   @Delete(':id')
+  @RequirePermission('feature-name:delete')
   @ApiOperation({ summary: 'Xóa ...' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   remove(@Param('id', ParseIntPipe) id: number, @Language() lang: string, @CurrentSite() siteId: number) {

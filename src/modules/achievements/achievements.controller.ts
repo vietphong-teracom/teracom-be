@@ -18,6 +18,7 @@ import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { AchievementsService } from './achievements.service';
 import {
   AchievementFilterDto,
@@ -36,6 +37,7 @@ export class AchievementsController {
   constructor(private readonly service: AchievementsService) {}
 
   @Get()
+  @RequirePermission('achievements:read')
   @ApiOperation({ summary: 'Danh sách thành tựu (admin)' })
   @ApiOkResponse({ type: PaginateOf(AchievementResponseDto) })
   async findAll(
@@ -48,6 +50,7 @@ export class AchievementsController {
   }
 
   @Get(':id')
+  @RequirePermission('achievements:read')
   @ApiOperation({ summary: 'Chi tiết thành tựu (admin)' })
   @ApiOkResponse({ type: SuccessOf(AchievementResponseDto) })
   async findOne(
@@ -60,6 +63,7 @@ export class AchievementsController {
   }
 
   @Post()
+  @RequirePermission('achievements:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Thêm thành tựu mới' })
   @ApiCreatedResponse({ type: SuccessOf(AchievementResponseDto) })
@@ -73,6 +77,7 @@ export class AchievementsController {
   }
 
   @Patch(':id')
+  @RequirePermission('achievements:update')
   @ApiOperation({ summary: 'Cập nhật thành tựu' })
   @ApiOkResponse({ type: SuccessOf(AchievementResponseDto) })
   async update(
@@ -86,6 +91,7 @@ export class AchievementsController {
   }
 
   @Patch(':id/order')
+  @RequirePermission('achievements:update')
   @ApiOperation({ summary: 'Cập nhật thứ tự ưu tiên hiển thị' })
   @ApiOkResponse({ type: SuccessOf(AchievementResponseDto) })
   async updateOrder(
@@ -99,6 +105,7 @@ export class AchievementsController {
   }
 
   @Delete(':id')
+  @RequirePermission('achievements:delete')
   @ApiOperation({ summary: 'Xóa mềm thành tựu' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(

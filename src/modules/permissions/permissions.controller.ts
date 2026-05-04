@@ -27,6 +27,7 @@ import {
   PermissionResponseDto,
   UpdatePermissionDto,
 } from './permissions.dto';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { PermissionsService } from './permissions.service';
 
 @Controller('permissions')
@@ -36,6 +37,7 @@ export class PermissionsController {
   constructor(private readonly service: PermissionsService) {}
 
   @Get()
+  @RequirePermission('permissions:read')
   @ApiOkResponse({ type: PaginateOf(PermissionResponseDto) })
   async findAll(
     @Query() filter: PermissionFilterDto,
@@ -46,6 +48,7 @@ export class PermissionsController {
   }
 
   @Get(':id')
+  @RequirePermission('permissions:read')
   @ApiOkResponse({ type: SuccessOf(PermissionResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -56,6 +59,7 @@ export class PermissionsController {
   }
 
   @Post()
+  @RequirePermission('permissions:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiCreatedResponse({ type: SuccessOf(PermissionResponseDto) })
   async create(@Body() body: CreatePermissionDto, @Language() lang: string) {
@@ -64,6 +68,7 @@ export class PermissionsController {
   }
 
   @Patch(':id')
+  @RequirePermission('permissions:update')
   @ApiOkResponse({ type: SuccessOf(PermissionResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -75,6 +80,7 @@ export class PermissionsController {
   }
 
   @Delete(':id')
+  @RequirePermission('permissions:delete')
   @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,

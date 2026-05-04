@@ -24,6 +24,7 @@ import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { PageSectionsService } from './page-sections.service';
 import {
   CreatePageSectionDto,
@@ -42,6 +43,7 @@ export class PageSectionsController {
   constructor(private readonly service: PageSectionsService) {}
 
   @Get()
+  @RequirePermission('home-sections:read')
   @ApiOperation({ summary: 'Danh sách page sections' })
   @ApiOkResponse({ type: PaginateOf(PageSectionResponseDto) })
   async findAll(
@@ -54,6 +56,7 @@ export class PageSectionsController {
   }
 
   @Get(':id')
+  @RequirePermission('home-sections:read')
   @ApiOperation({ summary: 'Lấy page section theo ID' })
   @ApiOkResponse({ type: SuccessOf(PageSectionResponseDto) })
   async findOne(
@@ -66,6 +69,7 @@ export class PageSectionsController {
   }
 
   @Post()
+  @RequirePermission('home-sections:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo page section mới' })
   @ApiCreatedResponse({ type: SuccessOf(PageSectionResponseDto) })
@@ -79,6 +83,7 @@ export class PageSectionsController {
   }
 
   @Patch(':id')
+  @RequirePermission('home-sections:update')
   @ApiOperation({ summary: 'Cập nhật page section' })
   @ApiOkResponse({ type: SuccessOf(PageSectionResponseDto) })
   async update(
@@ -92,6 +97,7 @@ export class PageSectionsController {
   }
 
   @Delete(':id')
+  @RequirePermission('home-sections:delete')
   @ApiOperation({ summary: 'Xóa mềm page section' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(

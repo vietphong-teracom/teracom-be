@@ -25,6 +25,7 @@ import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { ServiceSectionsService } from './service-sections.service';
 import {
   CreateServiceSectionDto,
@@ -40,6 +41,7 @@ export class ServiceSectionsController {
   constructor(private readonly service: ServiceSectionsService) {}
 
   @Get()
+  @RequirePermission('service-sections:read')
   @ApiOperation({ summary: 'Danh sách service sections' })
   @ApiOkResponse({ type: PaginateOf(ServiceSectionResponseDto) })
   async findAll(
@@ -52,6 +54,7 @@ export class ServiceSectionsController {
   }
 
   @Get(':id')
+  @RequirePermission('service-sections:read')
   @ApiOperation({ summary: 'Chi tiết service section' })
   @ApiOkResponse({ type: SuccessOf(ServiceSectionResponseDto) })
   async findOne(
@@ -64,6 +67,7 @@ export class ServiceSectionsController {
   }
 
   @Post()
+  @RequirePermission('service-sections:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Tạo service section mới',
@@ -80,6 +84,7 @@ export class ServiceSectionsController {
   }
 
   @Patch(':id')
+  @RequirePermission('service-sections:update')
   @ApiOperation({ summary: 'Cập nhật service section' })
   @ApiOkResponse({ type: SuccessOf(ServiceSectionResponseDto) })
   async update(
@@ -93,6 +98,7 @@ export class ServiceSectionsController {
   }
 
   @Delete(':id')
+  @RequirePermission('service-sections:delete')
   @ApiOperation({ summary: 'Xóa service section' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(

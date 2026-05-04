@@ -28,6 +28,7 @@ import {
   RoleResponseDto,
   UpdateRoleDto,
 } from './roles.dto';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { RolesService } from './roles.service';
 
 @Controller('roles')
@@ -37,6 +38,7 @@ export class RolesController {
   constructor(private readonly service: RolesService) {}
 
   @Get()
+  @RequirePermission('roles:read')
   @ApiOkResponse({ type: PaginateOf(RoleResponseDto) })
   async findAll(@Query() filter: RoleFilterDto, @Language() lang: string) {
     const pagination = await this.service.findAll(filter);
@@ -44,6 +46,7 @@ export class RolesController {
   }
 
   @Get(':id')
+  @RequirePermission('roles:read')
   @ApiOkResponse({ type: SuccessOf(RoleResponseDto) })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -54,6 +57,7 @@ export class RolesController {
   }
 
   @Post()
+  @RequirePermission('roles:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiCreatedResponse({ type: SuccessOf(RoleResponseDto) })
   async create(@Body() body: CreateRoleDto, @Language() lang: string) {
@@ -62,6 +66,7 @@ export class RolesController {
   }
 
   @Patch(':id')
+  @RequirePermission('roles:update')
   @ApiOkResponse({ type: SuccessOf(RoleResponseDto) })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -73,6 +78,7 @@ export class RolesController {
   }
 
   @Delete(':id')
+  @RequirePermission('roles:delete')
   @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
@@ -83,6 +89,7 @@ export class RolesController {
   }
 
   @Get(':id/permissions')
+  @RequirePermission('roles:read')
   @ApiOkResponse({ description: 'Danh sách permissions của role' })
   async getPermissions(
     @Param('id', ParseIntPipe) id: number,
@@ -93,6 +100,7 @@ export class RolesController {
   }
 
   @Post(':id/assign-permissions')
+  @RequirePermission('roles:update')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ type: SuccessOf(RoleResponseDto) })
   async assignPermissions(
@@ -105,6 +113,7 @@ export class RolesController {
   }
 
   @Delete(':id/remove-permissions')
+  @RequirePermission('roles:update')
   @ApiOkResponse({ type: SuccessOf(RoleResponseDto) })
   async removePermissions(
     @Param('id', ParseIntPipe) id: number,

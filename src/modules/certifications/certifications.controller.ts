@@ -37,6 +37,7 @@ import {
   UpdateCertificationDto,
 } from './certifications.dto';
 import { SuccessOf, PaginateOf } from '../../base/swagger.helper';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 
 // ─── Category ──────────────────────────────────────────────────────────────────
 
@@ -47,6 +48,7 @@ export class CertificationCategoryController {
   constructor(private readonly service: CertificationsService) {}
 
   @Get()
+  @RequirePermission('certification-categories:read')
   @ApiOperation({ summary: 'Danh sách danh mục chứng chỉ' })
   @ApiOkResponse({ type: PaginateOf(CertificationCategoryResponseDto) })
   async findAll(
@@ -59,6 +61,7 @@ export class CertificationCategoryController {
   }
 
   @Get(':id')
+  @RequirePermission('certification-categories:read')
   @ApiOperation({ summary: 'Lấy danh mục theo ID' })
   @ApiOkResponse({ type: SuccessOf(CertificationCategoryResponseDto) })
   async findOne(
@@ -71,6 +74,7 @@ export class CertificationCategoryController {
   }
 
   @Post()
+  @RequirePermission('certification-categories:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo danh mục mới' })
   @ApiCreatedResponse({ type: SuccessOf(CertificationCategoryResponseDto) })
@@ -84,6 +88,7 @@ export class CertificationCategoryController {
   }
 
   @Patch(':id')
+  @RequirePermission('certification-categories:update')
   @ApiOperation({ summary: 'Cập nhật danh mục' })
   @ApiOkResponse({ type: SuccessOf(CertificationCategoryResponseDto) })
   async update(
@@ -97,6 +102,7 @@ export class CertificationCategoryController {
   }
 
   @Delete(':id')
+  @RequirePermission('certification-categories:delete')
   @ApiOperation({ summary: 'Xóa mềm danh mục' })
   @ApiOkResponse({ description: 'Xóa danh mục thành công' })
   async remove(
@@ -118,6 +124,7 @@ export class CertificationsController {
   constructor(private readonly service: CertificationsService) {}
 
   @Get()
+  @RequirePermission('certifications:read')
   @ApiOperation({ summary: 'Danh sách chứng chỉ (có phân trang, lọc)' })
   @ApiOkResponse({ type: PaginateOf(CertificationResponseDto) })
   async findAll(
@@ -130,6 +137,7 @@ export class CertificationsController {
   }
 
   @Get(':id')
+  @RequirePermission('certifications:read')
   @ApiOperation({ summary: 'Lấy chứng chỉ theo ID' })
   @ApiOkResponse({ type: SuccessOf(CertificationResponseDto) })
   async findOne(
@@ -142,6 +150,7 @@ export class CertificationsController {
   }
 
   @Post()
+  @RequirePermission('certifications:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo chứng chỉ mới' })
   @ApiCreatedResponse({ type: SuccessOf(CertificationResponseDto) })
@@ -155,6 +164,7 @@ export class CertificationsController {
   }
 
   @Patch(':id')
+  @RequirePermission('certifications:update')
   @ApiOperation({ summary: 'Cập nhật chứng chỉ' })
   @ApiOkResponse({ type: SuccessOf(CertificationResponseDto) })
   async update(
@@ -168,6 +178,7 @@ export class CertificationsController {
   }
 
   @Delete(':id')
+  @RequirePermission('certifications:delete')
   @ApiOperation({ summary: 'Xóa mềm chứng chỉ' })
   @ApiOkResponse({ description: 'Xóa chứng chỉ thành công' })
   async remove(

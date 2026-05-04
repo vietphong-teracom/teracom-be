@@ -19,6 +19,7 @@ import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
 import { PageSectionsService } from '../page-sections/page-sections.service';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { ContactsService } from './contacts.service';
 import { ContactFilterDto, ContactResponseDto, CreateContactDto, UpdateContactDto } from './contacts.dto';
 
@@ -42,6 +43,7 @@ export class ContactsController {
   }
 
   @Get()
+  @RequirePermission('contacts:read')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Danh sách liên hệ (admin)' })
   @ApiOkResponse({ type: PaginateOf(ContactResponseDto) })
@@ -55,6 +57,7 @@ export class ContactsController {
   }
 
   @Get(':id')
+  @RequirePermission('contacts:read')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Chi tiết liên hệ (admin)' })
   @ApiOkResponse({ type: SuccessOf(ContactResponseDto) })
@@ -68,6 +71,7 @@ export class ContactsController {
   }
 
   @Patch(':id')
+  @RequirePermission('contacts:update')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Cập nhật liên hệ (admin)' })
   @ApiOkResponse({ type: SuccessOf(ContactResponseDto) })
@@ -82,6 +86,7 @@ export class ContactsController {
   }
 
   @Patch(':id/read')
+  @RequirePermission('contacts:update')
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Đánh dấu đã đọc (admin)' })
@@ -96,6 +101,7 @@ export class ContactsController {
   }
 
   @Delete(':id')
+  @RequirePermission('contacts:delete')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Xóa mềm liên hệ (admin)' })
   @ApiOkResponse({ description: 'Xóa thành công' })

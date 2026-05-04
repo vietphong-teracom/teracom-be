@@ -38,6 +38,7 @@ import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { SuccessOf, PaginateOf } from '../../base/swagger.helper';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { PageSectionsService } from '../page-sections/page-sections.service';
 
 // ─── CMS: Products ────────────────────────────────────────────────────────────
@@ -49,6 +50,7 @@ export class ProductController {
   constructor(private readonly service: ProductService) {}
 
   @Get()
+  @RequirePermission('products:read')
   @ApiOperation({ summary: 'Danh sách sản phẩm' })
   @ApiOkResponse({ type: PaginateOf(ProductResponseDto) })
   async findAll(
@@ -61,6 +63,7 @@ export class ProductController {
   }
 
   @Get(':id')
+  @RequirePermission('products:read')
   @ApiOperation({ summary: 'Chi tiết sản phẩm (kèm sections & items)' })
   @ApiOkResponse({ type: SuccessOf(ProductResponseDto) })
   async findOne(
@@ -73,6 +76,7 @@ export class ProductController {
   }
 
   @Post()
+  @RequirePermission('products:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo sản phẩm mới' })
   @ApiCreatedResponse({ type: SuccessOf(ProductResponseDto) })
@@ -86,6 +90,7 @@ export class ProductController {
   }
 
   @Patch(':id')
+  @RequirePermission('products:update')
   @ApiOperation({ summary: 'Cập nhật sản phẩm' })
   @ApiOkResponse({ type: SuccessOf(ProductResponseDto) })
   async update(
@@ -99,6 +104,7 @@ export class ProductController {
   }
 
   @Delete(':id')
+  @RequirePermission('products:delete')
   @ApiOperation({ summary: 'Xóa sản phẩm' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async remove(
@@ -113,6 +119,7 @@ export class ProductController {
   // ─── Sections ──────────────────────────────────────────────────────────────
 
   @Post(':id/sections')
+  @RequirePermission('products:update')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Thêm section vào sản phẩm' })
   @ApiCreatedResponse({ type: SuccessOf(ProductResponseDto) })
@@ -127,6 +134,7 @@ export class ProductController {
   }
 
   @Patch(':id/sections/:sectionId')
+  @RequirePermission('products:update')
   @ApiOperation({ summary: 'Cập nhật section' })
   @ApiOkResponse({ type: SuccessOf(ProductResponseDto) })
   async updateSection(
@@ -141,6 +149,7 @@ export class ProductController {
   }
 
   @Delete(':id/sections/:sectionId')
+  @RequirePermission('products:update')
   @ApiOperation({ summary: 'Xóa section' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async deleteSection(
@@ -156,6 +165,7 @@ export class ProductController {
   // ─── Items ─────────────────────────────────────────────────────────────────
 
   @Post(':id/sections/:sectionId/items')
+  @RequirePermission('products:update')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Thêm item vào section' })
   @ApiCreatedResponse({ type: SuccessOf(ProductResponseDto) })
@@ -171,6 +181,7 @@ export class ProductController {
   }
 
   @Patch(':id/sections/:sectionId/items/:itemId')
+  @RequirePermission('products:update')
   @ApiOperation({ summary: 'Cập nhật item' })
   @ApiOkResponse({ type: SuccessOf(ProductResponseDto) })
   async updateItem(
@@ -186,6 +197,7 @@ export class ProductController {
   }
 
   @Delete(':id/sections/:sectionId/items/:itemId')
+  @RequirePermission('products:update')
   @ApiOperation({ summary: 'Xóa item' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async deleteItem(

@@ -1,0 +1,68 @@
+import { PermissionAction, HttpMethod } from '../permissions/permissions.enum';
+
+export const CERTIFICATIONS_PERMISSIONS = [
+  {
+    name: 'certifications:read',
+    resource: 'certifications',
+    action: PermissionAction.READ,
+    httpMethod: HttpMethod.GET,
+    pathPattern: '/api/v1/certifications',
+    description: 'List and view certifications',
+  },
+  {
+    name: 'certifications:create',
+    resource: 'certifications',
+    action: PermissionAction.CREATE,
+    httpMethod: HttpMethod.POST,
+    pathPattern: '/api/v1/certifications',
+    description: 'Create certifications',
+  },
+  {
+    name: 'certifications:update',
+    resource: 'certifications',
+    action: PermissionAction.UPDATE,
+    httpMethod: HttpMethod.PATCH,
+    pathPattern: '/api/v1/certifications/:id',
+    description: 'Update certifications',
+  },
+  {
+    name: 'certifications:delete',
+    resource: 'certifications',
+    action: PermissionAction.DELETE,
+    httpMethod: HttpMethod.DELETE,
+    pathPattern: '/api/v1/certifications/:id',
+    description: 'Delete certifications',
+  },
+  {
+    name: 'certification-categories:read',
+    resource: 'certification-categories',
+    action: PermissionAction.READ,
+    httpMethod: HttpMethod.GET,
+    pathPattern: '/api/v1/certification-categories',
+    description: 'List and view certification categories',
+  },
+  {
+    name: 'certification-categories:create',
+    resource: 'certification-categories',
+    action: PermissionAction.CREATE,
+    httpMethod: HttpMethod.POST,
+    pathPattern: '/api/v1/certification-categories',
+    description: 'Create certification categories',
+  },
+  {
+    name: 'certification-categories:update',
+    resource: 'certification-categories',
+    action: PermissionAction.UPDATE,
+    httpMethod: HttpMethod.PATCH,
+    pathPattern: '/api/v1/certification-categories/:id',
+    description: 'Update certification categories',
+  },
+  {
+    name: 'certification-categories:delete',
+    resource: 'certification-categories',
+    action: PermissionAction.DELETE,
+    httpMethod: HttpMethod.DELETE,
+    pathPattern: '/api/v1/certification-categories/:id',
+    description: 'Delete certification categories',
+  },
+];

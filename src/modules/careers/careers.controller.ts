@@ -38,6 +38,7 @@ import {
   UpdateCareerDto,
   UpdateJobApplicationDto,
 } from './careers.dto';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { UploadsService } from '../uploads/uploads.service';
 import { SuccessOf, PaginateOf } from '../../base/swagger.helper';
 
@@ -61,6 +62,7 @@ export class CareerCategoryController {
   }
 
   @Get(':id')
+  @RequirePermission('career-categories:read')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Chi tiết danh mục' })
   @ApiOkResponse({ type: SuccessOf(CareerCategoryResponseDto) })
@@ -74,6 +76,7 @@ export class CareerCategoryController {
   }
 
   @Post()
+  @RequirePermission('career-categories:create')
   @ApiBearerAuth()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo danh mục tuyển dụng (admin)' })
@@ -88,6 +91,7 @@ export class CareerCategoryController {
   }
 
   @Patch(':id')
+  @RequirePermission('career-categories:update')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Cập nhật danh mục (admin)' })
   @ApiOkResponse({ type: SuccessOf(CareerCategoryResponseDto) })
@@ -102,6 +106,7 @@ export class CareerCategoryController {
   }
 
   @Delete(':id')
+  @RequirePermission('career-categories:delete')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Xóa mềm danh mục (admin)' })
   @ApiOkResponse({ description: 'Xóa danh mục thành công' })
@@ -149,6 +154,7 @@ export class CareersController {
   }
 
   @Get(':id')
+  @RequirePermission('careers:read')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Lấy vị trí tuyển dụng theo ID (admin)' })
   @ApiOkResponse({ type: SuccessOf(CareerResponseDto) })
@@ -162,6 +168,7 @@ export class CareersController {
   }
 
   @Post()
+  @RequirePermission('careers:create')
   @ApiBearerAuth()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo vị trí tuyển dụng (admin)' })
@@ -176,6 +183,7 @@ export class CareersController {
   }
 
   @Patch(':id')
+  @RequirePermission('careers:update')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Cập nhật vị trí tuyển dụng (admin)' })
   @ApiOkResponse({ type: SuccessOf(CareerResponseDto) })
@@ -190,6 +198,7 @@ export class CareersController {
   }
 
   @Delete(':id')
+  @RequirePermission('careers:delete')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Xóa mềm vị trí tuyển dụng (admin)' })
   @ApiOkResponse({ description: 'Xóa vị trí tuyển dụng thành công' })
@@ -252,6 +261,7 @@ export class JobApplicationController {
   }
 
   @Get()
+  @RequirePermission('job-applications:read')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Danh sách hồ sơ ứng tuyển (admin)' })
   @ApiOkResponse({ type: PaginateOf(JobApplicationResponseDto) })
@@ -265,6 +275,7 @@ export class JobApplicationController {
   }
 
   @Get(':id')
+  @RequirePermission('job-applications:read')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Chi tiết hồ sơ ứng tuyển (admin)' })
   @ApiOkResponse({ type: SuccessOf(JobApplicationResponseDto) })
@@ -278,6 +289,7 @@ export class JobApplicationController {
   }
 
   @Patch(':id')
+  @RequirePermission('job-applications:update')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Cập nhật trạng thái hồ sơ (admin)' })
   @ApiOkResponse({ type: SuccessOf(JobApplicationResponseDto) })
@@ -292,6 +304,7 @@ export class JobApplicationController {
   }
 
   @Delete(':id')
+  @RequirePermission('job-applications:delete')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Xóa mềm hồ sơ (admin)' })
   @ApiOkResponse({ description: 'Xóa hồ sơ ứng tuyển thành công' })

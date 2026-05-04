@@ -24,6 +24,7 @@ import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
+import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { ArticleService } from './article.service';
 import {
   ArticleCategoryFilterDto,
@@ -53,6 +54,7 @@ export class ArticleController {
   constructor(private readonly service: ArticleService) {}
 
   @Get()
+  @RequirePermission('articles:read')
   @ApiOperation({ summary: 'Danh sách bài viết (có phân trang, lọc)' })
   @ApiOkResponse({ type: PaginateOf(ArticleResponseDto) })
   async findAll(
@@ -65,6 +67,7 @@ export class ArticleController {
   }
 
   @Get('by-slug/:slug')
+  @RequirePermission('articles:read')
   @ApiOperation({ summary: 'Lấy bài viết theo slug (SEO URL)' })
   @ApiOkResponse({ type: SuccessOf(ArticleResponseDto) })
   async findBySlug(
@@ -78,6 +81,7 @@ export class ArticleController {
   }
 
   @Get(':id')
+  @RequirePermission('articles:read')
   @ApiOperation({ summary: 'Lấy bài viết theo ID' })
   @ApiOkResponse({ type: SuccessOf(ArticleResponseDto) })
   async findOne(
@@ -90,6 +94,7 @@ export class ArticleController {
   }
 
   @Post()
+  @RequirePermission('articles:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo bài viết mới' })
   @ApiCreatedResponse({ type: SuccessOf(ArticleResponseDto) })
@@ -103,6 +108,7 @@ export class ArticleController {
   }
 
   @Patch(':id')
+  @RequirePermission('articles:update')
   @ApiOperation({ summary: 'Cập nhật bài viết' })
   @ApiOkResponse({ type: SuccessOf(ArticleResponseDto) })
   async update(
@@ -116,6 +122,7 @@ export class ArticleController {
   }
 
   @Delete(':id')
+  @RequirePermission('articles:delete')
   @ApiOperation({ summary: 'Xóa mềm bài viết' })
   @ApiOkResponse({ description: 'Xóa bài viết thành công' })
   async remove(
@@ -163,6 +170,7 @@ export class ArticleCategoryController {
   }
 
   @Post()
+  @RequirePermission('article-categories:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo danh mục mới' })
   @ApiCreatedResponse({ type: SuccessOf(ArticleCategoryResponseDto) })
@@ -176,6 +184,7 @@ export class ArticleCategoryController {
   }
 
   @Patch(':id')
+  @RequirePermission('article-categories:update')
   @ApiOperation({ summary: 'Cập nhật danh mục' })
   @ApiOkResponse({ type: SuccessOf(ArticleCategoryResponseDto) })
   async update(
@@ -189,6 +198,7 @@ export class ArticleCategoryController {
   }
 
   @Delete(':id')
+  @RequirePermission('article-categories:delete')
   @ApiOperation({ summary: 'Xóa mềm danh mục' })
   @ApiOkResponse({ description: 'Xóa danh mục thành công' })
   async remove(
@@ -236,6 +246,7 @@ export class ArticleTagController {
   }
 
   @Post()
+  @RequirePermission('article-tags:create')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo thẻ mới' })
   @ApiCreatedResponse({ type: SuccessOf(ArticleTagResponseDto) })
@@ -249,6 +260,7 @@ export class ArticleTagController {
   }
 
   @Patch(':id')
+  @RequirePermission('article-tags:update')
   @ApiOperation({ summary: 'Cập nhật thẻ' })
   @ApiOkResponse({ type: SuccessOf(ArticleTagResponseDto) })
   async update(
@@ -262,6 +274,7 @@ export class ArticleTagController {
   }
 
   @Delete(':id')
+  @RequirePermission('article-tags:delete')
   @ApiOperation({ summary: 'Xóa mềm thẻ' })
   @ApiOkResponse({ description: 'Xóa thẻ thành công' })
   async remove(
