@@ -34,6 +34,7 @@ import { SERVICE_SECTIONS_PERMISSIONS } from '../modules/service-sections/servic
 import { SERVICES_PERMISSIONS } from '../modules/services/services.permissions';
 import { SITES_PERMISSIONS } from '../modules/sites/sites.permissions';
 import { UPLOADS_PERMISSIONS } from '../modules/uploads/uploads.permissions';
+import { COMPANY_PROFILES_PERMISSIONS } from '../modules/company-profiles/company-profiles.permissions';
 
 // ---- All permissions aggregated ----
 const ALL_PERMISSIONS = [
@@ -55,6 +56,7 @@ const ALL_PERMISSIONS = [
   ...SERVICES_PERMISSIONS,
   ...SITES_PERMISSIONS,
   ...UPLOADS_PERMISSIONS,
+  ...COMPANY_PROFILES_PERMISSIONS,
 ];
 
 // ---- Permissions excluded from the 'admin' role ----

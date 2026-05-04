@@ -16,6 +16,7 @@ import { ACHIEVEMENTS_MESSAGE } from './message/achievements.message';
 import { PAGE_SECTIONS_MESSAGE } from './message/page-sections.message';
 import { ABOUT_US_MESSAGE } from './message/about-us.message';
 import { SERVICE_SECTIONS_MESSAGE, SERVICES_MESSAGE } from './message/services.message';
+import { COMPANY_PROFILES_MESSAGE } from './message/company-profiles.message';
 
 export const MESSAGE_KEYS = {
   AUTH: AUTH_MESSAGE,
@@ -38,6 +39,7 @@ export const MESSAGE_KEYS = {
   ABOUT_US: ABOUT_US_MESSAGE,
   SERVICE_SECTIONS: SERVICE_SECTIONS_MESSAGE,
   SERVICES: SERVICES_MESSAGE,
+  COMPANY_PROFILES: COMPANY_PROFILES_MESSAGE,
 };
 
 export type MessageDomain = keyof typeof MESSAGE_KEYS;

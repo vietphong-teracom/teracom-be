@@ -26,6 +26,7 @@ Backend API cho website giới thiệu công ty Teracom. i18n: `vi` (mặc đị
 | `products` | Sản phẩm — section-based dynamic content; 6 bảng; section keys: `hero`, `intro`, `challenges`, `solution`, `value`; `solution` transform sang `{ bullets[], panel: { groups[] } }`; public `GET /public/products` và `GET /public/products/:slug` |
 | `service-sections` | Section metadata trang Services; key: `services-banner`; public `GET /public/service-sections` và `GET /public/service-sections/:key` |
 | `services` | Trang Dịch vụ — 4 bảng; blocks với JSONB `items[]`; block keys: `hero`, `overview`, `features`, `process`, `why-us`, `technologies`; public `GET /public/services` và `GET /public/services/:slug` |
+| `company-profiles` | File tải xuống (PDF) của công ty — **2 bảng**: `company_profiles`, `company_profile_translations`; `type` enum `company\|product\|technical\|other`; mỗi translation có `label` (tên nút) + `fileUrl` (URL PDF); luồng: upload PDF qua `/uploads/presign` → lưu URL vào translation; admin CRUD `/company-profiles`; public `GET /public/company-profiles?type=company&lang=vi` (chỉ active, sort theo `order`) |
 | `uploads` | Upload file lên MinIO (S3-compatible) |
 
 ## Commands
@@ -100,7 +101,7 @@ const entity = this.repo.create({ ...dto, siteId });
 
 ## RBAC
 
-**88 permissions** đã seed. Guard đọc `@RequirePermission('resource:action')` trên mỗi endpoint. Super admin (wildcard `*`) bypass tất cả. Redis cache 5 phút.
+**92 permissions** đã seed. Guard đọc `@RequirePermission('resource:action')` trên mỗi endpoint. Super admin (wildcard `*`) bypass tất cả. Redis cache 5 phút.
 
 ```typescript
 @Get()
@@ -119,7 +120,7 @@ async findPublic(...) {}
 | `super_admin` | Wildcard `*` |
 | `admin` | Tất cả trừ `roles:delete`, `permissions:delete`, `sites:delete`, `users:delete` |
 
-**Resources hiện có:** `users`, `roles`, `permissions`, `articles`, `article-categories`, `article-tags`, `about-us`, `achievements`, `banners`, `careers`, `career-categories`, `job-applications`, `certifications`, `certification-categories`, `contacts`, `home-sections`, `leadership`, `partners`, `products`, `service-sections`, `services`, `sites`, `uploads`
+**Resources hiện có:** `users`, `roles`, `permissions`, `articles`, `article-categories`, `article-tags`, `about-us`, `achievements`, `banners`, `careers`, `career-categories`, `job-applications`, `certifications`, `certification-categories`, `contacts`, `home-sections`, `leadership`, `partners`, `products`, `service-sections`, `services`, `sites`, `uploads`, `company-profiles`
 
 ## TypeORM Gotchas
 

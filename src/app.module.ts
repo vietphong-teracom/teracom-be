@@ -29,6 +29,7 @@ import { PageSectionsModule } from './modules/page-sections/page-sections.module
 import { AboutUsModule } from './modules/about-us/about-us.module';
 import { ServiceSectionsModule } from './modules/service-sections/service-sections.module';
 import { ServicesModule } from './modules/services/services.module';
+import { CompanyProfilesModule } from './modules/company-profiles/company-profiles.module';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { ServicesModule } from './modules/services/services.module';
     AboutUsModule,
     ServiceSectionsModule,
     ServicesModule,
+    CompanyProfilesModule,
   ],
   controllers: [AppController],
   providers: [
