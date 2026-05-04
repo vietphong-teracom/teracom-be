@@ -191,6 +191,34 @@ async findPublic(...) {}
 
 `users`, `roles`, `permissions`, `articles`, `article-categories`, `article-tags`, `about-us`, `achievements`, `banners`, `careers`, `career-categories`, `job-applications`, `certifications`, `certification-categories`, `contacts`, `home-sections`, `leadership`, `partners`, `products`, `service-sections`, `services`, `sites`, `uploads`
 
+## TypeORM Gotchas
+
+### orderBy phải dùng camelCase khi có leftJoinAndSelect + take/skip
+
+**Bắt buộc:** Khi `createQueryBuilder` có đồng thời `leftJoinAndSelect` **và** `take()`/`skip()`, ORDER BY phải dùng **TypeScript property name (camelCase)**, không phải DB column name (snake_case).
+
+TypeORM 0.3.x trigger một pagination subquery đặc biệt trong trường hợp này. Hàm nội bộ `createOrderByCombinedWithSelectExpression` dùng `findColumnWithPropertyPath()` để resolve column — hàm này tìm theo property name, không phải column name. Nếu ORDER BY dùng snake_case → `findColumnWithPropertyPath()` trả `undefined` → `undefined.databaseName` → **500 error**.
+
+```typescript
+// ❌ SAI — gây 500 khi có leftJoinAndSelect + take/skip
+query
+  .leftJoinAndSelect('c.category', 'cat')
+  .take(10).skip(0)
+  .orderBy('c.is_featured', 'DESC')   // snake_case → CRASH
+  .addOrderBy('c.created_at', 'DESC'); // snake_case → CRASH
+
+// ✅ ĐÚNG
+query
+  .leftJoinAndSelect('c.category', 'cat')
+  .take(10).skip(0)
+  .orderBy('c.isFeatured', 'DESC')    // camelCase → OK
+  .addOrderBy('c.createdAt', 'DESC'); // camelCase → OK
+```
+
+**Lưu ý:** Nếu query không có `leftJoinAndSelect` (không có join attributes), rule này không áp dụng — TypeORM dùng raw SQL ORDER BY và snake_case hoạt động bình thường. Nhưng để nhất quán, luôn dùng camelCase trong `orderBy()`.
+
+**File đã fix:** `src/modules/careers/careers.service.ts` — `findAll()` và `findAllApplications()`.
+
 ## Rules
 
 Toàn bộ coding rules, i18n, migration rules nằm trong `.claude/rules/`:

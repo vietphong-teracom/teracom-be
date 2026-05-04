@@ -66,6 +66,7 @@ export class FeatureService extends BaseService {
 - Extends `BaseService`, dùng `this.paginate()` cho danh sách phân trang
 - Throw `NotFoundException`, `BadRequestException` từ `@nestjs/common`
 - Dùng `transMessage(lang, 'DOMAIN.KEY')` cho message lỗi
+- **`orderBy()` phải dùng camelCase** khi query có `leftJoinAndSelect` + `take()`/`skip()`. Dùng snake_case → TypeORM pagination subquery fail với 500. Xem chi tiết trong `CLAUDE.md#typeorm-gotchas`.
 
 ## Controller
 
