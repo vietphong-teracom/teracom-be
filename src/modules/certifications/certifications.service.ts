@@ -169,9 +169,9 @@ export class CertificationsService extends BaseService {
   async findOne(id: number, lang: string, siteId: number): Promise<Certification> {
     const certification = await this.certificationRepo
       .createQueryBuilder('c')
-      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('c.translations', 't')
       .leftJoinAndSelect('c.category', 'cat')
-      .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
+      .leftJoinAndSelect('cat.translations', 'ct')
       .where('c.id = :id', { id })
       .andWhere('c.siteId = :siteId', { siteId })
       .getOne();

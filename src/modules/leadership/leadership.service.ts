@@ -57,7 +57,7 @@ export class LeadershipService extends BaseService {
   async findOne(id: number, lang: string, siteId: number): Promise<Leadership> {
     const member = await this.repo
       .createQueryBuilder('l')
-      .leftJoinAndSelect('l.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('l.translations', 't')
       .where('l.id = :id', { id })
       .andWhere('l.siteId = :siteId', { siteId })
       .getOne();

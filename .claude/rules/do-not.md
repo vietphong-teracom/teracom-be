@@ -6,6 +6,7 @@
 - **Không inject `Repository` trực tiếp từ module khác** — phải dùng service được export
 - **Không để entity tạo relation vòng tròn** — dùng `forwardRef()` khi thực sự cần
 - **Không để nhiều entity của cùng 1 domain ở các module khác nhau**
+- **Không filter `t.lang = :lang` trong `findOne` (admin detail)** — admin cần tất cả translations để edit đa ngôn ngữ; chỉ filter lang ở `findAll` (list) và public endpoints
 
 ## Database
 

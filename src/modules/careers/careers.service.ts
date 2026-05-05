@@ -155,10 +155,10 @@ export class CareersService extends BaseService {
   async findOne(id: number, lang: string, siteId: number): Promise<Career> {
     const career = await this.careerRepo
       .createQueryBuilder('c')
-      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
-      .leftJoinAndSelect('c.blocks', 'b', 'b.lang = :lang', { lang })
+      .leftJoinAndSelect('c.translations', 't')
+      .leftJoinAndSelect('c.blocks', 'b')
       .leftJoinAndSelect('c.category', 'cat')
-      .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
+      .leftJoinAndSelect('cat.translations', 'ct')
       .where('c.id = :id', { id })
       .andWhere('c.siteId = :siteId', { siteId })
       .andWhere('c.deleted_at IS NULL')

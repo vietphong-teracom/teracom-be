@@ -60,7 +60,7 @@ export class CompanyProfilesService extends BaseService {
   async findOne(id: number, lang: string, siteId: number): Promise<CompanyProfile> {
     const item = await this.repo
       .createQueryBuilder('p')
-      .leftJoinAndSelect('p.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('p.translations', 't')
       .where('p.id = :id', { id })
       .andWhere('p.siteId = :siteId', { siteId })
       .getOne();

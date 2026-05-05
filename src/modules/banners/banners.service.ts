@@ -50,7 +50,7 @@ export class BannersService extends BaseService {
   async findOne(id: number, lang: string, siteId: number): Promise<Banner> {
     const banner = await this.repo
       .createQueryBuilder('b')
-      .leftJoinAndSelect('b.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('b.translations', 't')
       .where('b.id = :id', { id })
       .andWhere('b.siteId = :siteId', { siteId })
       .getOne();

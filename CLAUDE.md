@@ -141,6 +141,33 @@ TypeORM 0.3.x dùng pagination subquery trong trường hợp này và resolve c
 
 Luôn dùng camelCase trong `orderBy()` để nhất quán.
 
+**Admin `findOne` phải trả TẤT CẢ translations — không được filter theo lang.**
+
+Admin detail endpoint (GET `/:id`) dùng để CMS edit dữ liệu đa ngôn ngữ. Nếu filter `t.lang = :lang` thì CMS chỉ thấy 1 ngôn ngữ, mất trắng nội dung các ngôn ngữ còn lại.
+
+```typescript
+// ❌ SAI — admin findOne bị mất translations của các lang khác
+async findOne(id, lang, siteId) {
+  return this.repo.createQueryBuilder('x')
+    .leftJoinAndSelect('x.translations', 't', 't.lang = :lang', { lang }) // SAI
+    .where('x.id = :id', { id })
+    .getOne();
+}
+
+// ✅ ĐÚNG — admin findOne trả đủ tất cả translations
+async findOne(id, lang, siteId) {
+  return this.repo.createQueryBuilder('x')
+    .leftJoinAndSelect('x.translations', 't') // không filter lang
+    .where('x.id = :id', { id })
+    .getOne();
+}
+```
+
+Quy tắc áp dụng nhất quán:
+- **Admin `findOne`**: KHÔNG filter lang trên join translations (kể cả category translations, blocks)
+- **Admin `findAll`**: CÓ filter lang — list chỉ cần hiển thị 1 ngôn ngữ
+- **Public endpoints**: CÓ filter lang — FE chỉ cần 1 ngôn ngữ
+
 ## Rules
 
 Chi tiết trong `.claude/rules/`:

@@ -53,7 +53,7 @@ export class AchievementsService extends BaseService {
   async findOne(id: number, lang: string, siteId: number): Promise<Achievement> {
     const item = await this.repo
       .createQueryBuilder('a')
-      .leftJoinAndSelect('a.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('a.translations', 't')
       .where('a.id = :id', { id })
       .andWhere('a.siteId = :siteId', { siteId })
       .getOne();
