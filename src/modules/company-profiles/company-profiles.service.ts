@@ -33,10 +33,10 @@ export class CompanyProfilesService extends BaseService {
     filter: CompanyProfileFilterDto,
     siteId: number,
   ): Promise<PaginationResponseDto<CompanyProfile>> {
-    const lang = filter.lang ?? 'vi';
+    const lang = filter.lang;
     const query = this.repo
       .createQueryBuilder('p')
-      .leftJoinAndSelect('p.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('p.translations', 't', lang ? 't.lang = :lang' : undefined, lang ? { lang } : undefined)
       .where('p.siteId = :siteId', { siteId });
 
     if (filter.type) {

@@ -31,10 +31,10 @@ export class LeadershipService extends BaseService {
   // ─── Admin ─────────────────────────────────────────────────────────────────
 
   async findAll(filter: LeadershipFilterDto, siteId: number): Promise<PaginationResponseDto<Leadership>> {
-    const lang = filter.lang ?? 'vi';
+    const lang = filter.lang;
     const query = this.repo
       .createQueryBuilder('l')
-      .leftJoinAndSelect('l.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('l.translations', 't', lang ? 't.lang = :lang' : undefined, lang ? { lang } : undefined)
       .where('l.siteId = :siteId', { siteId });
 
     if (filter.status) {

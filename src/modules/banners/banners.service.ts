@@ -27,10 +27,10 @@ export class BannersService extends BaseService {
   // ─── Admin ─────────────────────────────────────────────────────────────────
 
   async findAll(filter: BannerFilterDto, siteId: number): Promise<PaginationResponseDto<Banner>> {
-    const lang = filter.lang ?? 'vi';
+    const lang = filter.lang;
     const query = this.repo
       .createQueryBuilder('b')
-      .leftJoinAndSelect('b.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('b.translations', 't', lang ? 't.lang = :lang' : undefined, lang ? { lang } : undefined)
       .where('b.siteId = :siteId', { siteId });
 
     if (filter.status) {

@@ -38,10 +38,10 @@ export class ServicesService extends BaseService {
   // ─── Admin: Services ────────────────────────────────────────────────────────
 
   async findAll(filter: ServiceFilterDto, siteId: number): Promise<PaginationResponseDto<Service>> {
-    const lang = filter.lang ?? 'vi';
+    const lang = filter.lang;
     const qb = this.serviceRepo
       .createQueryBuilder('s')
-      .leftJoinAndSelect('s.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('s.translations', 't', lang ? 't.lang = :lang' : undefined, lang ? { lang } : undefined)
       .where('s.siteId = :siteId', { siteId })
       .andWhere('s.deletedAt IS NULL');
 

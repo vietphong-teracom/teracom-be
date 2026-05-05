@@ -31,10 +31,10 @@ export class BranchesService extends BaseService {
   // ─── Admin ─────────────────────────────────────────────────────────────────
 
   async findAll(filter: BranchFilterDto, siteId: number): Promise<PaginationResponseDto<Branch>> {
-    const lang = filter.lang ?? 'vi';
+    const lang = filter.lang;
     const query = this.repo
       .createQueryBuilder('b')
-      .leftJoinAndSelect('b.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('b.translations', 't', lang ? 't.lang = :lang' : undefined, lang ? { lang } : undefined)
       .where('b.siteId = :siteId', { siteId });
 
     if (filter.country) {

@@ -46,10 +46,10 @@ export class ProductService extends BaseService {
   // ─── Admin: Products ────────────────────────────────────────────────────────
 
   async findAll(filter: ProductFilterDto, siteId: number): Promise<PaginationResponseDto<Product>> {
-    const lang = filter.lang ?? 'vi';
+    const lang = filter.lang;
     const qb = this.productRepo
       .createQueryBuilder('p')
-      .leftJoinAndSelect('p.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('p.translations', 't', lang ? 't.lang = :lang' : undefined, lang ? { lang } : undefined)
       .where('p.siteId = :siteId', { siteId })
       .andWhere('p.deletedAt IS NULL');
 

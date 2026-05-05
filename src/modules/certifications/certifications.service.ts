@@ -41,10 +41,10 @@ export class CertificationsService extends BaseService {
     filter: CertificationCategoryFilterDto,
     siteId: number,
   ): Promise<PaginationResponseDto<CertificationCategory>> {
-    const lang = filter.lang ?? 'vi';
+    const lang = filter.lang;
     const query = this.categoryRepo
       .createQueryBuilder('c')
-      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('c.translations', 't', lang ? 't.lang = :lang' : undefined, lang ? { lang } : undefined)
       .where('c.siteId = :siteId', { siteId });
 
     if (filter.isActive !== undefined) {
@@ -138,12 +138,12 @@ export class CertificationsService extends BaseService {
     filter: CertificationFilterDto,
     siteId: number,
   ): Promise<PaginationResponseDto<Certification>> {
-    const lang = filter.lang ?? 'vi';
+    const lang = filter.lang;
     const query = this.certificationRepo
       .createQueryBuilder('c')
-      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('c.translations', 't', lang ? 't.lang = :lang' : undefined, lang ? { lang } : undefined)
       .leftJoinAndSelect('c.category', 'cat')
-      .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
+      .leftJoinAndSelect('cat.translations', 'ct', lang ? 'ct.lang = :lang' : undefined, lang ? { lang } : undefined)
       .where('c.siteId = :siteId', { siteId });
 
     if (filter.categoryId) {

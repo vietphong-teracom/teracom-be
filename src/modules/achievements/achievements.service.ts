@@ -30,10 +30,10 @@ export class AchievementsService extends BaseService {
   // ─── Admin ─────────────────────────────────────────────────────────────────
 
   async findAll(filter: AchievementFilterDto, siteId: number): Promise<PaginationResponseDto<Achievement>> {
-    const lang = filter.lang ?? 'vi';
+    const lang = filter.lang;
     const query = this.repo
       .createQueryBuilder('a')
-      .leftJoinAndSelect('a.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('a.translations', 't', lang ? 't.lang = :lang' : undefined, lang ? { lang } : undefined)
       .where('a.siteId = :siteId', { siteId });
 
     if (filter.isActive !== undefined) {

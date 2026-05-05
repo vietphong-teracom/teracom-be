@@ -26,10 +26,10 @@ export class PageSectionsService extends BaseService {
     filter: PageSectionFilterDto,
     siteId: number,
   ): Promise<PaginationResponseDto<PageSection>> {
-    const lang = filter.lang ?? 'vi';
+    const lang = filter.lang;
     const query = this.sectionRepo
       .createQueryBuilder('s')
-      .leftJoinAndSelect('s.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('s.translations', 't', lang ? 't.lang = :lang' : undefined, lang ? { lang } : undefined)
       .where('s.siteId = :siteId', { siteId });
 
     if (filter.isActive !== undefined) {

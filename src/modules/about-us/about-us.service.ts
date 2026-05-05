@@ -25,10 +25,10 @@ export class AboutUsService extends BaseService {
   // ─── Admin ─────────────────────────────────────────────────────────────────
 
   async findAll(filter: AboutSectionFilterDto, siteId: number): Promise<PaginationResponseDto<AboutSection>> {
-    const lang = filter.lang ?? 'vi';
+    const lang = filter.lang;
     const query = this.repo
       .createQueryBuilder('s')
-      .leftJoinAndSelect('s.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('s.translations', 't', lang ? 't.lang = :lang' : undefined, lang ? { lang } : undefined)
       .where('s.siteId = :siteId', { siteId });
 
     if (filter.isActive !== undefined) {

@@ -52,10 +52,10 @@ export class ArticleService extends BaseService {
   // ─── Article ───────────────────────────────────────────────────────────────
 
   async findAll(filter: ArticleFilterDto, siteId: number): Promise<PaginationResponseDto<Article>> {
-    const lang = filter.lang ?? 'vi';
+    const lang = filter.lang;
     const query = this.articleRepo
       .createQueryBuilder('a')
-      .leftJoinAndSelect('a.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('a.translations', 't', lang ? 't.lang = :lang' : undefined, lang ? { lang } : undefined)
       .where('a.siteId = :siteId', { siteId });
 
     if (filter.status) {
@@ -421,10 +421,10 @@ export class ArticleService extends BaseService {
     filter: ArticleCategoryFilterDto,
     siteId: number,
   ): Promise<PaginationResponseDto<ArticleCategory>> {
-    const lang = filter.lang ?? 'vi';
+    const lang = filter.lang;
     const query = this.categoryRepo
       .createQueryBuilder('c')
-      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('c.translations', 't', lang ? 't.lang = :lang' : undefined, lang ? { lang } : undefined)
       .where('c.siteId = :siteId', { siteId });
 
     if (filter.search) {
