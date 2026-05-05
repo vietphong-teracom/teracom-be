@@ -10,7 +10,9 @@ import {
   Patch,
   Post,
   Query,
+  Res,
 } from '@nestjs/common';
+import { Response } from 'express';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -144,5 +146,20 @@ export class PublicCompanyProfilesController {
   ) {
     const pagination = await this.service.findPublicList(filter, lang, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+  }
+
+  @Get('download')
+  @Public()
+  @ApiOperation({ summary: 'Tải xuống file PDF — redirect 302 đến fileUrl; filter ?type=company&lang=vi' })
+  @ApiOkResponse({ description: 'Redirect đến URL file PDF' })
+  async download(
+    @Query() filter: PublicCompanyProfileFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+    @Res() res: Response,
+  ) {
+    const resolvedLang = filter.lang ?? lang;
+    const fileUrl = await this.service.getDownloadUrl(filter.type, resolvedLang, siteId);
+    return res.redirect(302, fileUrl);
   }
 }

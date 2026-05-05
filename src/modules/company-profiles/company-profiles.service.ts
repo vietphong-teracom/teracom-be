@@ -155,6 +155,34 @@ export class CompanyProfilesService extends BaseService {
 
   // ─── Public (website) ──────────────────────────────────────────────────────
 
+  async getDownloadUrl(type: string | undefined, lang: string, siteId: number): Promise<string> {
+    const query = this.repo
+      .createQueryBuilder('p')
+      .leftJoinAndSelect('p.translations', 't', 't.lang = :lang', { lang })
+      .where('p.siteId = :siteId', { siteId })
+      .andWhere('p.isActive = true');
+
+    if (type) {
+      query.andWhere('p.type = :type', { type });
+    }
+
+    query.orderBy('p.order', 'ASC').addOrderBy('p.createdAt', 'ASC');
+
+    const item = await query.getOne();
+
+    if (!item) {
+      throw new NotFoundException(transMessage(lang, 'COMPANY_PROFILES.NOT_FOUND'));
+    }
+
+    const fileUrl = item.translations?.[0]?.fileUrl;
+    if (!fileUrl) {
+      throw new NotFoundException(transMessage(lang, 'COMPANY_PROFILES.FILE_NOT_FOUND'));
+    }
+
+    return fileUrl;
+  }
+
+
   async findPublicList(
     filter: PublicCompanyProfileFilterDto,
     lang: string,

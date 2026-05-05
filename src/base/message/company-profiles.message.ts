@@ -9,4 +9,9 @@ export const COMPANY_PROFILES_MESSAGE = {
     en: 'Duplicate language in translations.',
     ja: '翻訳に重複した言語があります。',
   },
+  FILE_NOT_FOUND: {
+    vi: 'File tải xuống chưa được cấu hình.',
+    en: 'Download file is not configured.',
+    ja: 'ダウンロードファイルが設定されていません。',
+  },
 };
