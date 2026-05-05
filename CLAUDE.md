@@ -22,11 +22,12 @@ Backend API cho website giới thiệu công ty Teracom. i18n: `vi` (mặc đị
 | `banners` | Banner trang chủ (i18n); `GET /public/banners` |
 | `achievements` | Thành tựu / số liệu (icon + i18n); `GET /public/achievements` |
 | `page-sections` | Section metadata động (tag/heading/image, i18n); route alias **Home Sections**: admin `/home-sections`, public `/public/home-sections`; DB: `home_sections` + `home_section_translations`; `findPublicByKeyOrNull(key, lang, siteId)` inject vào partners, certifications, leadership, contact, products |
-| `about-us` | Trang About Us — 3 section keys: `who-we-are`, `values`, `corporate-locations`; public `GET /public/about-us` và `GET /public/about-us/:key` |
+| `about-us` | Trang About Us — section keys: `who-we-are`, `values`, `corporate-locations`, `company-info` (thông tin tổng quan công ty: heading + body + images); `images` lưu dạng **JSONB `string[]`** trên bảng cha `about_sections` (thay `varchar` cũ — migration `AboutSectionImageToJsonb`); public `GET /public/about-us` và `GET /public/about-us/:key` |
 | `products` | Sản phẩm — section-based dynamic content; 6 bảng; section keys: `hero`, `intro`, `challenges`, `solution`, `value`; `solution` transform sang `{ bullets[], panel: { groups[] } }`; public `GET /public/products` và `GET /public/products/:slug` |
 | `service-sections` | Section metadata trang Services; key: `services-banner`; public `GET /public/service-sections` và `GET /public/service-sections/:key` |
 | `services` | Trang Dịch vụ — 4 bảng; blocks với JSONB `items[]`; block keys: `hero`, `overview`, `features`, `process`, `why-us`, `technologies`; public `GET /public/services` và `GET /public/services/:slug` |
 | `company-profiles` | File tải xuống (PDF) của công ty — **2 bảng**: `company_profiles`, `company_profile_translations`; `type` enum `company\|product\|technical\|other`; mỗi translation có `label` (tên nút) + `fileUrl` (URL PDF); luồng: upload PDF qua `/uploads/presign` → lưu URL vào translation; admin CRUD `/company-profiles`; public `GET /public/company-profiles?type=company&lang=vi` (chỉ active, sort theo `order`) |
+| `branches` | Các chi nhánh công ty — **2 bảng**: `branches`, `branch_translations`; `country` (varchar: `vi`, `ja`, ...) để group trên FE; `foundedAt` (varchar: `12/2019`), `employeeCount`; translation có `name`, `address`, `ceoName`, `businessAreas`, `subBranch`; admin CRUD `/branches`; public `GET /public/branches?lang=vi` trả **grouped by country** (`[{ country, branches[] }]`) |
 | `uploads` | Upload file lên MinIO (S3-compatible) |
 
 ## Commands
@@ -41,6 +42,8 @@ npm run db:migrate                     # chạy migration
 npm run db:revert                      # rollback migration gần nhất
 npm run db:show                        # xem trạng thái
 npm run db:seed                        # seed permissions, roles, admin user (idempotent)
+npm run db:seed:about-us               # seed khung dữ liệu trang About Us (4 sections, idempotent)
+npm run db:seed:news                   # seed bài viết mẫu
 ```
 
 ## Architecture
@@ -101,7 +104,7 @@ const entity = this.repo.create({ ...dto, siteId });
 
 ## RBAC
 
-**92 permissions** đã seed. Guard đọc `@RequirePermission('resource:action')` trên mỗi endpoint. Super admin (wildcard `*`) bypass tất cả. Redis cache 5 phút.
+**96 permissions** đã seed. Guard đọc `@RequirePermission('resource:action')` trên mỗi endpoint. Super admin (wildcard `*`) bypass tất cả. Redis cache 5 phút.
 
 ```typescript
 @Get()
@@ -120,7 +123,7 @@ async findPublic(...) {}
 | `super_admin` | Wildcard `*` |
 | `admin` | Tất cả trừ `roles:delete`, `permissions:delete`, `sites:delete`, `users:delete` |
 
-**Resources hiện có:** `users`, `roles`, `permissions`, `articles`, `article-categories`, `article-tags`, `about-us`, `achievements`, `banners`, `careers`, `career-categories`, `job-applications`, `certifications`, `certification-categories`, `contacts`, `home-sections`, `leadership`, `partners`, `products`, `service-sections`, `services`, `sites`, `uploads`, `company-profiles`
+**Resources hiện có:** `users`, `roles`, `permissions`, `articles`, `article-categories`, `article-tags`, `about-us`, `achievements`, `banners`, `careers`, `career-categories`, `job-applications`, `certifications`, `certification-categories`, `contacts`, `home-sections`, `leadership`, `partners`, `products`, `service-sections`, `services`, `sites`, `uploads`, `company-profiles`, `branches`
 
 ## TypeORM Gotchas
 

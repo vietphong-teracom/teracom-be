@@ -26,8 +26,8 @@ export class AboutSection extends BaseEntity {
   @Column({ name: 'section_key', type: 'varchar', length: 100 })
   sectionKey: string;
 
-  @Column({ name: 'image', type: 'varchar', length: 500, nullable: true })
-  image: string;
+  @Column({ name: 'images', type: 'jsonb', nullable: true })
+  images: string[];
 
   @Column({ name: 'order', type: 'int', default: 0 })
   order: number;

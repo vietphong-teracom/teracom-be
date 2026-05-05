@@ -58,10 +58,11 @@ export class CreateAboutSectionDto {
   @IsNotEmpty()
   sectionKey: string;
 
-  @ApiProperty({ required: false, example: 'https://cdn.teracom.vn/about/team.jpg' })
+  @ApiProperty({ required: false, type: [String], example: ['https://cdn.teracom.vn/about/img1.jpg'] })
   @IsOptional()
-  @IsString()
-  image?: string;
+  @IsArray()
+  @IsString({ each: true })
+  images?: string[];
 
   @ApiProperty({ required: false, default: 0 })
   @IsOptional()
@@ -99,7 +100,7 @@ export class AboutSectionResponseDto {
   @ApiProperty() id: number;
   @ApiProperty() siteId: number;
   @ApiProperty() sectionKey: string;
-  @ApiProperty({ nullable: true }) image: string;
+  @ApiProperty({ nullable: true, type: [String] }) images: string[];
   @ApiProperty() order: number;
   @ApiProperty() isActive: boolean;
   @ApiProperty({ type: [AboutSectionTranslationResponseDto] }) translations: AboutSectionTranslationResponseDto[];

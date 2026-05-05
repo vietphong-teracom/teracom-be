@@ -21,7 +21,8 @@
     "db:revert": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:revert -d src/config/database.config.ts",
     "db:show": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:show -d src/config/database.config.ts",
     "db:seed": "ts-node -r tsconfig-paths/register src/scripts/seed-rbac.ts",
-    "db:seed:news": "ts-node -r tsconfig-paths/register src/scripts/seed-news.ts"
+    "db:seed:news": "ts-node -r tsconfig-paths/register src/scripts/seed-news.ts",
+    "db:seed:about-us": "ts-node -r tsconfig-paths/register src/scripts/seed-about-us.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.0.0",
