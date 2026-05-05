@@ -158,8 +158,7 @@ export class BranchesService extends BaseService {
       .where('b.siteId = :siteId', { siteId })
       .andWhere('b.isActive = true')
       .andWhere('b.deletedAt IS NULL')
-      .orderBy('b.country', 'ASC')
-      .addOrderBy('b.order', 'ASC')
+      .orderBy('b.order', 'ASC')
       .addOrderBy('b.createdAt', 'ASC')
       .getMany();
 
