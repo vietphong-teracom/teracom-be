@@ -107,10 +107,47 @@ async findPublicList(filter: FilterDto, lang: string, siteId: number) {
 ```
 
 **Áp dụng nhất quán**:
-- **Mọi public service method** có join translation phải nhận `lang: string` là param tường minh
+- **Mọi public service method** có join translation phải nhận `lang: string` là param tường minh — kể cả wrapper method không trực tiếp join (vd: `findPublishedListMapped` gọi `findPublishedList` → cả hai đều phải có `lang`)
 - **Mọi controller** khi gọi public service method phải truyền `lang` từ `@Language()`
-- `filter.lang` (query param `?lang=`) vẫn được phép override header — dùng `lang = filter.lang ?? lang`
-- **Không dùng** `@Query('lang') lang = 'vi'` — phải dùng `@Language()` để đọc header, kết hợp với `filter.lang` nếu muốn hỗ trợ query param
+- `filter.lang` (query param `?lang=`) vẫn được phép override header — dùng `lang = filter.lang ?? lang` **ngay dòng đầu tiên** của method, trước khi dùng `lang` ở bất kỳ đâu
+- **Không dùng** `@Query('lang')` dưới bất kỳ hình thức nào — phải dùng `@Language()` để đọc header; nếu muốn hỗ trợ query param override thì đặt `lang` vào filter DTO
+- **Sau khi merge `lang = filter.lang ?? lang`, dùng `lang` cho TẤT CẢ join conditions** — không tạo thêm biến trung gian như `filterLang = filter.lang` rồi dùng conditional `filterLang ? ...`
+
+**Pattern đúng — public service với filter DTO có `lang`:**
+
+```typescript
+// ✅ ĐÚNG — merge ngay dòng đầu, dùng lang cho tất cả joins
+async findPublicList(filter: PublicFilterDto, lang: string, siteId: number) {
+  lang = filter.lang ?? lang;                          // merge TRƯỚC
+  qb.leftJoinAndSelect('x.translations', 't', 't.lang = :lang', { lang })  // dùng lang đã merge
+    .leftJoinAndSelect('x.category.translations', 'ct', 'ct.lang = :lang', { lang });
+}
+
+// ❌ SAI — biến filterLang tách riêng khiến join không filter khi chỉ gửi Accept-Language
+async findPublicList(filter: PublicFilterDto, lang: string, siteId: number) {
+  const filterLang = filter.lang;                      // chỉ có query param, không có header
+  lang = filter.lang ?? lang;
+  qb.leftJoinAndSelect('x.translations', 't',
+    filterLang ? 't.lang = :lang' : undefined,         // bỏ qua header khi FE không gửi ?lang=
+    filterLang ? { lang } : undefined,
+  );
+}
+```
+
+**Pattern đúng — wrapper method phải truyền `lang`:**
+
+```typescript
+// ✅ ĐÚNG — cả wrapper lẫn leaf đều có lang
+async findPublishedListMapped(filter: PublicFilterDto, lang: string, siteId: number) {
+  const raw = await this.findPublishedList(filter, lang, siteId);  // truyền lang
+  return { ...raw, data: raw.data.map(this.mapItem) };
+}
+
+// ❌ SAI — wrapper không nhận lang, leaf không thể dùng header
+async findPublishedListMapped(filter: PublicFilterDto, siteId: number) {
+  const raw = await this.findPublishedList(filter, siteId);  // mất lang
+}
+```
 
 ## Controller
 
