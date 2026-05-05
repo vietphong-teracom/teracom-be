@@ -190,6 +190,13 @@ export class CreateCareerDto {
 
 export class UpdateCareerDto extends PartialType(CreateCareerDto) {}
 
+export class CareerCategoryFilterDto {
+  @ApiProperty({ required: false, example: 'vi', description: 'vi | en | ja' })
+  @IsOptional()
+  @IsString()
+  lang?: string;
+}
+
 export class CareerFilterDto extends PaginationDto {
   @ApiProperty({ required: false })
   @IsOptional()

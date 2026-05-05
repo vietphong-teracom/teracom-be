@@ -27,6 +27,7 @@ import { CareersService } from './careers.service';
 import {
   CareerCategoryResponseDto,
   CareerFilterDto,
+  CareerCategoryFilterDto,
   CareerResponseDto,
   CreateCareerCategoryDto,
   CreateCareerDto,
@@ -54,13 +55,13 @@ export class CareerCategoryController {
   @ApiOperation({ summary: 'Danh sách danh mục tuyển dụng (public)' })
   @ApiOkResponse({ type: SuccessOf(CareerCategoryResponseDto) })
   async findAll(
-    @Query('lang') langQuery: string | undefined,
+    @Query() filter: CareerCategoryFilterDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const effectiveLang = langQuery ?? lang;
-    const data = await this.service.findAllCategories(effectiveLang, siteId);
-    return buildSuccess(transMessage(effectiveLang, 'COMMON.SUCCESS'), data);
+    lang = filter.lang ?? lang;
+    const data = await this.service.findAllCategories(lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 
   @Get(':id')

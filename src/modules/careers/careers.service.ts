@@ -115,14 +115,13 @@ export class CareersService extends BaseService {
   // ─── Career ────────────────────────────────────────────────────────────────
 
   async findAll(filter: CareerFilterDto, lang: string, siteId: number): Promise<PaginationResponseDto<Career>> {
-    const filterLang = filter.lang;
     lang = filter.lang ?? lang;
     const query = this.careerRepo
       .createQueryBuilder('c')
-      .leftJoinAndSelect('c.translations', 't', filterLang ? 't.lang = :lang' : undefined, filterLang ? { lang: filterLang } : undefined)
-      .leftJoinAndSelect('c.blocks', 'b', filterLang ? 'b.lang = :lang' : undefined, filterLang ? { lang: filterLang } : undefined)
+      .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('c.blocks', 'b', 'b.lang = :lang', { lang })
       .leftJoinAndSelect('c.category', 'cat')
-      .leftJoinAndSelect('cat.translations', 'ct', filterLang ? 'ct.lang = :lang' : undefined, filterLang ? { lang: filterLang } : undefined)
+      .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
       .where('c.siteId = :siteId', { siteId })
       .andWhere('c.deleted_at IS NULL');
 

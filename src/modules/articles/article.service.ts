@@ -267,9 +267,10 @@ export class ArticleService extends BaseService {
 
   async findPublishedList(
     filter: PublicArticleFilterDto,
+    lang: string,
     siteId: number,
   ): Promise<PaginationResponseDto<Article>> {
-    const lang = filter.lang ?? 'vi';
+    lang = filter.lang ?? lang;
     const query = this.articleRepo
       .createQueryBuilder('a')
       .leftJoinAndSelect('a.translations', 't', 't.lang = :lang', { lang })
@@ -345,9 +346,10 @@ export class ArticleService extends BaseService {
   // Public flat-mapped methods (dùng cho public endpoints)
   async findPublishedListMapped(
     filter: PublicArticleFilterDto,
+    lang: string,
     siteId: number,
   ): Promise<PaginationResponseDto<PublicArticleItemDto>> {
-    const raw = await this.findPublishedList(filter, siteId);
+    const raw = await this.findPublishedList(filter, lang, siteId);
     return { ...raw, data: raw.data.map((a) => this.mapPublicArticle(a)) };
   }
 

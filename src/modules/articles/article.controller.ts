@@ -333,7 +333,7 @@ export class PublicArticleController {
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const pagination = await this.service.findPublishedListMapped(filter, siteId);
+    const pagination = await this.service.findPublishedListMapped(filter, lang, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
