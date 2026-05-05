@@ -26,7 +26,7 @@ Backend API cho website giới thiệu công ty Teracom. i18n: `vi` (mặc đị
 | `products` | Sản phẩm — section-based dynamic content; 6 bảng; section keys: `hero`, `intro`, `challenges`, `solution`, `value`; `solution` transform sang `{ bullets[], panel: { groups[] } }`; public `GET /public/products` và `GET /public/products/:slug` |
 | `service-sections` | Section metadata trang Services; key: `services-banner`; public `GET /public/service-sections` và `GET /public/service-sections/:key` |
 | `services` | Trang Dịch vụ — 4 bảng; blocks với JSONB `items[]`; block keys: `hero`, `overview`, `features`, `process`, `why-us`, `technologies`; public `GET /public/services` và `GET /public/services/:slug` |
-| `company-profiles` | File tải xuống (PDF) của công ty — **2 bảng**: `company_profiles`, `company_profile_translations`; `type` enum `company\|product\|technical\|other`; mỗi translation có `label` (tên nút) + `fileUrl` (URL PDF); luồng: upload PDF qua `/uploads/presign` → lưu URL vào translation; admin CRUD `/company-profiles`; public `GET /public/company-profiles?type=company&lang=vi` (chỉ active, sort theo `order`) |
+| `company-profiles` | File tải xuống (PDF) của công ty — **2 bảng**: `company_profiles`, `company_profile_translations`; `type` enum `company\|product\|technical\|other`; mỗi translation có `label` (tên nút) + `fileUrl` (URL PDF); luồng: upload PDF qua `/uploads/presign` → lưu URL vào translation; admin CRUD `/company-profiles`; public `GET /public/company-profiles` (list, chỉ active, sort theo `order`); public `GET /public/company-profiles/download?type=company&lang=vi` → **redirect 302 đến fileUrl** của profile active đầu tiên khớp type+lang |
 | `branches` | Các chi nhánh công ty — **2 bảng**: `branches`, `branch_translations`; `country` (varchar: `vi`, `ja`, ...) để group trên FE; `foundedAt` (varchar: `12/2019`), `employeeCount`; translation có `name`, `address`, `ceoName`, `businessAreas`, `subBranch` (**JSONB `string[]`** — nhiều địa chỉ chi nhánh con); admin CRUD `/branches` (filter `?country=&isActive=&lang=`); **admin `findAll` không gửi `?lang=` → trả đủ tất cả translations**; PATCH `/:id/order`; public `GET /public/branches?lang=vi` trả **grouped by country, sort theo `order` ASC**: `[{ country, branches[] }]` |
 | `uploads` | Upload file lên MinIO (S3-compatible) |
 
@@ -43,7 +43,9 @@ npm run db:revert                      # rollback migration gần nhất
 npm run db:show                        # xem trạng thái
 npm run db:seed                        # seed permissions, roles, admin user (idempotent)
 npm run db:seed:about-us               # seed khung dữ liệu trang About Us (4 sections, idempotent)
+npm run db:seed:branches               # seed chi nhánh VN + JP (idempotent, upsert theo country)
 npm run db:seed:news                   # seed bài viết mẫu
+npm run db:patch:branches              # patch business_areas cho branch id=3,4 (fix data cũ bị cụt)
 ```
 
 ## Architecture
@@ -83,7 +85,7 @@ Mỗi module phải có `XxxResponseDto` với đầy đủ `@ApiProperty`.
 
 ## CORS
 
-Mặc định: `localhost:3000/3001/5173/5174`, `https://cms-new.teracom.vn`, `https://new.teracom.vn`.  
+Mặc định: `localhost:3000/3001/5173/5174`, `https://cms-new.teracom.vn`, `https://new.teracom.vn`, `https://new-dev.teracom.vn`.  
 Thêm origin: `CORS_ORIGINS=https://teracom.vn,https://cms.teracom.vn`  
 **Không dùng** `origin: '*'` với `credentials: true`.
 
@@ -165,8 +167,20 @@ async findOne(id, lang, siteId) {
 
 Quy tắc áp dụng nhất quán:
 - **Admin `findOne`**: KHÔNG filter lang trên join translations (kể cả category translations, blocks)
-- **Admin `findAll`**: CÓ filter lang — list chỉ cần hiển thị 1 ngôn ngữ
-- **Public endpoints**: CÓ filter lang — FE chỉ cần 1 ngôn ngữ
+- **Admin `findAll`**: filter lang **có điều kiện** — nếu `?lang=` được gửi lên thì filter, nếu không thì trả đủ tất cả translations
+
+```typescript
+// ✅ ĐÚNG — admin findAll: trả đủ tất cả khi không gửi ?lang=
+async findAll(filter: FilterDto, siteId: number) {
+  const lang = filter.lang; // undefined nếu không gửi
+  qb.leftJoinAndSelect('x.translations', 't',
+    lang ? 't.lang = :lang' : undefined,
+    lang ? { lang } : undefined,
+  );
+}
+```
+
+- **Public endpoints**: LUÔN filter lang — FE chỉ cần 1 ngôn ngữ (`lang = filter.lang ?? headerLang`)
 
 ## Rules
 

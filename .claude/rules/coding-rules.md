@@ -67,6 +67,18 @@ export class FeatureService extends BaseService {
 - Throw `NotFoundException`, `BadRequestException` từ `@nestjs/common`
 - Dùng `transMessage(lang, 'DOMAIN.KEY')` cho message lỗi
 - **`orderBy()` phải dùng camelCase** khi query có `leftJoinAndSelect` + `take()`/`skip()`. Dùng snake_case → TypeORM pagination subquery fail với 500. Xem chi tiết trong `CLAUDE.md#typeorm-gotchas`.
+- **Admin `findAll` join translations phải có điều kiện theo lang**: nếu `filter.lang` có giá trị → filter; nếu không → join không filter để trả đủ tất cả ngôn ngữ.
+
+```typescript
+// ✅ ĐÚNG — admin findAll: trả đủ tất cả khi không gửi ?lang=
+async findAll(filter: FilterDto, siteId: number) {
+  const lang = filter.lang; // undefined nếu FE không gửi ?lang=
+  qb.leftJoinAndSelect('x.translations', 't',
+    lang ? 't.lang = :lang' : undefined,
+    lang ? { lang } : undefined,
+  );
+}
+```
 
 ## Quy tắc bắt buộc: Truyền `lang` qua service (i18n)
 
