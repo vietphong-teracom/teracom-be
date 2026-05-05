@@ -7,6 +7,8 @@
 - **Không để entity tạo relation vòng tròn** — dùng `forwardRef()` khi thực sự cần
 - **Không để nhiều entity của cùng 1 domain ở các module khác nhau**
 - **Không filter `t.lang = :lang` trong `findOne` (admin detail)** — admin cần tất cả translations để edit đa ngôn ngữ; chỉ filter lang ở `findAll` (list) và public endpoints
+- **Không để service public method tự đọc `filter.lang ?? 'vi'` mà không nhận `lang` param** — controller phải truyền `lang` từ `@Language()` xuống; service nhận `lang: string` tường minh rồi dùng `lang = filter.lang ?? lang`. Thiếu bước này → `Accept-Language` header bị bỏ qua hoàn toàn
+- **Không dùng `@Query('lang') lang = 'vi'` trong public controller** — phải dùng `@Language() lang: string` để đọc header; nếu muốn hỗ trợ thêm query param override thì kết hợp `filter.lang ?? lang` trong service
 
 ## Database
 

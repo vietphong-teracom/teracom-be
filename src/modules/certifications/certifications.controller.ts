@@ -211,7 +211,7 @@ export class PublicCertificationsController {
     @CurrentSite() siteId: number,
   ) {
     const [data, section] = await Promise.all([
-      this.service.findPublicGroupedByCategory(filter, siteId),
+      this.service.findPublicGroupedByCategory(filter, lang, siteId),
       this.pageSectionsService.findPublicByKeyOrNull('certifications', lang, siteId),
     ]);
     return { ...buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data), section };

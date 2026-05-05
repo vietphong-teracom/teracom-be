@@ -282,8 +282,8 @@ export class ProductService extends BaseService {
 
   // ─── Public ─────────────────────────────────────────────────────────────────
 
-  async findPublicList(filter: PublicProductFilterDto, siteId: number): Promise<PaginationResponseDto<Product>> {
-    const lang = filter.lang ?? 'vi';
+  async findPublicList(filter: PublicProductFilterDto, lang: string, siteId: number): Promise<PaginationResponseDto<Product>> {
+    lang = filter.lang ?? lang;
     const qb = this.productRepo
       .createQueryBuilder('p')
       .leftJoinAndSelect('p.translations', 't', 't.lang = :lang', { lang })

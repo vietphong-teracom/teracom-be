@@ -145,7 +145,7 @@ export class PublicLeadershipController {
     @CurrentSite() siteId: number,
   ) {
     const [pagination, section] = await Promise.all([
-      this.service.findPublicList(filter, siteId),
+      this.service.findPublicList(filter, lang, siteId),
       this.pageSectionsService.findPublicByKeyOrNull('leadership', lang, siteId),
     ]);
     return { ...buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination), section };

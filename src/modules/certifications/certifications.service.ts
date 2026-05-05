@@ -254,9 +254,10 @@ export class CertificationsService extends BaseService {
 
   async findPublicGroupedByCategory(
     filter: PublicCertificationFilterDto,
+    lang: string,
     siteId: number,
   ): Promise<CertificationCategory[]> {
-    const lang = filter.lang ?? 'vi';
+    lang = filter.lang ?? lang;
     const query = this.categoryRepo
       .createQueryBuilder('c')
       .leftJoinAndSelect('c.translations', 'ct', 'ct.lang = :lang', { lang })

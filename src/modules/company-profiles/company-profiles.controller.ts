@@ -142,7 +142,7 @@ export class PublicCompanyProfilesController {
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const pagination = await this.service.findPublicList(filter, siteId);
+    const pagination = await this.service.findPublicList(filter, lang, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 }

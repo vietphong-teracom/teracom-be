@@ -132,8 +132,8 @@ export class AchievementsService extends BaseService {
 
   // ─── Public (website) ──────────────────────────────────────────────────────
 
-  async findPublicList(filter: PublicAchievementFilterDto, siteId: number): Promise<PaginationResponseDto<Achievement>> {
-    const lang = filter.lang ?? 'vi';
+  async findPublicList(filter: PublicAchievementFilterDto, lang: string, siteId: number): Promise<PaginationResponseDto<Achievement>> {
+    lang = filter.lang ?? lang;
     const query = this.repo
       .createQueryBuilder('a')
       .leftJoinAndSelect('a.translations', 't', 't.lang = :lang', { lang })

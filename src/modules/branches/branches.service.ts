@@ -149,8 +149,8 @@ export class BranchesService extends BaseService {
    * Trả danh sách chi nhánh group theo country.
    * FE dùng để render "Chi nhánh tại Việt Nam", "Chi nhánh tại Nhật Bản", ...
    */
-  async findPublicGrouped(filter: PublicBranchFilterDto, siteId: number): Promise<PublicBranchGroupDto[]> {
-    const lang = filter.lang ?? 'vi';
+  async findPublicGrouped(filter: PublicBranchFilterDto, lang: string, siteId: number): Promise<PublicBranchGroupDto[]> {
+    lang = filter.lang ?? lang;
 
     const branches = await this.repo
       .createQueryBuilder('b')

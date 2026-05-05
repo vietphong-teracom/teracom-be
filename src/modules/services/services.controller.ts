@@ -182,7 +182,7 @@ export class PublicServicesController {
     @CurrentSite() siteId: number,
   ) {
     const [pagination, section] = await Promise.all([
-      this.service.findPublicList(filter, siteId),
+      this.service.findPublicList(filter, lang, siteId),
       this.serviceSectionsService.findPublicByKeyOrNull('services-banner', lang, siteId),
     ]);
     return { ...buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination), section };

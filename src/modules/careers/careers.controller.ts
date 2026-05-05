@@ -54,11 +54,13 @@ export class CareerCategoryController {
   @ApiOperation({ summary: 'Danh sách danh mục tuyển dụng (public)' })
   @ApiOkResponse({ type: SuccessOf(CareerCategoryResponseDto) })
   async findAll(
-    @Query('lang') lang = 'vi',
+    @Query('lang') langQuery: string | undefined,
+    @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findAllCategories(lang, siteId);
-    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+    const effectiveLang = langQuery ?? lang;
+    const data = await this.service.findAllCategories(effectiveLang, siteId);
+    return buildSuccess(transMessage(effectiveLang, 'COMMON.SUCCESS'), data);
   }
 
   @Get(':id')
@@ -136,7 +138,7 @@ export class CareersController {
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const pagination = await this.service.findAll(filter, siteId);
+    const pagination = await this.service.findAll(filter, lang, siteId);
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 

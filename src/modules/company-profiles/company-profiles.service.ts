@@ -157,9 +157,10 @@ export class CompanyProfilesService extends BaseService {
 
   async findPublicList(
     filter: PublicCompanyProfileFilterDto,
+    lang: string,
     siteId: number,
   ): Promise<PaginationResponseDto<CompanyProfile>> {
-    const lang = filter.lang ?? 'vi';
+    lang = filter.lang ?? lang;
     const query = this.repo
       .createQueryBuilder('p')
       .leftJoinAndSelect('p.translations', 't', 't.lang = :lang', { lang })

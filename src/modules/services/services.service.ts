@@ -204,8 +204,8 @@ export class ServicesService extends BaseService {
 
   // ─── Public ─────────────────────────────────────────────────────────────────
 
-  async findPublicList(filter: PublicServiceFilterDto, siteId: number): Promise<PaginationResponseDto<any>> {
-    const lang = filter.lang ?? 'vi';
+  async findPublicList(filter: PublicServiceFilterDto, lang: string, siteId: number): Promise<PaginationResponseDto<any>> {
+    lang = filter.lang ?? lang;
     const qb = this.serviceRepo
       .createQueryBuilder('s')
       .leftJoinAndSelect('s.translations', 't', 't.lang = :lang', { lang })

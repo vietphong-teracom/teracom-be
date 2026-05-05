@@ -139,8 +139,8 @@ export class LeadershipService extends BaseService {
 
   // ─── Public (website) ──────────────────────────────────────────────────────
 
-  async findPublicList(filter: PublicLeadershipFilterDto, siteId: number): Promise<PaginationResponseDto<Leadership>> {
-    const lang = filter.lang ?? 'vi';
+  async findPublicList(filter: PublicLeadershipFilterDto, lang: string, siteId: number): Promise<PaginationResponseDto<Leadership>> {
+    lang = filter.lang ?? lang;
     const query = this.repo
       .createQueryBuilder('l')
       .leftJoinAndSelect('l.translations', 't', 't.lang = :lang', { lang })

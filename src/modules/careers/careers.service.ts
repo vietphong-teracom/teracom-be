@@ -114,8 +114,8 @@ export class CareersService extends BaseService {
 
   // ─── Career ────────────────────────────────────────────────────────────────
 
-  async findAll(filter: CareerFilterDto, siteId: number): Promise<PaginationResponseDto<Career>> {
-    const lang = filter.lang ?? 'vi';
+  async findAll(filter: CareerFilterDto, lang: string, siteId: number): Promise<PaginationResponseDto<Career>> {
+    lang = filter.lang ?? lang;
     const query = this.careerRepo
       .createQueryBuilder('c')
       .leftJoinAndSelect('c.translations', 't', 't.lang = :lang', { lang })

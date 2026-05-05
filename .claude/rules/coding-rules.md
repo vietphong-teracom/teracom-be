@@ -68,6 +68,38 @@ export class FeatureService extends BaseService {
 - Dùng `transMessage(lang, 'DOMAIN.KEY')` cho message lỗi
 - **`orderBy()` phải dùng camelCase** khi query có `leftJoinAndSelect` + `take()`/`skip()`. Dùng snake_case → TypeORM pagination subquery fail với 500. Xem chi tiết trong `CLAUDE.md#typeorm-gotchas`.
 
+## Quy tắc bắt buộc: Truyền `lang` qua service (i18n)
+
+**Vấn đề thường gặp**: Controller nhận `lang` từ `@Language()` (đọc `Accept-Language` header) nhưng không truyền vào service. Service tự đọc `filter.lang ?? 'vi'` → bỏ qua header hoàn toàn → đa ngôn ngữ không hoạt động.
+
+**Quy tắc**:
+
+```typescript
+// ❌ SAI — lang từ header bị bỏ qua
+// controller
+this.service.findPublicList(filter, siteId)   // thiếu lang
+
+// service
+async findPublicList(filter: FilterDto, siteId: number) {
+  const lang = filter.lang ?? 'vi';           // không bao giờ thấy header
+}
+
+// ✅ ĐÚNG — controller truyền lang xuống service
+// controller
+this.service.findPublicList(filter, lang, siteId)  // lang từ @Language()
+
+// service
+async findPublicList(filter: FilterDto, lang: string, siteId: number) {
+  lang = filter.lang ?? lang;  // query param ?lang= được ưu tiên, fallback về header
+}
+```
+
+**Áp dụng nhất quán**:
+- **Mọi public service method** có join translation phải nhận `lang: string` là param tường minh
+- **Mọi controller** khi gọi public service method phải truyền `lang` từ `@Language()`
+- `filter.lang` (query param `?lang=`) vẫn được phép override header — dùng `lang = filter.lang ?? lang`
+- **Không dùng** `@Query('lang') lang = 'vi'` — phải dùng `@Language()` để đọc header, kết hợp với `filter.lang` nếu muốn hỗ trợ query param
+
 ## Controller
 
 ```typescript
@@ -154,10 +186,16 @@ constructor(
 @Public()
 async findAll(@Query() filter, @Language() lang: string, @CurrentSite() siteId: number) {
   const [pagination, section] = await Promise.all([
-    this.service.findPublicList(filter, siteId),
+    this.service.findPublicList(filter, lang, siteId),   // ← LUÔN truyền lang
     this.pageSectionsService.findPublicByKeyOrNull('feature-key', lang, siteId),
   ]);
   return { ...buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination), section };
+}
+
+// service.ts — LUÔN nhận lang làm param tường minh
+async findPublicList(filter: PublicFilterDto, lang: string, siteId: number) {
+  lang = filter.lang ?? lang;  // query param override header
+  // ...join translations với lang
 }
 ```
 

@@ -143,7 +143,7 @@ export class PublicBranchesController {
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.findPublicGrouped(filter, siteId);
+    const data = await this.service.findPublicGrouped(filter, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 }
