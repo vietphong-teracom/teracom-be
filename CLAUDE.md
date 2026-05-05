@@ -27,7 +27,7 @@ Backend API cho website giới thiệu công ty Teracom. i18n: `vi` (mặc đị
 | `service-sections` | Section metadata trang Services; key: `services-banner`; public `GET /public/service-sections` và `GET /public/service-sections/:key` |
 | `services` | Trang Dịch vụ — 4 bảng; blocks với JSONB `items[]`; block keys: `hero`, `overview`, `features`, `process`, `why-us`, `technologies`; public `GET /public/services` và `GET /public/services/:slug` |
 | `company-profiles` | File tải xuống (PDF) của công ty — **2 bảng**: `company_profiles`, `company_profile_translations`; `type` enum `company\|product\|technical\|other`; mỗi translation có `label` (tên nút) + `fileUrl` (URL PDF); luồng: upload PDF qua `/uploads/presign` → lưu URL vào translation; admin CRUD `/company-profiles`; public `GET /public/company-profiles?type=company&lang=vi` (chỉ active, sort theo `order`) |
-| `branches` | Các chi nhánh công ty — **2 bảng**: `branches`, `branch_translations`; `country` (varchar: `vi`, `ja`, ...) để group trên FE; `foundedAt` (varchar: `12/2019`), `employeeCount`; translation có `name`, `address`, `ceoName`, `businessAreas`, `subBranch`; admin CRUD `/branches`; public `GET /public/branches?lang=vi` trả **grouped by country** (`[{ country, branches[] }]`) |
+| `branches` | Các chi nhánh công ty — **2 bảng**: `branches`, `branch_translations`; `country` (varchar: `vi`, `ja`, ...) để group trên FE; `foundedAt` (varchar: `12/2019`), `employeeCount`; translation có `name`, `address`, `ceoName`, `businessAreas`, `subBranch` (**JSONB `string[]`** — nhiều địa chỉ chi nhánh con); admin CRUD `/branches` (filter `?country=&isActive=&lang=`); **admin `findAll` không gửi `?lang=` → trả đủ tất cả translations**; PATCH `/:id/order`; public `GET /public/branches?lang=vi` trả **grouped by country, sort theo `order` ASC**: `[{ country, branches[] }]` |
 | `uploads` | Upload file lên MinIO (S3-compatible) |
 
 ## Commands
@@ -83,7 +83,7 @@ Mỗi module phải có `XxxResponseDto` với đầy đủ `@ApiProperty`.
 
 ## CORS
 
-Mặc định: `localhost:3000/3001/5173/5174`, `https://cms-new.teracom.vn`.  
+Mặc định: `localhost:3000/3001/5173/5174`, `https://cms-new.teracom.vn`, `https://new.teracom.vn`.  
 Thêm origin: `CORS_ORIGINS=https://teracom.vn,https://cms.teracom.vn`  
 **Không dùng** `origin: '*'` với `credentials: true`.
 

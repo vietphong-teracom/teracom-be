@@ -45,7 +45,7 @@ const BRANCHES = [
         ceoName: 'CEO Đỗ Khắc Duyệt',
         businessAreas:
           'Phát triển phần mềm, dịch vụ và sản phẩm liên quan AI\nCông việc liên quan đến CNTT và các dịch vụ nhận ủy thác, gia công phần mềm(outsourcing) liên quan\nCung cấp giải pháp và hỗ trợ phát triển chuyển đổi số',
-        subBranch: 'No.25T2, Hoang Dao Thuy Street, Thanh Xuan Ward, Ha Noi',
+        subBranch: ['No.25T2, Hoang Dao Thuy Street, Thanh Xuan Ward, Ha Noi'],
       },
       en: {
         name: 'TERACOM.,JSC',
@@ -54,7 +54,7 @@ const BRANCHES = [
         ceoName: 'CEO Do Khac Duyet',
         businessAreas:
           'Software development, AI-related services and products\nIT-related services, outsourcing and software subcontracting\nProviding solutions and supporting digital transformation',
-        subBranch: 'No.25T2, Hoang Dao Thuy Street, Thanh Xuan Ward, Ha Noi',
+        subBranch: ['No.25T2, Hoang Dao Thuy Street, Thanh Xuan Ward, Ha Noi'],
       },
       ja: {
         name: 'TERACOM.,JSC',
@@ -63,7 +63,7 @@ const BRANCHES = [
         ceoName: 'CEO ドー・クアック・ズェット',
         businessAreas:
           'ソフトウェア開発、AI関連サービスおよび製品\nIT関連業務、アウトソーシングおよびソフトウェア受託開発\nデジタルトランスフォーメーションのためのソリューション提供とサポート',
-        subBranch: 'No.25T2, Hoang Dao Thuy Street, Thanh Xuan Ward, Ha Noi',
+        subBranch: ['No.25T2, Hoang Dao Thuy Street, Thanh Xuan Ward, Ha Noi'],
       },
     },
   },

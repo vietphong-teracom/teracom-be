@@ -42,11 +42,11 @@ export class BranchTranslationDto {
   @IsString()
   businessAreas?: string;
 
-  @ApiProperty({ example: 'No.25T2, Hoang Dao Thuy Street, Thanh Xuan Ward, Ha Noi', required: false })
+  @ApiProperty({ example: ['No.25T2, Hoang Dao Thuy Street, Thanh Xuan Ward, Ha Noi'], type: [String], required: false })
   @IsOptional()
-  @IsString()
-  @MaxLength(500)
-  subBranch?: string;
+  @IsArray()
+  @IsString({ each: true })
+  subBranch?: string[];
 }
 
 // ─── CRUD ─────────────────────────────────────────────────────────────────────
@@ -129,7 +129,7 @@ export class BranchTranslationResponseDto {
   @ApiProperty({ nullable: true }) address: string;
   @ApiProperty({ nullable: true }) ceoName: string;
   @ApiProperty({ nullable: true }) businessAreas: string;
-  @ApiProperty({ nullable: true }) subBranch: string;
+  @ApiProperty({ nullable: true, type: [String] }) subBranch: string[] | null;
 }
 
 export class BranchResponseDto {

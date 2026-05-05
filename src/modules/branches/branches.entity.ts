@@ -75,7 +75,7 @@ export class BranchTranslation {
   @Column({ name: 'business_areas', type: 'text', nullable: true })
   businessAreas: string;
 
-  /** Địa chỉ chi nhánh con (nếu có) */
-  @Column({ name: 'sub_branch', type: 'varchar', length: 500, nullable: true })
-  subBranch: string;
+  /** Danh sách địa chỉ chi nhánh con */
+  @Column({ name: 'sub_branch', type: 'jsonb', nullable: true })
+  subBranch: string[] | null;
 }
