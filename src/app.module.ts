@@ -31,6 +31,7 @@ import { ServiceSectionsModule } from './modules/service-sections/service-sectio
 import { ServicesModule } from './modules/services/services.module';
 import { CompanyProfilesModule } from './modules/company-profiles/company-profiles.module';
 import { BranchesModule } from './modules/branches/branches.module';
+import { DomainsModule } from './modules/domains/domains.module';
 
 @Module({
   imports: [
@@ -58,6 +59,7 @@ import { BranchesModule } from './modules/branches/branches.module';
     ServicesModule,
     CompanyProfilesModule,
     BranchesModule,
+    DomainsModule,
   ],
   controllers: [AppController],
   providers: [
