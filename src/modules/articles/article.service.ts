@@ -325,22 +325,45 @@ export class ArticleService extends BaseService {
   }
 
   async findPublishedOne(id: number, lang: string, siteId: number): Promise<Article> {
-    const article = await this.findOne(id, lang, siteId);
-    if (article.status !== ArticleStatus.PUBLISHED) {
+    const article = await this.articleRepo
+      .createQueryBuilder('a')
+      .leftJoinAndSelect('a.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('a.blocks', 'b', 'b.lang = :lang', { lang })
+      .leftJoinAndSelect('a.categories', 'cat')
+      .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
+      .leftJoinAndSelect('a.tags', 'tag')
+      .where('a.id = :id', { id })
+      .andWhere('a.siteId = :siteId', { siteId })
+      .andWhere('a.status = :status', { status: ArticleStatus.PUBLISHED })
+      .andWhere('a.deletedAt IS NULL')
+      .orderBy('b.order', 'ASC')
+      .getOne();
+
+    if (!article) {
       throw new NotFoundException(transMessage(lang, 'ARTICLE.NOT_FOUND'));
     }
     return article;
   }
 
   async findPublishedBySlug(slug: string, lang: string, siteId: number): Promise<Article> {
-    const translation = await this.translationRepo.findOne({
-      where: { slug },
-      relations: ['article'],
-    });
-    if (!translation?.article) {
+    const article = await this.articleRepo
+      .createQueryBuilder('a')
+      .leftJoinAndSelect('a.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('a.blocks', 'b', 'b.lang = :lang', { lang })
+      .leftJoinAndSelect('a.categories', 'cat')
+      .leftJoinAndSelect('cat.translations', 'ct', 'ct.lang = :lang', { lang })
+      .leftJoinAndSelect('a.tags', 'tag')
+      .innerJoin('a.translations', 'slugT', 'slugT.slug = :slug', { slug })
+      .where('a.siteId = :siteId', { siteId })
+      .andWhere('a.status = :status', { status: ArticleStatus.PUBLISHED })
+      .andWhere('a.deletedAt IS NULL')
+      .orderBy('b.order', 'ASC')
+      .getOne();
+
+    if (!article) {
       throw new NotFoundException(transMessage(lang, 'ARTICLE.NOT_FOUND'));
     }
-    return this.findPublishedOne(translation.article.id, lang, siteId);
+    return article;
   }
 
   // Public flat-mapped methods (dùng cho public endpoints)
