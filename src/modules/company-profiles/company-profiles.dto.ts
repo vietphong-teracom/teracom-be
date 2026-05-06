@@ -2,6 +2,7 @@ import { ApiProperty, PartialType } from '@nestjs/swagger';
 import {
   IsArray,
   IsBoolean,
+  IsEmail,
   IsEnum,
   IsInt,
   IsNotEmpty,
@@ -115,4 +116,77 @@ export class CompanyProfileResponseDto {
   @ApiProperty({ type: [CompanyProfileTranslationResponseDto] }) translations: CompanyProfileTranslationResponseDto[];
   @ApiProperty() createdAt: Date;
   @ApiProperty() updatedAt: Date;
+}
+
+// ─── Download Request ─────────────────────────────────────────────────────────
+
+export class RequestDownloadDto {
+  @ApiProperty({ example: 'Nguyễn Văn A', description: 'Họ và tên' })
+  @IsString()
+  @IsNotEmpty()
+  fullName: string;
+
+  @ApiProperty({ required: false, example: 'Công ty ABC', description: 'Tên công ty' })
+  @IsOptional()
+  @IsString()
+  companyName?: string;
+
+  @ApiProperty({ example: '0123456789', description: 'Số điện thoại' })
+  @IsString()
+  @IsNotEmpty()
+  phone: string;
+
+  @ApiProperty({ example: 'info@abc.vn', description: 'Email' })
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
+
+  @ApiProperty({ required: false, enum: CompanyProfileType, description: 'Loại profile muốn tải' })
+  @IsOptional()
+  @IsEnum(CompanyProfileType)
+  type?: CompanyProfileType;
+
+  @ApiProperty({ required: false, example: 'vi', description: 'Ngôn ngữ file' })
+  @IsOptional()
+  @IsString()
+  lang?: string;
+}
+
+export class RequestDownloadResponseDto {
+  @ApiProperty({ example: 'https://cdn.teracom.vn/profiles/company-vi.pdf' })
+  url: string;
+}
+
+// ─── Download Log Filter (admin) ──────────────────────────────────────────────
+
+export class ProfileDownloadLogFilterDto extends PaginationDto {
+  @ApiProperty({ required: false, description: 'Tìm theo tên, email, sdt, tên công ty' })
+  @IsOptional()
+  @IsString()
+  search?: string;
+
+  @ApiProperty({ required: false, enum: CompanyProfileType })
+  @IsOptional()
+  @IsEnum(CompanyProfileType)
+  profileType?: CompanyProfileType;
+
+  @ApiProperty({ required: false, example: 'vi' })
+  @IsOptional()
+  @IsString()
+  lang?: string;
+}
+
+// ─── Download Log Response (admin) ───────────────────────────────────────────
+
+export class ProfileDownloadLogResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() siteId: number;
+  @ApiProperty() fullName: string;
+  @ApiProperty({ nullable: true }) companyName: string;
+  @ApiProperty() phone: string;
+  @ApiProperty() email: string;
+  @ApiProperty({ nullable: true, enum: CompanyProfileType }) profileType: CompanyProfileType;
+  @ApiProperty() lang: string;
+  @ApiProperty({ nullable: true }) fileUrl: string;
+  @ApiProperty() createdAt: Date;
 }

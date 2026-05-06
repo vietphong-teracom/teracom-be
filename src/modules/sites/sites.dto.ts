@@ -5,10 +5,54 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUrl,
   MaxLength,
+  ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PaginationDto } from '../../base/base.dto';
+
+// ─── Config sub-DTO ───────────────────────────────────────────────────────────
+
+export class SiteContactConfigDto {
+  @ApiProperty({ required: false, example: '0123456789' })
+  @IsOptional()
+  @IsString()
+  phone?: string;
+
+  @ApiProperty({ required: false, example: 'info@teracom.vn' })
+  @IsOptional()
+  @IsString()
+  email?: string;
+
+  @ApiProperty({ required: false, example: 'https://facebook.com/teracom' })
+  @IsOptional()
+  @IsUrl()
+  facebook?: string;
+
+  @ApiProperty({ required: false, example: 'https://linkedin.com/company/teracom' })
+  @IsOptional()
+  @IsUrl()
+  linkedin?: string;
+
+  @ApiProperty({ required: false, example: 'https://youtube.com/@teracom' })
+  @IsOptional()
+  @IsUrl()
+  youtube?: string;
+
+  @ApiProperty({ required: false, example: 'teracom@gmail.com' })
+  @IsOptional()
+  @IsString()
+  gmail?: string;
+}
+
+export class SiteConfigDto {
+  @ApiProperty({ required: false, type: () => SiteContactConfigDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => SiteContactConfigDto)
+  contact?: SiteContactConfigDto;
+}
 
 // ─── Site ─────────────────────────────────────────────────────────────────────
 
@@ -36,9 +80,11 @@ export class CreateSiteDto {
   @IsBoolean()
   isActive?: boolean;
 
-  @ApiProperty({ required: false, description: 'Cấu hình mở rộng dạng JSON (logo, màu sắc, ...)' })
+  @ApiProperty({ required: false, type: () => SiteConfigDto })
   @IsOptional()
-  config?: Record<string, any>;
+  @ValidateNested()
+  @Type(() => SiteConfigDto)
+  config?: SiteConfigDto;
 }
 
 export class UpdateSiteDto extends PartialType(CreateSiteDto) {}
@@ -72,7 +118,7 @@ export class SiteResponseDto {
   @ApiProperty() slug: string;
   @ApiProperty({ nullable: true }) domain: string;
   @ApiProperty() isActive: boolean;
-  @ApiProperty({ nullable: true, type: 'object' }) config: Record<string, any>;
+  @ApiProperty({ nullable: true, type: () => SiteConfigDto }) config: SiteConfigDto;
   @ApiProperty() createdAt: Date;
   @ApiProperty() updatedAt: Date;
 }

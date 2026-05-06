@@ -33,4 +33,12 @@ export const COMPANY_PROFILES_PERMISSIONS = [
     pathPattern: '/api/v1/company-profiles/:id',
     description: 'Delete company profiles',
   },
+  {
+    name: 'profile-download-logs:read',
+    resource: 'profile-download-logs',
+    action: PermissionAction.READ,
+    httpMethod: HttpMethod.GET,
+    pathPattern: '/api/v1/company-profiles/download-logs',
+    description: 'View profile download request logs',
+  },
 ];

@@ -8,11 +8,13 @@ import { Repository } from 'typeorm';
 import { BaseService } from '../../shared/base.service';
 import { PaginationResponseDto } from '../../base/base.dto';
 import { transMessage } from '../../shared/tran-message';
-import { CompanyProfile, CompanyProfileTranslation } from './company-profiles.entity';
+import { CompanyProfile, CompanyProfileTranslation, ProfileDownloadLog } from './company-profiles.entity';
 import {
   CompanyProfileFilterDto,
   CreateCompanyProfileDto,
+  ProfileDownloadLogFilterDto,
   PublicCompanyProfileFilterDto,
+  RequestDownloadDto,
   UpdateCompanyProfileDto,
 } from './company-profiles.dto';
 
@@ -23,6 +25,8 @@ export class CompanyProfilesService extends BaseService {
     private readonly repo: Repository<CompanyProfile>,
     @InjectRepository(CompanyProfileTranslation)
     private readonly translationRepo: Repository<CompanyProfileTranslation>,
+    @InjectRepository(ProfileDownloadLog)
+    private readonly downloadLogRepo: Repository<ProfileDownloadLog>,
   ) {
     super();
   }
@@ -182,6 +186,61 @@ export class CompanyProfilesService extends BaseService {
     return fileUrl;
   }
 
+
+  async requestDownload(
+    dto: RequestDownloadDto,
+    lang: string,
+    siteId: number,
+  ): Promise<{ url: string }> {
+    const resolvedLang = dto.lang ?? lang;
+    const fileUrl = await this.getDownloadUrl(dto.type, resolvedLang, siteId);
+
+    const log = this.downloadLogRepo.create({
+      siteId,
+      fullName: dto.fullName,
+      companyName: dto.companyName,
+      phone: dto.phone,
+      email: dto.email,
+      profileType: dto.type,
+      lang: resolvedLang,
+      fileUrl,
+    });
+    await this.downloadLogRepo.save(log);
+
+    return { url: fileUrl };
+  }
+
+  async findAllDownloadLogs(
+    filter: ProfileDownloadLogFilterDto,
+    siteId: number,
+  ): Promise<PaginationResponseDto<ProfileDownloadLog>> {
+    const qb = this.downloadLogRepo
+      .createQueryBuilder('l')
+      .where('l.siteId = :siteId', { siteId });
+
+    if (filter.search) {
+      qb.andWhere(
+        '(l.fullName ILIKE :s OR l.email ILIKE :s OR l.phone ILIKE :s OR l.companyName ILIKE :s)',
+        { s: `%${filter.search}%` },
+      );
+    }
+
+    if (filter.profileType) {
+      qb.andWhere('l.profileType = :profileType', { profileType: filter.profileType });
+    }
+
+    if (filter.lang) {
+      qb.andWhere('l.lang = :lang', { lang: filter.lang });
+    }
+
+    qb
+      .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 10))
+      .take(filter.limit ?? 10)
+      .orderBy('l.createdAt', 'DESC');
+
+    const [data, total] = await qb.getManyAndCount();
+    return this.paginate(data, total, filter.page, filter.limit);
+  }
 
   async findPublicList(
     filter: PublicCompanyProfileFilterDto,

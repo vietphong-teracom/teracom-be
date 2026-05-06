@@ -10,9 +10,7 @@ import {
   Patch,
   Post,
   Query,
-  Res,
 } from '@nestjs/common';
-import { Response } from 'express';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -32,7 +30,11 @@ import {
   CompanyProfileFilterDto,
   CompanyProfileResponseDto,
   CreateCompanyProfileDto,
+  ProfileDownloadLogFilterDto,
+  ProfileDownloadLogResponseDto,
   PublicCompanyProfileFilterDto,
+  RequestDownloadDto,
+  RequestDownloadResponseDto,
   UpdateCompanyProfileDto,
 } from './company-profiles.dto';
 
@@ -124,6 +126,19 @@ export class CompanyProfilesController {
     await this.service.softDelete(id, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
   }
+
+  @Get('download-logs')
+  @RequirePermission('profile-download-logs:read')
+  @ApiOperation({ summary: 'Danh sách lượt tải profile (CMS)' })
+  @ApiOkResponse({ type: PaginateOf(ProfileDownloadLogResponseDto) })
+  async findDownloadLogs(
+    @Query() filter: ProfileDownloadLogFilterDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const pagination = await this.service.findAllDownloadLogs(filter, siteId);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
+  }
 }
 
 // ─── Public (website) ─────────────────────────────────────────────────────────
@@ -148,18 +163,19 @@ export class PublicCompanyProfilesController {
     return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
-  @Get('download')
+  @Post('download')
   @Public()
-  @ApiOperation({ summary: 'Tải xuống file PDF — redirect 302 đến fileUrl; filter ?type=company&lang=vi' })
-  @ApiOkResponse({ description: 'Redirect đến URL file PDF' })
-  async download(
-    @Query() filter: PublicCompanyProfileFilterDto,
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Yêu cầu tải profile — nhập thông tin cá nhân, nhận URL file PDF',
+  })
+  @ApiOkResponse({ type: SuccessOf(RequestDownloadResponseDto) })
+  async requestDownload(
+    @Body() body: RequestDownloadDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
-    @Res() res: Response,
   ) {
-    const resolvedLang = filter.lang ?? lang;
-    const fileUrl = await this.service.getDownloadUrl(filter.type, resolvedLang, siteId);
-    return res.redirect(302, fileUrl);
+    const data = await this.service.requestDownload(body, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 }

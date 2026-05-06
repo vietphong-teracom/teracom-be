@@ -25,7 +25,7 @@ Backend API cho website giới thiệu công ty Teracom. i18n: `vi` (mặc đị
 | `products` | Admin `/products`; `GET /public/products`, `GET /public/products/:slug`; section keys: `hero`, `intro`, `challenges`, `solution`, `value`; `solution` → `{ bullets[], panel: { groups[] } }` |
 | `service-sections` | Admin `/service-sections`; `GET /public/service-sections`, `GET /public/service-sections/:key`; key: `services-banner` |
 | `services` | Admin `/services`; `GET /public/services`, `GET /public/services/:slug`; block keys: `hero`, `overview`, `features`, `process`, `why-us`, `technologies` |
-| `company-profiles` | Admin `/company-profiles`; `GET /public/company-profiles`; `GET /public/company-profiles/download?type=&lang=` → redirect 302; `type` enum: `company\|product\|technical\|other` |
+| `company-profiles` | Admin `/company-profiles`, `GET /company-profiles/download-logs` (filter `?search=&profileType=&lang=`); public `GET /public/company-profiles`; `POST /public/company-profiles/download` (body: `fullName, companyName, phone, email, type, lang` → trả `{ url }` để FE trigger download, lưu log vào `profile_download_logs`); `type` enum: `company\|product\|technical\|other`; permission mới: `profile-download-logs:read` |
 | `branches` | Admin `/branches`; `GET /public/branches?lang=vi` → grouped by country; `subBranch` JSONB `string[]` |
 | `uploads` | Upload MinIO (S3-compatible) |
 
@@ -100,7 +100,7 @@ const entity = this.repo.create({ ...dto, siteId });
 
 ## RBAC
 
-**96 permissions** đã seed. Guard đọc `@RequirePermission('resource:action')`. Super admin (wildcard `*`) bypass tất cả.
+**97 permissions** đã seed. Guard đọc `@RequirePermission('resource:action')`. Super admin (wildcard `*`) bypass tất cả.
 
 ```typescript
 @Get() @RequirePermission('resource:read')  // admin
@@ -109,7 +109,7 @@ const entity = this.repo.create({ ...dto, siteId });
 
 **Thêm module vào RBAC:** tạo `<module>.permissions.ts` → import vào `seed-rbac.ts` → `npm run db:seed`.
 
-**Resources hiện có:** `users`, `roles`, `permissions`, `articles`, `article-categories`, `article-tags`, `about-us`, `achievements`, `banners`, `careers`, `career-categories`, `job-applications`, `certifications`, `certification-categories`, `contacts`, `home-sections`, `leadership`, `partners`, `products`, `service-sections`, `services`, `sites`, `uploads`, `company-profiles`, `branches`
+**Resources hiện có:** `users`, `roles`, `permissions`, `articles`, `article-categories`, `article-tags`, `about-us`, `achievements`, `banners`, `careers`, `career-categories`, `job-applications`, `certifications`, `certification-categories`, `contacts`, `home-sections`, `leadership`, `partners`, `products`, `service-sections`, `services`, `sites`, `uploads`, `company-profiles`, `profile-download-logs`, `branches`
 
 ## TypeORM Gotchas
 
