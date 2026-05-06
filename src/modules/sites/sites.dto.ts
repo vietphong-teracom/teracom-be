@@ -7,7 +7,6 @@ import {
   IsString,
   IsUrl,
   MaxLength,
-  ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PaginationDto } from '../../base/base.dto';
@@ -49,8 +48,6 @@ export class SiteContactConfigDto {
 export class SiteConfigDto {
   @ApiProperty({ required: false, type: () => SiteContactConfigDto })
   @IsOptional()
-  @ValidateNested()
-  @Type(() => SiteContactConfigDto)
   contact?: SiteContactConfigDto;
 }
 
@@ -82,8 +79,6 @@ export class CreateSiteDto {
 
   @ApiProperty({ required: false, type: () => SiteConfigDto })
   @IsOptional()
-  @ValidateNested()
-  @Type(() => SiteConfigDto)
   config?: SiteConfigDto;
 }
 

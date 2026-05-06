@@ -27,6 +27,7 @@ export class CreatePartnerDto {
 
   @ApiProperty({ required: false, example: 'https://seiko.com', description: 'Website đối tác (dùng để link logo)' })
   @IsOptional()
+  @Transform(({ value }) => value || undefined)
   @IsUrl()
   website?: string;
 

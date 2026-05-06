@@ -19,6 +19,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Language } from '../../decorators/language.decorator';
+import { Public } from '../../decorators/public.decorator';
+import { CurrentSite } from '../../decorators/current-site.decorator';
 import { buildPaginate, buildSuccess } from '../../shared/response.helper';
 import { transMessage } from '../../shared/tran-message';
 import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
@@ -33,6 +35,7 @@ import {
 } from './sites.dto';
 import { RequirePermission } from '../../decorators/require-permission.decorator';
 import { UserResponseDto } from '../users/users.dto';
+import { BranchesService } from '../branches/branches.service';
 
 @Controller('sites')
 @ApiTags('Sites')
@@ -126,5 +129,28 @@ export class SitesController {
   ) {
     await this.service.removeUser(id, userId, lang);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
+
+// ─── Public ───────────────────────────────────────────────────────────────────
+
+@Controller('public/site')
+@ApiTags('Public Site')
+export class PublicSiteController {
+  constructor(
+    private readonly service: SitesService,
+    private readonly branchesService: BranchesService,
+  ) {}
+
+  @Get()
+  @Public()
+  @ApiOperation({ summary: 'Thông tin site hiện tại — name, domain, config (contact, social links), branches grouped by country' })
+  @ApiOkResponse({ type: SuccessOf(SiteResponseDto) })
+  async findCurrent(@Language() lang: string, @CurrentSite() siteId: number) {
+    const [site, branches] = await Promise.all([
+      this.service.findOne(siteId, lang),
+      this.branchesService.findPublicGrouped({}, lang, siteId),
+    ]);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), { ...site, branches });
   }
 }

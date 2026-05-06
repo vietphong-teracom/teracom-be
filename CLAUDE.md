@@ -27,6 +27,7 @@ Backend API cho website giới thiệu công ty Teracom. i18n: `vi` (mặc đị
 | `services` | Admin `/services`; `GET /public/services`, `GET /public/services/:slug`; block keys: `hero`, `overview`, `features`, `process`, `why-us`, `technologies` |
 | `company-profiles` | Admin `/company-profiles`, `GET /company-profiles/download-logs` (filter `?search=&profileType=&lang=`); public `GET /public/company-profiles`; `POST /public/company-profiles/download` (body: `fullName, companyName, phone, email, type, lang` → trả `{ url }` để FE trigger download, lưu log vào `profile_download_logs`); `type` enum: `company\|product\|technical\|other`; permission mới: `profile-download-logs:read` |
 | `branches` | Admin `/branches`; `GET /public/branches?lang=vi` → grouped by country; `subBranch` JSONB `string[]` |
+| `sites` (public) | `GET /public/site` → thông tin site hiện tại kèm `branches[]` grouped by country; không cần auth; `lang` đọc từ `Accept-Language` header; `Site.config` JSONB chứa `{ contact: { phone, email, facebook, linkedin, youtube, gmail } }` — không validate nested, chỉ dùng Swagger schema để document |
 | `uploads` | Upload MinIO (S3-compatible) |
 
 ## Commands
