@@ -4,10 +4,3 @@ export enum ProductStatus {
   ARCHIVED = 'archived',
 }
 
-export enum ProductSectionItemType {
-  BULLET = 'bullet',
-  STAT = 'stat',
-  CARD = 'card',
-  NUMBERED = 'numbered',
-  LINK = 'link',
-}

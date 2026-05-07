@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import {
   IsArray,
+  IsBoolean,
   IsEnum,
   IsNumber,
   IsOptional,
@@ -9,7 +10,41 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PaginationDto } from '../../base/base.dto';
-import { ProductStatus, ProductSectionItemType } from './product.enum';
+import { ProductStatus } from './product.enum';
+
+// ─── GenericItem ──────────────────────────────────────────────────────────────
+
+export class GenericItemDto {
+  @ApiPropertyOptional({ description: 'ID do BE cấp; bỏ trống khi tạo mới' })
+  @IsString()
+  @IsOptional()
+  id?: string;
+
+  @ApiPropertyOptional({ description: 'Loại item để FE render (card, stat, bullet...)' })
+  @IsString()
+  @IsOptional()
+  type?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  icon?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  title?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  description?: string;
+
+  @ApiPropertyOptional({ description: 'Nội dung HTML' })
+  @IsString()
+  @IsOptional()
+  content?: string;
+}
 
 // ─── Translation DTOs ─────────────────────────────────────────────────────────
 
@@ -38,7 +73,7 @@ export class SectionTranslationDto {
   @IsString()
   lang: string;
 
-  @ApiPropertyOptional({ example: 'Giới thiệu' })
+  @ApiPropertyOptional({ example: 'TÍNH NĂNG' })
   @IsString()
   @IsOptional()
   tag?: string;
@@ -46,17 +81,12 @@ export class SectionTranslationDto {
   @ApiPropertyOptional({ example: 'Hiểu Biết Về AI Box' })
   @IsString()
   @IsOptional()
-  heading?: string;
+  title?: string;
 
   @ApiPropertyOptional()
   @IsString()
   @IsOptional()
-  subheading?: string;
-
-  @ApiPropertyOptional()
-  @IsString()
-  @IsOptional()
-  body?: string;
+  description?: string;
 
   @ApiPropertyOptional()
   @IsString()
@@ -68,36 +98,17 @@ export class SectionTranslationDto {
   @IsOptional()
   ctaUrl?: string;
 
-  @ApiPropertyOptional({ description: 'Tiêu đề utility card — chỉ dùng ở solution section' })
+  @ApiPropertyOptional({ description: 'Nội dung HTML' })
   @IsString()
   @IsOptional()
-  panelHeading?: string;
-}
+  content?: string;
 
-export class ItemTranslationDto {
-  @ApiProperty({ example: 'vi' })
-  @IsString()
-  lang: string;
-
-  @ApiPropertyOptional()
-  @IsString()
+  @ApiPropertyOptional({ type: [GenericItemDto] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => GenericItemDto)
   @IsOptional()
-  heading?: string;
-
-  @ApiPropertyOptional()
-  @IsString()
-  @IsOptional()
-  description?: string;
-
-  @ApiPropertyOptional({ description: 'Nhãn phụ của stat item' })
-  @IsString()
-  @IsOptional()
-  label?: string;
-
-  @ApiPropertyOptional({ description: 'Tên hiển thị của nhóm trong utility card' })
-  @IsString()
-  @IsOptional()
-  groupLabel?: string;
+  items?: GenericItemDto[];
 }
 
 // ─── Product DTOs ─────────────────────────────────────────────────────────────
@@ -162,15 +173,25 @@ export class CreateProductSectionDto {
   @IsOptional()
   order?: number;
 
+  @ApiPropertyOptional({ default: true })
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
+
   @ApiPropertyOptional({ description: 'Ảnh đơn — hero, value section' })
   @IsString()
   @IsOptional()
   image?: string;
 
-  @ApiPropertyOptional({ type: [String], description: 'Danh sách ảnh — intro collage, solution gallery' })
+  @ApiPropertyOptional({ type: [String], description: 'Danh sách ảnh — intro collage' })
   @IsArray()
   @IsOptional()
   images?: string[];
+
+  @ApiPropertyOptional({ description: 'URL video (YouTube/Vimeo/mp4)' })
+  @IsString()
+  @IsOptional()
+  video?: string;
 
   @ApiProperty({ type: [SectionTranslationDto] })
   @IsArray()
@@ -180,58 +201,6 @@ export class CreateProductSectionDto {
 }
 
 export class UpdateProductSectionDto extends PartialType(CreateProductSectionDto) {}
-
-// ─── Item DTOs ────────────────────────────────────────────────────────────────
-
-export class CreateProductSectionItemDto {
-  @ApiProperty({ enum: ProductSectionItemType })
-  @IsEnum(ProductSectionItemType)
-  type: ProductSectionItemType;
-
-  @ApiPropertyOptional({ default: 0 })
-  @IsNumber()
-  @IsOptional()
-  order?: number;
-
-  @ApiPropertyOptional({ description: 'URL icon — dùng cho card type' })
-  @IsString()
-  @IsOptional()
-  icon?: string;
-
-  @ApiPropertyOptional({ description: 'Giá trị số — stat type (VD: "30-50%")' })
-  @IsString()
-  @IsOptional()
-  statValue?: string;
-
-  @ApiPropertyOptional({ description: 'Prefix ký tự — stat type (VD: "↑", "↓", "⏱")' })
-  @IsString()
-  @IsOptional()
-  statPrefix?: string;
-
-  @ApiPropertyOptional({ description: 'URL đích — link type (không i18n)' })
-  @IsString()
-  @IsOptional()
-  url?: string;
-
-  @ApiPropertyOptional({ description: 'Key nhóm — link type (VD: "di-kem", "cho-phep")' })
-  @IsString()
-  @IsOptional()
-  groupKey?: string;
-
-  @ApiProperty({ type: [ItemTranslationDto] })
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => ItemTranslationDto)
-  translations: ItemTranslationDto[];
-}
-
-export class UpdateProductSectionItemDto extends PartialType(CreateProductSectionItemDto) {}
-
-export class ReorderDto {
-  @ApiProperty()
-  @IsNumber()
-  order: number;
-}
 
 // ─── Response DTOs ────────────────────────────────────────────────────────────
 
@@ -253,45 +222,34 @@ export class ProductResponseDto {
   @ApiProperty({ type: [ProductTranslationResponseDto] }) translations: ProductTranslationResponseDto[];
 }
 
-export class ItemTranslationResponseDto {
-  @ApiProperty() id: number;
-  @ApiProperty() lang: string;
-  @ApiPropertyOptional() heading: string;
-  @ApiPropertyOptional() description: string;
-  @ApiPropertyOptional() label: string;
-  @ApiPropertyOptional() groupLabel: string;
-}
-
-export class ProductSectionItemResponseDto {
-  @ApiProperty() id: number;
-  @ApiProperty() type: string;
-  @ApiProperty() order: number;
+export class GenericItemResponseDto {
+  @ApiPropertyOptional() id: string;
+  @ApiPropertyOptional() type: string;
   @ApiPropertyOptional() icon: string;
-  @ApiPropertyOptional() statValue: string;
-  @ApiPropertyOptional() statPrefix: string;
-  @ApiPropertyOptional() url: string;
-  @ApiPropertyOptional() groupKey: string;
-  @ApiProperty({ type: [ItemTranslationResponseDto] }) translations: ItemTranslationResponseDto[];
+  @ApiPropertyOptional() title: string;
+  @ApiPropertyOptional() description: string;
+  @ApiPropertyOptional() content: string;
 }
 
 export class SectionTranslationResponseDto {
   @ApiProperty() id: number;
   @ApiProperty() lang: string;
   @ApiPropertyOptional() tag: string;
-  @ApiPropertyOptional() heading: string;
-  @ApiPropertyOptional() subheading: string;
-  @ApiPropertyOptional() body: string;
+  @ApiPropertyOptional() title: string;
+  @ApiPropertyOptional() description: string;
   @ApiPropertyOptional() ctaLabel: string;
   @ApiPropertyOptional() ctaUrl: string;
-  @ApiPropertyOptional() panelHeading: string;
+  @ApiPropertyOptional() content: string;
+  @ApiProperty({ type: [GenericItemResponseDto] }) items: GenericItemResponseDto[];
 }
 
 export class ProductSectionResponseDto {
   @ApiProperty() id: number;
   @ApiProperty() key: string;
   @ApiProperty() order: number;
+  @ApiProperty() isActive: boolean;
   @ApiPropertyOptional() image: string;
   @ApiPropertyOptional({ type: [String] }) images: string[];
+  @ApiPropertyOptional() video: string;
   @ApiProperty({ type: [SectionTranslationResponseDto] }) translations: SectionTranslationResponseDto[];
-  @ApiProperty({ type: [ProductSectionItemResponseDto] }) items: ProductSectionItemResponseDto[];
 }

@@ -22,9 +22,8 @@ Backend API cho website giới thiệu công ty Teracom. i18n: `vi` (mặc đị
 | `achievements` | Admin `/achievements`; `GET /public/achievements` |
 | `page-sections` | Admin `/home-sections`; `GET /public/home-sections`, `GET /public/home-sections/:key`; `findPublicByKeyOrNull(key, lang, siteId)` inject vào partners, certifications, leadership, contact, products |
 | `about-us` | Admin `/about-us`; `GET /public/about-us`, `GET /public/about-us/:key`; section keys: `who-we-are`, `values`, `corporate-locations`, `company-info`; `images` JSONB `string[]` trên bảng cha |
-| `products` | Admin CRUD `/products`; section CRUD `POST/PATCH/DELETE /products/:id/sections`; item CRUD `POST/PATCH/DELETE /products/:id/sections/:sectionId/items`; tất cả response tạo/sửa section & item đều trả về **toàn bộ product** (FE không cần gọi lại GET); public `GET /public/products` (kèm `section` key=`products`), `GET /public/products/:slug`; 5 section keys cố định: `hero`, `intro`, `challenges`, `solution`, `value` — FE nên hardcode, không để user nhập tự do; `solution` transform: `bullet` items → `bullets[]`, `link` items grouped by `groupKey` → `panel.groups[]` |
-| `service-sections` | Admin `/service-sections`; `GET /public/service-sections`, `GET /public/service-sections/:key`; key: `services-banner` |
-| `services` | Admin `/services`; `GET /public/services`, `GET /public/services/:slug`; block keys: `hero`, `overview`, `features`, `process`, `why-us`, `technologies` |
+| `products` | Admin CRUD `/products`; section CRUD `POST/PATCH/DELETE /products/:id/sections`; response tạo/sửa section trả **toàn bộ product**; public `GET /public/products` (kèm `section` key=`products`), `GET /public/products/:slug` (sections filter `isActive=true`); **5 section keys cố định** (FE hardcode): `hero`, `intro`, `challenges`, `solution`, `value`; items lưu JSONB trong `product_section_translations` — interface `GenericItem { id?, type?, icon?, title?, description?, content? }`, BE tự sinh UUID; `ProductSectionTranslation` fields: `tag`, `title`, `description`, `content` (HTML), `ctaLabel`, `ctaUrl`, `items[]`; `ProductSection` fields: `isActive`, `image`, `images[]`, `video` |
+| `services` | Admin CRUD `/services`; block CRUD `POST/PATCH/DELETE /services/:id/blocks`; response tạo/sửa block trả **toàn bộ service**; public `GET /public/services` (list, không có `section`), `GET /public/services/:slug` (blocks filter `isActive=true`); **6 block keys**: `hero`, `overview` (dùng `content` HTML), `features` (card items), `process` (numbered items), `why-us` (bullet items), `technologies` (stat items); items lưu JSONB — interface `ServiceBlockItem { id?, type?, icon?, title?, description?, content? }`, BE tự sinh UUID; `ServiceBlockTranslation` fields: `tag`, `title`, `description`, `content` (HTML), `ctaLabel`, `ctaUrl`, `items[]`; `ServiceBlock` fields: `isActive`, `image`, `images[]`, `video` |
 | `company-profiles` | Admin `/company-profiles`, `GET /company-profiles/download-logs` (filter `?search=&profileType=&lang=`); public `GET /public/company-profiles`; `POST /public/company-profiles/download` (body: `fullName, companyName, phone, email, type, lang` → trả `{ url }` để FE trigger download, lưu log vào `profile_download_logs`); `type` enum: `company\|product\|technical\|other`; permission mới: `profile-download-logs:read` |
 | `branches` | Admin `/branches`; `GET /public/branches?lang=vi` → grouped by country; `subBranch` JSONB `string[]` |
 | `sites` (public) | `GET /public/site` → thông tin site hiện tại kèm `branches[]` grouped by country; không cần auth; `lang` đọc từ `Accept-Language` header; `Site.config` JSONB chứa `{ contact: { phone, email, facebook, linkedin, youtube, gmail } }` — không validate nested, chỉ dùng Swagger schema để document |
@@ -45,6 +44,8 @@ npm run db:seed                        # seed permissions, roles, admin user (id
 npm run db:seed:about-us               # seed khung dữ liệu trang About Us
 npm run db:seed:branches               # seed chi nhánh VN + JP
 npm run db:seed:news                   # seed bài viết mẫu
+npm run db:seed:product-videosnap      # seed product Videosnap (5 sections vi/en/ja)
+npm run db:seed:service-ptpm           # seed service Phát triển phần mềm (6 blocks vi/en/ja)
 npm run db:patch:branches              # patch business_areas cho branch id=3,4
 ```
 
@@ -110,7 +111,7 @@ const entity = this.repo.create({ ...dto, siteId });
 
 **Thêm module vào RBAC:** tạo `<module>.permissions.ts` → import vào `seed-rbac.ts` → `npm run db:seed`.
 
-**Resources hiện có:** `users`, `roles`, `permissions`, `articles`, `article-categories`, `article-tags`, `about-us`, `achievements`, `banners`, `careers`, `career-categories`, `job-applications`, `certifications`, `certification-categories`, `contacts`, `home-sections`, `leadership`, `partners`, `products`, `service-sections`, `services`, `sites`, `uploads`, `company-profiles`, `profile-download-logs`, `branches`
+**Resources hiện có:** `users`, `roles`, `permissions`, `articles`, `article-categories`, `article-tags`, `about-us`, `achievements`, `banners`, `careers`, `career-categories`, `job-applications`, `certifications`, `certification-categories`, `contacts`, `home-sections`, `leadership`, `partners`, `products`, `services`, `sites`, `uploads`, `company-profiles`, `profile-download-logs`, `branches`
 
 ## TypeORM Gotchas
 

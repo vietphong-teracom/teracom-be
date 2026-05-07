@@ -26,7 +26,6 @@ import { transMessage } from '../../shared/tran-message';
 import { PaginateOf, SuccessOf } from '../../base/swagger.helper';
 import { ServicesService } from './services.service';
 import { RequirePermission } from '../../decorators/require-permission.decorator';
-import { ServiceSectionsService } from '../service-sections/service-sections.service';
 import {
   CreateServiceBlockDto,
   CreateServiceDto,
@@ -167,25 +166,19 @@ export class ServicesController {
 @Controller('public/services')
 @ApiTags('Public Services')
 export class PublicServicesController {
-  constructor(
-    private readonly service: ServicesService,
-    private readonly serviceSectionsService: ServiceSectionsService,
-  ) {}
+  constructor(private readonly service: ServicesService) {}
 
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách dịch vụ đang published (dành cho website)' })
-  @ApiOkResponse({ description: 'Trả về { section, data[], total, page, limit }' })
+  @ApiOkResponse({ description: 'Trả về { data[], total, page, limit }' })
   async findAll(
     @Query() filter: PublicServiceFilterDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const [pagination, section] = await Promise.all([
-      this.service.findPublicList(filter, lang, siteId),
-      this.serviceSectionsService.findPublicByKeyOrNull('services-banner', lang, siteId),
-    ]);
-    return { ...buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination), section };
+    const pagination = await this.service.findPublicList(filter, lang, siteId);
+    return buildPaginate(transMessage(lang, 'COMMON.SUCCESS'), pagination);
   }
 
   @Get(':slug')

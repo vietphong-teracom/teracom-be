@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -7,22 +8,20 @@ import { transMessage } from '../../shared/tran-message';
 import {
   Product,
   ProductSection,
-  ProductSectionItem,
-  ProductSectionItemTranslation,
   ProductSectionTranslation,
   ProductTranslation,
 } from './product.entity';
 import {
   CreateProductDto,
   CreateProductSectionDto,
-  CreateProductSectionItemDto,
+  GenericItemDto,
   ProductFilterDto,
   PublicProductFilterDto,
   UpdateProductDto,
   UpdateProductSectionDto,
-  UpdateProductSectionItemDto,
 } from './product.dto';
-import { ProductSectionItemType, ProductStatus } from './product.enum';
+import { ProductStatus } from './product.enum';
+import { GenericItem } from './product.interface';
 
 @Injectable()
 export class ProductService extends BaseService {
@@ -35,10 +34,6 @@ export class ProductService extends BaseService {
     private readonly sectionRepo: Repository<ProductSection>,
     @InjectRepository(ProductSectionTranslation)
     private readonly sectionTransRepo: Repository<ProductSectionTranslation>,
-    @InjectRepository(ProductSectionItem)
-    private readonly itemRepo: Repository<ProductSectionItem>,
-    @InjectRepository(ProductSectionItemTranslation)
-    private readonly itemTransRepo: Repository<ProductSectionItemTranslation>,
   ) {
     super();
   }
@@ -72,13 +67,10 @@ export class ProductService extends BaseService {
       .leftJoinAndSelect('p.translations', 't')
       .leftJoinAndSelect('p.sections', 's')
       .leftJoinAndSelect('s.translations', 'st')
-      .leftJoinAndSelect('s.items', 'i')
-      .leftJoinAndSelect('i.translations', 'it')
       .where('p.id = :id', { id })
       .andWhere('p.siteId = :siteId', { siteId })
       .andWhere('p.deletedAt IS NULL')
       .orderBy('s.order', 'ASC')
-      .addOrderBy('i.order', 'ASC')
       .getOne();
 
     if (!product) throw new NotFoundException(transMessage(lang, 'PRODUCTS.NOT_FOUND'));
@@ -148,14 +140,20 @@ export class ProductService extends BaseService {
       productId,
       key: dto.key,
       order: dto.order ?? 0,
+      isActive: dto.isActive ?? true,
       image: dto.image,
       images: dto.images,
+      video: dto.video,
     });
     const saved = await this.sectionRepo.save(section);
 
     if (dto.translations?.length) {
       const translations = dto.translations.map((t) =>
-        this.sectionTransRepo.create({ ...t, sectionId: saved.id }),
+        this.sectionTransRepo.create({
+          ...t,
+          sectionId: saved.id,
+          items: this.assignItemIds(t.items ?? []),
+        }),
       );
       await this.sectionTransRepo.save(translations);
     }
@@ -176,14 +174,26 @@ export class ProductService extends BaseService {
     Object.assign(section, {
       key: dto.key ?? section.key,
       order: dto.order ?? section.order,
+      isActive: dto.isActive !== undefined ? dto.isActive : section.isActive,
       image: dto.image !== undefined ? dto.image : section.image,
       images: dto.images !== undefined ? dto.images : section.images,
+      video: dto.video !== undefined ? dto.video : section.video,
     });
     await this.sectionRepo.save(section);
 
     if (dto.translations?.length) {
       for (const t of dto.translations) {
-        await this.sectionTransRepo.upsert({ ...t, sectionId }, { conflictPaths: ['sectionId', 'lang'] });
+        const existing = await this.sectionTransRepo.findOne({
+          where: { sectionId, lang: t.lang },
+        });
+        await this.sectionTransRepo.upsert(
+          {
+            ...t,
+            sectionId,
+            items: this.assignItemIds(t.items ?? [], existing?.items),
+          },
+          { conflictPaths: ['sectionId', 'lang'] },
+        );
       }
     }
 
@@ -200,84 +210,6 @@ export class ProductService extends BaseService {
 
     if (!section) throw new NotFoundException(transMessage(lang, 'PRODUCTS.SECTION_NOT_FOUND'));
     await this.sectionRepo.delete(sectionId);
-  }
-
-  // ─── Admin: Items ───────────────────────────────────────────────────────────
-
-  async createItem(productId: number, sectionId: number, dto: CreateProductSectionItemDto, lang: string, siteId: number): Promise<Product> {
-    const section = await this.sectionRepo
-      .createQueryBuilder('s')
-      .innerJoin('s.product', 'p', 'p.siteId = :siteId AND p.deletedAt IS NULL', { siteId })
-      .where('s.id = :sectionId', { sectionId })
-      .andWhere('s.productId = :productId', { productId })
-      .getOne();
-
-    if (!section) throw new NotFoundException(transMessage(lang, 'PRODUCTS.SECTION_NOT_FOUND'));
-
-    const item = this.itemRepo.create({
-      sectionId,
-      type: dto.type,
-      order: dto.order ?? 0,
-      icon: dto.icon,
-      statValue: dto.statValue,
-      statPrefix: dto.statPrefix,
-      url: dto.url,
-      groupKey: dto.groupKey,
-    });
-    const saved = await this.itemRepo.save(item);
-
-    if (dto.translations?.length) {
-      const translations = dto.translations.map((t) =>
-        this.itemTransRepo.create({ ...t, itemId: saved.id }),
-      );
-      await this.itemTransRepo.save(translations);
-    }
-
-    return this.findOne(productId, lang, siteId);
-  }
-
-  async updateItem(productId: number, sectionId: number, itemId: number, dto: UpdateProductSectionItemDto, lang: string, siteId: number): Promise<Product> {
-    const item = await this.itemRepo
-      .createQueryBuilder('i')
-      .innerJoin('i.section', 's', 's.productId = :productId', { productId })
-      .innerJoin('s.product', 'p', 'p.siteId = :siteId AND p.deletedAt IS NULL', { siteId })
-      .where('i.id = :itemId', { itemId })
-      .andWhere('i.sectionId = :sectionId', { sectionId })
-      .getOne();
-
-    if (!item) throw new NotFoundException(transMessage(lang, 'PRODUCTS.ITEM_NOT_FOUND'));
-
-    Object.assign(item, {
-      type: dto.type ?? item.type,
-      order: dto.order ?? item.order,
-      icon: dto.icon !== undefined ? dto.icon : item.icon,
-      statValue: dto.statValue !== undefined ? dto.statValue : item.statValue,
-      statPrefix: dto.statPrefix !== undefined ? dto.statPrefix : item.statPrefix,
-      url: dto.url !== undefined ? dto.url : item.url,
-      groupKey: dto.groupKey !== undefined ? dto.groupKey : item.groupKey,
-    });
-    await this.itemRepo.save(item);
-
-    if (dto.translations?.length) {
-      for (const t of dto.translations) {
-        await this.itemTransRepo.upsert({ ...t, itemId }, { conflictPaths: ['itemId', 'lang'] });
-      }
-    }
-
-    return this.findOne(productId, lang, siteId);
-  }
-
-  async deleteItem(productId: number, sectionId: number, itemId: number, lang: string, siteId: number): Promise<void> {
-    const item = await this.itemRepo
-      .createQueryBuilder('i')
-      .innerJoin('i.section', 's', 's.productId = :productId', { productId })
-      .innerJoin('s.product', 'p', 'p.siteId = :siteId AND p.deletedAt IS NULL', { siteId })
-      .where('i.id = :itemId', { itemId })
-      .andWhere('i.sectionId = :sectionId', { sectionId })
-      .getOne();
-
-    if (!item) throw new NotFoundException(transMessage(lang, 'PRODUCTS.ITEM_NOT_FOUND'));
-    await this.itemRepo.delete(itemId);
   }
 
   // ─── Public ─────────────────────────────────────────────────────────────────
@@ -302,16 +234,13 @@ export class ProductService extends BaseService {
     const product = await this.productRepo
       .createQueryBuilder('p')
       .leftJoinAndSelect('p.translations', 't', 't.lang = :lang', { lang })
-      .leftJoinAndSelect('p.sections', 's')
+      .leftJoinAndSelect('p.sections', 's', 's.isActive = true')
       .leftJoinAndSelect('s.translations', 'st', 'st.lang = :lang', { lang })
-      .leftJoinAndSelect('s.items', 'i')
-      .leftJoinAndSelect('i.translations', 'it', 'it.lang = :lang', { lang })
       .where('p.slug = :slug', { slug })
       .andWhere('p.siteId = :siteId', { siteId })
       .andWhere('p.status = :status', { status: ProductStatus.PUBLISHED })
       .andWhere('p.deletedAt IS NULL')
       .orderBy('s.order', 'ASC')
-      .addOrderBy('i.order', 'ASC')
       .getOne();
 
     if (!product) throw new NotFoundException(transMessage(lang, 'PRODUCTS.NOT_FOUND'));
@@ -329,96 +258,37 @@ export class ProductService extends BaseService {
     };
   }
 
+  // ─── Helpers ─────────────────────────────────────────────────────────────────
+
+  // items có id hợp lệ (đã tồn tại trong DB) → giữ nguyên; còn lại → sinh UUID mới
+  private assignItemIds(incoming: GenericItemDto[], existing: GenericItem[] = []): GenericItem[] {
+    const existingIds = new Set(existing.map((i) => i.id));
+    return incoming.map((item) => ({
+      id: item.id && existingIds.has(item.id) ? item.id : randomUUID(),
+      ...(item.type !== undefined && { type: item.type }),
+      ...(item.icon !== undefined && { icon: item.icon }),
+      ...(item.title !== undefined && { title: item.title }),
+      ...(item.description !== undefined && { description: item.description }),
+      ...(item.content !== undefined && { content: item.content }),
+    }));
+  }
+
   private transformPublicSection(section: ProductSection): any {
     const trans = section.translations?.[0];
-    const base = {
+    return {
       key: section.key,
       order: section.order,
+      isActive: section.isActive,
       image: section.image ?? null,
       images: section.images ?? null,
+      video: section.video ?? null,
       tag: trans?.tag ?? null,
-      heading: trans?.heading ?? null,
-      subheading: trans?.subheading ?? null,
-      body: trans?.body ?? null,
+      title: trans?.title ?? null,
+      description: trans?.description ?? null,
       ctaLabel: trans?.ctaLabel ?? null,
       ctaUrl: trans?.ctaUrl ?? null,
+      content: trans?.content ?? null,
+      items: trans?.items ?? [],
     };
-
-    if (section.key === 'solution') {
-      const bullets = (section.items ?? [])
-        .filter((i) => i.type === ProductSectionItemType.BULLET)
-        .map((i) => this.transformPublicBullet(i));
-
-      const linkItems = (section.items ?? []).filter((i) => i.type === ProductSectionItemType.LINK);
-
-      return {
-        ...base,
-        bullets,
-        panel: {
-          heading: trans?.panelHeading ?? null,
-          groups: this.groupLinkItems(linkItems),
-        },
-      };
-    }
-
-    return {
-      ...base,
-      items: (section.items ?? []).map((i) => this.transformPublicItem(i)),
-    };
-  }
-
-  private transformPublicBullet(item: ProductSectionItem): any {
-    const trans = item.translations?.[0];
-    return { id: item.id, order: item.order, heading: trans?.heading ?? null };
-  }
-
-  private transformPublicItem(item: ProductSectionItem): any {
-    const trans = item.translations?.[0];
-    return {
-      id: item.id,
-      type: item.type,
-      order: item.order,
-      icon: item.icon ?? null,
-      statValue: item.statValue ?? null,
-      statPrefix: item.statPrefix ?? null,
-      heading: trans?.heading ?? null,
-      description: trans?.description ?? null,
-      label: trans?.label ?? null,
-    };
-  }
-
-  private groupLinkItems(items: ProductSectionItem[]): any[] {
-    const groupMap = new Map<string, { key: string; label: string | null; items: any[] }>();
-    const ungrouped: any[] = [];
-
-    for (const item of items) {
-      const trans = item.translations?.[0];
-      const itemData = {
-        id: item.id,
-        order: item.order,
-        heading: trans?.heading ?? null,
-        description: trans?.description ?? null,
-        url: item.url ?? null,
-      };
-
-      if (item.groupKey) {
-        if (!groupMap.has(item.groupKey)) {
-          groupMap.set(item.groupKey, {
-            key: item.groupKey,
-            label: trans?.groupLabel ?? null,
-            items: [],
-          });
-        }
-        groupMap.get(item.groupKey).items.push(itemData);
-      } else {
-        ungrouped.push(itemData);
-      }
-    }
-
-    const groups = [...groupMap.values()];
-    if (ungrouped.length) {
-      groups.push({ key: '__ungrouped', label: null, items: ungrouped });
-    }
-    return groups;
   }
 }

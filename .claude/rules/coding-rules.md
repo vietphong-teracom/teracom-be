@@ -251,7 +251,7 @@ async findPublicList(filter: PublicFilterDto, lang: string, siteId: number) {
 - `section` là `null` nếu chưa có data — FE tự xử lý
 - `image` trong section không phụ thuộc ngôn ngữ, lưu ở bảng cha
 - Section key trong `page-sections` (home-sections): `partners`, `certifications`, `leadership`, `contact`, `products`
-- Module `services` dùng `ServiceSectionsService` thay vì `PageSectionsService` — inject `ServiceSectionsModule`, key = `services-banner`
+- Module `services` **không** dùng section metadata — `GET /public/services` trả list đơn giản, không có `section` field
 
 ## Pattern: Public flat response (articles)
 
@@ -288,58 +288,60 @@ GET /public/articles?categorySlug=blog               → Life at TERACOM
 
 **Lưu ý:** `PublicArticleItemDto` và `PublicArticleDetailDto` nằm trong `article.dto.ts`. Không expose `deletedAt`, `createdBy`, `updatedBy` ra public endpoint.
 
-## Pattern: Section-based dynamic content (products)
+## Pattern: JSONB items với UUID — dùng chung cho products và services
 
-Module `products` dùng mô hình đặc biệt — nội dung từng trang product được chia thành nhiều **section** động, mỗi section có **items**. Transform tại service layer cho public endpoint:
+Cả `products` và `services` đều dùng cùng mô hình: items lưu trong JSONB trên translation, BE tự sinh UUID.
 
 ```
-products → product_sections → product_section_items
-                 ↓                      ↓
-    product_section_translations  product_section_item_translations
+products → product_sections                    services → service_blocks
+                ↓                                               ↓
+   product_section_translations              service_block_translations
+   (cột `items` JSONB GenericItem[])         (cột `items` JSONB ServiceBlockItem[])
 ```
 
-**Item types**: `bullet` | `stat` | `card` | `numbered` | `link`
-
-**Section `solution` transform** — public response không trả flat `items[]` mà transform thành:
-```json
-{
-  "bullets": [...],
-  "panel": {
-    "heading": "Các tiện ích",
-    "groups": [
-      { "key": "di-kem", "label": "Đi kèm", "items": [...] },
-      { "key": "cho-phep", "label": "Cho phép", "items": [...] }
-    ]
-  }
+**Interface chung** (tất cả field optional):
+```typescript
+interface GenericItem / ServiceBlockItem {
+  id?: string;          // UUID — BE sinh qua assignItemIds(), FE giữ lại khi update
+  type?: string;        // gợi ý render: 'card' | 'stat' | 'bullet' | 'numbered' | ...
+  icon?: string;
+  title?: string;
+  description?: string;
+  content?: string;     // HTML string — dùng khi cần rich text trong item
 }
 ```
 
-**Gallery images**: lưu dạng JSONB array `images` ở bảng `product_sections` (không dùng item type `image`).
-
-**Grouping key**: `product_section_items.group_key` (varchar) + `product_section_item_translations.group_label` (i18n) — dùng cho `type='link'` trong solution section. `groupLinkItems()` ở service layer group và dedup label trước khi trả FE.
-
-## Pattern: Block-based dynamic content với JSONB items (services)
-
-Module `services` dùng mô hình hybrid — 2 cấp entity thay vì 3 cấp, items lưu trong JSONB trên translation:
-
-```
-services → service_blocks
-               ↓
-   service_block_translations (có cột `items` JSONB)
-```
-
-**Block keys**: `hero` | `overview` (có `body`) | `features` | `process` | `why-us` | `technologies`
-
-**JSONB item types** (`ServiceBlockItem` interface tại `services.interface.ts`):
+**Translation fields** (giống nhau trên cả 2 module):
 ```typescript
-{ type: 'card' | 'numbered' | 'bullet' | 'stat'; icon?; heading?; description?; step?; value?; label? }
+{ tag?, title?, description?, content?,  // content = HTML string
+  ctaLabel?, ctaUrl?, items: GenericItem[] }
 ```
 
-**Block `overview`** — dùng `body` (text) thay vì `items` để chứa đoạn mô tả dài.
+**Parent entity fields** (giống nhau):
+```typescript
+{ isActive: boolean, image?, images?: string[], video? }
+```
 
-**Public transform**: service layer flatten translation (join theo lang) → trả `items` thẳng từ JSONB, không cần mapper phức tạp.
+**`assignItemIds()` helper** — có mặt ở cả `ProductService` và `ServicesService`:
+- Khi FE gửi `id` hợp lệ (đã tồn tại trong existing) → giữ nguyên UUID
+- Còn lại → sinh UUID mới bằng `randomUUID()` từ Node.js `crypto`
 
-**Section trang listing**: dùng `ServiceSectionsService` (module riêng `service-sections`), không phải `PageSectionsService`.
+**Public endpoint** — filter `isActive = true` khi join:
+```typescript
+// products
+.leftJoinAndSelect('p.sections', 's', 's.isActive = true')
+// services
+.leftJoinAndSelect('s.blocks', 'b', 'b.isActive = true')
+```
+
+**Section/Block keys cố định** — FE hardcode cách render theo key, không phụ thuộc `type`:
+
+| Module | Keys |
+|---|---|
+| `products` | `hero`, `intro`, `challenges`, `solution`, `value` |
+| `services` | `hero`, `overview`, `features`, `process`, `why-us`, `technologies` |
+
+**Block `overview` (services)** — dùng `content` (HTML) thay vì `items` để chứa mô tả dài.
 
 ## Cron Service
 

@@ -30,7 +30,6 @@ import { LEADERSHIP_PERMISSIONS } from '../modules/leadership/leadership.permiss
 import { PAGE_SECTIONS_PERMISSIONS } from '../modules/page-sections/page-sections.permissions';
 import { PARTNERS_PERMISSIONS } from '../modules/partners/partners.permissions';
 import { PRODUCTS_PERMISSIONS } from '../modules/products/products.permissions';
-import { SERVICE_SECTIONS_PERMISSIONS } from '../modules/service-sections/service-sections.permissions';
 import { SERVICES_PERMISSIONS } from '../modules/services/services.permissions';
 import { SITES_PERMISSIONS } from '../modules/sites/sites.permissions';
 import { UPLOADS_PERMISSIONS } from '../modules/uploads/uploads.permissions';
@@ -54,7 +53,6 @@ const ALL_PERMISSIONS = [
   ...PAGE_SECTIONS_PERMISSIONS,
   ...PARTNERS_PERMISSIONS,
   ...PRODUCTS_PERMISSIONS,
-  ...SERVICE_SECTIONS_PERMISSIONS,
   ...SERVICES_PERMISSIONS,
   ...SITES_PERMISSIONS,
   ...UPLOADS_PERMISSIONS,

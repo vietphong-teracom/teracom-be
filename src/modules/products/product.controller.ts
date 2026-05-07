@@ -22,15 +22,12 @@ import { ProductService } from './product.service';
 import {
   CreateProductDto,
   CreateProductSectionDto,
-  CreateProductSectionItemDto,
   ProductFilterDto,
   ProductResponseDto,
   ProductSectionResponseDto,
   PublicProductFilterDto,
-  ReorderDto,
   UpdateProductDto,
   UpdateProductSectionDto,
-  UpdateProductSectionItemDto,
 } from './product.dto';
 import { Language } from '../../decorators/language.decorator';
 import { Public } from '../../decorators/public.decorator';
@@ -121,7 +118,7 @@ export class ProductController {
   @Post(':id/sections')
   @RequirePermission('products:update')
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Thêm section vào sản phẩm' })
+  @ApiOperation({ summary: 'Thêm section vào sản phẩm (kèm items trong translations)' })
   @ApiCreatedResponse({ type: SuccessOf(ProductResponseDto) })
   async createSection(
     @Param('id', ParseIntPipe) id: number,
@@ -135,8 +132,8 @@ export class ProductController {
 
   @Patch(':id/sections/:sectionId')
   @RequirePermission('products:update')
-  @ApiOperation({ summary: 'Cập nhật section' })
-  @ApiOkResponse({ type: SuccessOf(ProductResponseDto) })
+  @ApiOperation({ summary: 'Cập nhật section (kèm items trong translations)' })
+  @ApiOkResponse({ type: SuccessOf(ProductSectionResponseDto) })
   async updateSection(
     @Param('id', ParseIntPipe) id: number,
     @Param('sectionId', ParseIntPipe) sectionId: number,
@@ -161,55 +158,6 @@ export class ProductController {
     await this.service.deleteSection(id, sectionId, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'));
   }
-
-  // ─── Items ─────────────────────────────────────────────────────────────────
-
-  @Post(':id/sections/:sectionId/items')
-  @RequirePermission('products:update')
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Thêm item vào section' })
-  @ApiCreatedResponse({ type: SuccessOf(ProductResponseDto) })
-  async createItem(
-    @Param('id', ParseIntPipe) id: number,
-    @Param('sectionId', ParseIntPipe) sectionId: number,
-    @Body() body: CreateProductSectionItemDto,
-    @Language() lang: string,
-    @CurrentSite() siteId: number,
-  ) {
-    const result = await this.service.createItem(id, sectionId, body, lang, siteId);
-    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), result);
-  }
-
-  @Patch(':id/sections/:sectionId/items/:itemId')
-  @RequirePermission('products:update')
-  @ApiOperation({ summary: 'Cập nhật item' })
-  @ApiOkResponse({ type: SuccessOf(ProductResponseDto) })
-  async updateItem(
-    @Param('id', ParseIntPipe) id: number,
-    @Param('sectionId', ParseIntPipe) sectionId: number,
-    @Param('itemId', ParseIntPipe) itemId: number,
-    @Body() body: UpdateProductSectionItemDto,
-    @Language() lang: string,
-    @CurrentSite() siteId: number,
-  ) {
-    const result = await this.service.updateItem(id, sectionId, itemId, body, lang, siteId);
-    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), result);
-  }
-
-  @Delete(':id/sections/:sectionId/items/:itemId')
-  @RequirePermission('products:update')
-  @ApiOperation({ summary: 'Xóa item' })
-  @ApiOkResponse({ description: 'Xóa thành công' })
-  async deleteItem(
-    @Param('id', ParseIntPipe) id: number,
-    @Param('sectionId', ParseIntPipe) sectionId: number,
-    @Param('itemId', ParseIntPipe) itemId: number,
-    @Language() lang: string,
-    @CurrentSite() siteId: number,
-  ) {
-    await this.service.deleteItem(id, sectionId, itemId, lang, siteId);
-    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'));
-  }
 }
 
 // ─── Public ───────────────────────────────────────────────────────────────────
@@ -225,7 +173,7 @@ export class PublicProductController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Danh sách sản phẩm published + section metadata' })
-  @ApiOkResponse({ description: 'Danh sách sản phẩm kèm section (tag, heading, image)' })
+  @ApiOkResponse({ description: 'Danh sách sản phẩm kèm section (tag, title, image)' })
   async findAll(
     @Query() filter: PublicProductFilterDto,
     @Language() lang: string,
@@ -240,8 +188,8 @@ export class PublicProductController {
 
   @Get(':slug')
   @Public()
-  @ApiOperation({ summary: 'Chi tiết sản phẩm theo slug (đầy đủ sections & items)' })
-  @ApiOkResponse({ description: 'Chi tiết sản phẩm với sections đã transform' })
+  @ApiOperation({ summary: 'Chi tiết sản phẩm theo slug (sections & items đầy đủ)' })
+  @ApiOkResponse({ description: 'Chi tiết sản phẩm với sections đã flatten theo lang' })
   async findBySlug(
     @Param('slug') slug: string,
     @Language() lang: string,

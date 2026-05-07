@@ -98,11 +98,17 @@ export class ServiceBlock {
   @Column({ name: 'order', type: 'int', default: 0 })
   order: number;
 
+  @Column({ name: 'is_active', type: 'boolean', default: true })
+  isActive: boolean;
+
   @Column({ name: 'image', type: 'varchar', length: 500, nullable: true })
   image: string;
 
   @Column({ name: 'images', type: 'jsonb', nullable: true })
   images: string[];
+
+  @Column({ name: 'video', type: 'varchar', length: 500, nullable: true })
+  video: string;
 
   @OneToMany(() => ServiceBlockTranslation, (t) => t.block, { cascade: true })
   translations: ServiceBlockTranslation[];
@@ -127,15 +133,21 @@ export class ServiceBlockTranslation {
   @Column({ name: 'tag', type: 'varchar', length: 100, nullable: true })
   tag: string;
 
-  @Column({ name: 'heading', type: 'varchar', length: 255, nullable: true })
-  heading: string;
+  @Column({ name: 'title', type: 'varchar', length: 255, nullable: true })
+  title: string;
 
-  @Column({ name: 'subheading', type: 'varchar', length: 500, nullable: true })
-  subheading: string;
+  @Column({ name: 'description', type: 'text', nullable: true })
+  description: string;
 
-  @Column({ name: 'body', type: 'text', nullable: true })
-  body: string;
+  @Column({ name: 'content', type: 'text', nullable: true })
+  content: string;
 
-  @Column({ name: 'items', type: 'jsonb', nullable: true })
+  @Column({ name: 'cta_label', type: 'varchar', length: 100, nullable: true })
+  ctaLabel: string;
+
+  @Column({ name: 'cta_url', type: 'varchar', length: 500, nullable: true })
+  ctaUrl: string;
+
+  @Column({ name: 'items', type: 'jsonb', nullable: true, default: [] })
   items: ServiceBlockItem[];
 }

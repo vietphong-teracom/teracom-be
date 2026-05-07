@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { BaseEntity } from '../../base/base.entity';
 import { ProductStatus } from './product.enum';
+import { GenericItem } from './product.interface';
 
 @Entity('products')
 export class Product extends BaseEntity {
@@ -82,11 +83,17 @@ export class ProductSection {
   @Column({ name: 'order', type: 'int', default: 0 })
   order: number;
 
+  @Column({ name: 'is_active', type: 'boolean', default: true })
+  isActive: boolean;
+
   @Column({ name: 'image', type: 'varchar', length: 500, nullable: true })
   image: string;
 
   @Column({ name: 'images', type: 'jsonb', nullable: true })
   images: string[];
+
+  @Column({ name: 'video', type: 'varchar', length: 500, nullable: true })
+  video: string;
 
   @ManyToOne(() => Product, (p) => p.sections, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'product_id' })
@@ -94,9 +101,6 @@ export class ProductSection {
 
   @OneToMany(() => ProductSectionTranslation, (t) => t.section, { cascade: true })
   translations: ProductSectionTranslation[];
-
-  @OneToMany(() => ProductSectionItem, (i) => i.section, { cascade: true })
-  items: ProductSectionItem[];
 }
 
 @Entity('product_section_translations')
@@ -114,14 +118,11 @@ export class ProductSectionTranslation {
   @Column({ name: 'tag', type: 'varchar', length: 100, nullable: true })
   tag: string;
 
-  @Column({ name: 'heading', type: 'varchar', length: 255, nullable: true })
-  heading: string;
+  @Column({ name: 'title', type: 'varchar', length: 255, nullable: true })
+  title: string;
 
-  @Column({ name: 'subheading', type: 'varchar', length: 500, nullable: true })
-  subheading: string;
-
-  @Column({ name: 'body', type: 'text', nullable: true })
-  body: string;
+  @Column({ name: 'description', type: 'text', nullable: true })
+  description: string;
 
   @Column({ name: 'cta_label', type: 'varchar', length: 100, nullable: true })
   ctaLabel: string;
@@ -129,76 +130,13 @@ export class ProductSectionTranslation {
   @Column({ name: 'cta_url', type: 'varchar', length: 500, nullable: true })
   ctaUrl: string;
 
-  @Column({ name: 'panel_heading', type: 'varchar', length: 255, nullable: true })
-  panelHeading: string;
+  @Column({ name: 'content', type: 'text', nullable: true })
+  content: string;
+
+  @Column({ name: 'items', type: 'jsonb', nullable: true, default: [] })
+  items: GenericItem[];
 
   @ManyToOne(() => ProductSection, (s) => s.translations, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'section_id' })
   section: ProductSection;
-}
-
-@Entity('product_section_items')
-export class ProductSectionItem {
-  @PrimaryGeneratedColumn('increment')
-  id: number;
-
-  @Column({ name: 'section_id', type: 'int' })
-  sectionId: number;
-
-  @Column({ name: 'type', type: 'varchar', length: 20, default: 'bullet' })
-  type: string;
-
-  @Column({ name: 'order', type: 'int', default: 0 })
-  order: number;
-
-  @Column({ name: 'icon', type: 'varchar', length: 500, nullable: true })
-  icon: string;
-
-  @Column({ name: 'stat_value', type: 'varchar', length: 50, nullable: true })
-  statValue: string;
-
-  @Column({ name: 'stat_prefix', type: 'varchar', length: 20, nullable: true })
-  statPrefix: string;
-
-  @Column({ name: 'url', type: 'varchar', length: 500, nullable: true })
-  url: string;
-
-  @Column({ name: 'group_key', type: 'varchar', length: 100, nullable: true })
-  groupKey: string;
-
-  @ManyToOne(() => ProductSection, (s) => s.items, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'section_id' })
-  section: ProductSection;
-
-  @OneToMany(() => ProductSectionItemTranslation, (t) => t.item, { cascade: true })
-  translations: ProductSectionItemTranslation[];
-}
-
-@Entity('product_section_item_translations')
-@Unique(['itemId', 'lang'])
-export class ProductSectionItemTranslation {
-  @PrimaryGeneratedColumn('increment')
-  id: number;
-
-  @Column({ name: 'item_id', type: 'int' })
-  itemId: number;
-
-  @Column({ name: 'lang', type: 'varchar', length: 5 })
-  lang: string;
-
-  @Column({ name: 'heading', type: 'varchar', length: 255, nullable: true })
-  heading: string;
-
-  @Column({ name: 'description', type: 'text', nullable: true })
-  description: string;
-
-  @Column({ name: 'label', type: 'varchar', length: 100, nullable: true })
-  label: string;
-
-  @Column({ name: 'group_label', type: 'varchar', length: 100, nullable: true })
-  groupLabel: string;
-
-  @ManyToOne(() => ProductSectionItem, (i) => i.translations, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'item_id' })
-  item: ProductSectionItem;
 }

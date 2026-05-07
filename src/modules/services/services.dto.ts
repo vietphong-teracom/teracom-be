@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
   IsEnum,
   IsInt,
   IsNotEmpty,
@@ -16,17 +17,20 @@ import { ServiceStatus } from './services.enum';
 // ─── Block Items ──────────────────────────────────────────────────────────────
 
 export class ServiceBlockItemDto {
-  @ApiProperty({ enum: ['card', 'numbered', 'bullet', 'stat'] })
+  @ApiPropertyOptional({ description: 'ID do BE cấp; bỏ trống khi tạo mới' })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  type: 'card' | 'numbered' | 'bullet' | 'stat';
+  id?: string;
+
+  @ApiPropertyOptional({ description: 'Loại item để FE render (card, stat, bullet...)' })
+  @IsOptional()
+  @IsString()
+  type?: string;
 
   @ApiPropertyOptional() @IsOptional() @IsString() icon?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() heading?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() title?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() description?: string;
-  @ApiPropertyOptional() @IsOptional() @IsInt() @Type(() => Number) step?: number;
-  @ApiPropertyOptional() @IsOptional() @IsString() value?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() label?: string;
+  @ApiPropertyOptional({ description: 'Nội dung HTML' }) @IsOptional() @IsString() content?: string;
 }
 
 // ─── Block Translations ───────────────────────────────────────────────────────
@@ -38,9 +42,11 @@ export class ServiceBlockTranslationDto {
   lang: string;
 
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) tag?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(255) heading?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500) subheading?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() body?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(255) title?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() description?: string;
+  @ApiPropertyOptional({ description: 'Nội dung HTML' }) @IsOptional() @IsString() content?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) ctaLabel?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500) ctaUrl?: string;
 
   @ApiPropertyOptional({ type: [ServiceBlockItemDto] })
   @IsOptional()
@@ -68,6 +74,11 @@ export class CreateServiceBlockDto {
   @Type(() => Number)
   order?: number;
 
+  @ApiPropertyOptional({ default: true })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
   @ApiPropertyOptional() @IsOptional() @IsString() image?: string;
 
   @ApiPropertyOptional({ type: [String] })
@@ -75,6 +86,11 @@ export class CreateServiceBlockDto {
   @IsArray()
   @IsString({ each: true })
   images?: string[];
+
+  @ApiPropertyOptional({ description: 'URL video (YouTube/Vimeo/mp4)' })
+  @IsOptional()
+  @IsString()
+  video?: string;
 
   @ApiPropertyOptional({ type: [ServiceBlockTranslationDto] })
   @IsOptional()
@@ -168,31 +184,34 @@ export class PublicServiceFilterDto extends PaginationDto {
 // ─── Response DTOs ────────────────────────────────────────────────────────────
 
 export class ServiceBlockItemResponseDto {
-  @ApiProperty() type: string;
-  @ApiProperty({ nullable: true }) icon: string;
-  @ApiProperty({ nullable: true }) heading: string;
-  @ApiProperty({ nullable: true }) description: string;
-  @ApiProperty({ nullable: true }) step: number;
-  @ApiProperty({ nullable: true }) value: string;
-  @ApiProperty({ nullable: true }) label: string;
+  @ApiPropertyOptional() id: string;
+  @ApiPropertyOptional() type: string;
+  @ApiPropertyOptional() icon: string;
+  @ApiPropertyOptional() title: string;
+  @ApiPropertyOptional() description: string;
+  @ApiPropertyOptional() content: string;
 }
 
 export class ServiceBlockTranslationResponseDto {
   @ApiProperty() id: number;
   @ApiProperty() lang: string;
-  @ApiProperty({ nullable: true }) tag: string;
-  @ApiProperty({ nullable: true }) heading: string;
-  @ApiProperty({ nullable: true }) subheading: string;
-  @ApiProperty({ nullable: true }) body: string;
-  @ApiProperty({ type: [ServiceBlockItemResponseDto], nullable: true }) items: ServiceBlockItemResponseDto[];
+  @ApiPropertyOptional() tag: string;
+  @ApiPropertyOptional() title: string;
+  @ApiPropertyOptional() description: string;
+  @ApiPropertyOptional() content: string;
+  @ApiPropertyOptional() ctaLabel: string;
+  @ApiPropertyOptional() ctaUrl: string;
+  @ApiProperty({ type: [ServiceBlockItemResponseDto] }) items: ServiceBlockItemResponseDto[];
 }
 
 export class ServiceBlockResponseDto {
   @ApiProperty() id: number;
   @ApiProperty() blockKey: string;
   @ApiProperty() order: number;
-  @ApiProperty({ nullable: true }) image: string;
-  @ApiProperty({ type: [String], nullable: true }) images: string[];
+  @ApiProperty() isActive: boolean;
+  @ApiPropertyOptional() image: string;
+  @ApiPropertyOptional({ type: [String] }) images: string[];
+  @ApiPropertyOptional() video: string;
   @ApiProperty({ type: [ServiceBlockTranslationResponseDto] }) translations: ServiceBlockTranslationResponseDto[];
 }
 
@@ -200,17 +219,17 @@ export class ServiceTranslationResponseDto {
   @ApiProperty() id: number;
   @ApiProperty() lang: string;
   @ApiProperty() name: string;
-  @ApiProperty({ nullable: true }) shortDescription: string;
-  @ApiProperty({ nullable: true }) metaTitle: string;
-  @ApiProperty({ nullable: true }) metaDescription: string;
+  @ApiPropertyOptional() shortDescription: string;
+  @ApiPropertyOptional() metaTitle: string;
+  @ApiPropertyOptional() metaDescription: string;
 }
 
 export class ServiceResponseDto {
   @ApiProperty() id: number;
   @ApiProperty() siteId: number;
   @ApiProperty() slug: string;
-  @ApiProperty({ nullable: true }) thumbnail: string;
-  @ApiProperty({ nullable: true }) icon: string;
+  @ApiPropertyOptional() thumbnail: string;
+  @ApiPropertyOptional() icon: string;
   @ApiProperty() order: number;
   @ApiProperty({ enum: ServiceStatus }) status: ServiceStatus;
   @ApiProperty({ type: [ServiceTranslationResponseDto] }) translations: ServiceTranslationResponseDto[];

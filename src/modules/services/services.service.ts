@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -14,11 +15,13 @@ import {
   CreateServiceBlockDto,
   CreateServiceDto,
   PublicServiceFilterDto,
+  ServiceBlockItemDto,
   ServiceFilterDto,
   UpdateServiceBlockDto,
   UpdateServiceDto,
 } from './services.dto';
 import { ServiceStatus } from './services.enum';
+import { ServiceBlockItem } from './services.interface';
 
 @Injectable()
 export class ServicesService extends BaseService {
@@ -148,14 +151,20 @@ export class ServicesService extends BaseService {
       serviceId,
       blockKey: dto.blockKey,
       order: dto.order ?? 0,
+      isActive: dto.isActive ?? true,
       image: dto.image ?? null,
       images: dto.images ?? null,
+      video: dto.video ?? null,
     });
     const saved = await this.blockRepo.save(block);
 
     if (dto.translations?.length) {
       const translations = dto.translations.map((t) =>
-        this.blockTransRepo.create({ ...t, blockId: saved.id }),
+        this.blockTransRepo.create({
+          ...t,
+          blockId: saved.id,
+          items: this.assignItemIds(t.items ?? []),
+        }),
       );
       await this.blockTransRepo.save(translations);
     }
@@ -176,14 +185,24 @@ export class ServicesService extends BaseService {
     Object.assign(block, {
       blockKey: dto.blockKey ?? block.blockKey,
       order: dto.order ?? block.order,
+      isActive: dto.isActive !== undefined ? dto.isActive : block.isActive,
       image: dto.image !== undefined ? dto.image : block.image,
       images: dto.images !== undefined ? dto.images : block.images,
+      video: dto.video !== undefined ? dto.video : block.video,
     });
     await this.blockRepo.save(block);
 
     if (dto.translations?.length) {
       for (const t of dto.translations) {
-        await this.blockTransRepo.upsert({ ...t, blockId }, { conflictPaths: ['blockId', 'lang'] });
+        const existing = await this.blockTransRepo.findOne({ where: { blockId, lang: t.lang } });
+        await this.blockTransRepo.upsert(
+          {
+            ...t,
+            blockId,
+            items: this.assignItemIds(t.items ?? [], existing?.items),
+          },
+          { conflictPaths: ['blockId', 'lang'] },
+        );
       }
     }
 
@@ -225,7 +244,7 @@ export class ServicesService extends BaseService {
     const service = await this.serviceRepo
       .createQueryBuilder('s')
       .leftJoinAndSelect('s.translations', 't', 't.lang = :lang', { lang })
-      .leftJoinAndSelect('s.blocks', 'b')
+      .leftJoinAndSelect('s.blocks', 'b', 'b.isActive = true')
       .leftJoinAndSelect('b.translations', 'bt', 'bt.lang = :lang', { lang })
       .where('s.slug = :slug', { slug })
       .andWhere('s.siteId = :siteId', { siteId })
@@ -250,6 +269,20 @@ export class ServicesService extends BaseService {
     };
   }
 
+  // ─── Helpers ─────────────────────────────────────────────────────────────────
+
+  private assignItemIds(incoming: ServiceBlockItemDto[], existing: ServiceBlockItem[] = []): ServiceBlockItem[] {
+    const existingIds = new Set(existing.map((i) => i.id));
+    return incoming.map((item) => ({
+      id: item.id && existingIds.has(item.id) ? item.id : randomUUID(),
+      ...(item.type !== undefined && { type: item.type }),
+      ...(item.icon !== undefined && { icon: item.icon }),
+      ...(item.title !== undefined && { title: item.title }),
+      ...(item.description !== undefined && { description: item.description }),
+      ...(item.content !== undefined && { content: item.content }),
+    }));
+  }
+
   private mapPublicServiceItem(service: Service) {
     const trans = service.translations?.[0];
     return {
@@ -267,12 +300,16 @@ export class ServicesService extends BaseService {
     return {
       key: block.blockKey,
       order: block.order,
+      isActive: block.isActive,
       image: block.image ?? null,
       images: block.images ?? null,
+      video: block.video ?? null,
       tag: trans?.tag ?? null,
-      heading: trans?.heading ?? null,
-      subheading: trans?.subheading ?? null,
-      body: trans?.body ?? null,
+      title: trans?.title ?? null,
+      description: trans?.description ?? null,
+      content: trans?.content ?? null,
+      ctaLabel: trans?.ctaLabel ?? null,
+      ctaUrl: trans?.ctaUrl ?? null,
       items: trans?.items ?? [],
     };
   }

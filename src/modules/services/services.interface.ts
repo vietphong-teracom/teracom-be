@@ -1,9 +1,8 @@
 export interface ServiceBlockItem {
-  type: 'card' | 'numbered' | 'bullet' | 'stat';
+  id?: string;
+  type?: string;
   icon?: string;
-  heading?: string;
+  title?: string;
   description?: string;
-  step?: number;
-  value?: string;
-  label?: string;
+  content?: string;
 }

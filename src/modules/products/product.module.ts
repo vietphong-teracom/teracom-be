@@ -3,8 +3,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import {
   Product,
   ProductSection,
-  ProductSectionItem,
-  ProductSectionItemTranslation,
   ProductSectionTranslation,
   ProductTranslation,
 } from './product.entity';
@@ -19,8 +17,6 @@ import { PageSectionsModule } from '../page-sections/page-sections.module';
       ProductTranslation,
       ProductSection,
       ProductSectionTranslation,
-      ProductSectionItem,
-      ProductSectionItemTranslation,
     ]),
     PageSectionsModule,
   ],

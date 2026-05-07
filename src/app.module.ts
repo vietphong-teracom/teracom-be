@@ -27,7 +27,6 @@ import { BannersModule } from './modules/banners/banners.module';
 import { AchievementsModule } from './modules/achievements/achievements.module';
 import { PageSectionsModule } from './modules/page-sections/page-sections.module';
 import { AboutUsModule } from './modules/about-us/about-us.module';
-import { ServiceSectionsModule } from './modules/service-sections/service-sections.module';
 import { ServicesModule } from './modules/services/services.module';
 import { CompanyProfilesModule } from './modules/company-profiles/company-profiles.module';
 import { BranchesModule } from './modules/branches/branches.module';
@@ -55,7 +54,6 @@ import { DomainsModule } from './modules/domains/domains.module';
     AchievementsModule,
     PageSectionsModule,
     AboutUsModule,
-    ServiceSectionsModule,
     ServicesModule,
     CompanyProfilesModule,
     BranchesModule,
