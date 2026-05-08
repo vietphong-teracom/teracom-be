@@ -136,6 +136,9 @@ export class ProductService extends BaseService {
     const product = await this.productRepo.findOne({ where: { id: productId, siteId, deletedAt: null } });
     if (!product) throw new NotFoundException(transMessage(lang, 'PRODUCTS.NOT_FOUND'));
 
+    const duplicate = await this.sectionRepo.findOne({ where: { productId, key: dto.key } });
+    if (duplicate) throw new BadRequestException(transMessage(lang, 'PRODUCTS.SECTION_KEY_EXISTS'));
+
     const section = this.sectionRepo.create({
       productId,
       key: dto.key,

@@ -24,4 +24,9 @@ export const PRODUCTS_MESSAGE = {
     en: 'Duplicate language in translations list.',
     ja: '翻訳リストに重複した言語があります。',
   },
+  SECTION_KEY_EXISTS: {
+    vi: 'Section với key này đã tồn tại trong sản phẩm.',
+    en: 'A section with this key already exists for the product.',
+    ja: 'このキーのセクションはすでに存在します。',
+  },
 };

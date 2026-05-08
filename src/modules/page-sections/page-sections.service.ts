@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { BaseService } from '../../shared/base.service';
@@ -79,11 +80,12 @@ export class PageSectionsService extends BaseService {
       order: dto.order ?? 0,
       isActive: dto.isActive ?? true,
       image: dto.image ?? null,
+      images: this.assignImageIds(dto.images),
     });
     const saved = await this.sectionRepo.save(section);
 
     const translations = dto.translations.map((t) =>
-      this.translationRepo.create({ ...t, sectionId: saved.id }),
+      this.translationRepo.create({ ...t, items: this.assignItemIds(t.items), sectionId: saved.id }),
     );
     await this.translationRepo.save(translations);
 
@@ -105,13 +107,15 @@ export class PageSectionsService extends BaseService {
       order: dto.order ?? section.order,
       isActive: dto.isActive ?? section.isActive,
       image: dto.image !== undefined ? dto.image : section.image,
+      images: dto.images !== undefined ? this.assignImageIds(dto.images, section.images) : section.images,
     });
     await this.sectionRepo.save(section);
 
     if (dto.translations?.length) {
       for (const t of dto.translations) {
+        const existing = await this.translationRepo.findOne({ where: { sectionId: id, lang: t.lang } });
         await this.translationRepo.upsert(
-          { ...t, sectionId: id },
+          { ...t, items: this.assignItemIds(t.items, existing?.items), sectionId: id },
           { conflictPaths: ['sectionId', 'lang'] },
         );
       }
@@ -136,11 +140,38 @@ export class PageSectionsService extends BaseService {
       id: section.id,
       sectionKey: section.sectionKey,
       order: section.order,
-      ...(section.image ? { image: section.image } : {}),
+      image: section.image ?? null,
+      images: section.images ?? [],
       tag: t?.tag ?? null,
       heading: t?.heading ?? null,
-      ...(t?.subheading ? { subheading: t.subheading } : {}),
+      subheading: t?.subheading ?? null,
+      content: t?.content ?? null,
+      items: t?.items ?? [],
     };
+  }
+
+  private assignImageIds(
+    incoming: { id?: string; url: string; order: number }[] | undefined,
+    existing: { id: string; url: string; order: number }[] = [],
+  ) {
+    if (!incoming) return undefined;
+    const existingIds = new Set(existing.map((e) => e.id));
+    return incoming.map((img) => ({
+      ...img,
+      id: img.id && existingIds.has(img.id) ? img.id : randomUUID(),
+    }));
+  }
+
+  private assignItemIds(
+    incoming: { id?: string; [key: string]: any }[] | undefined,
+    existing: { id?: string; [key: string]: any }[] = [],
+  ) {
+    if (!incoming) return undefined;
+    const existingIds = new Set(existing.map((e) => e.id).filter(Boolean));
+    return incoming.map((item) => ({
+      ...item,
+      id: item.id && existingIds.has(item.id) ? item.id : randomUUID(),
+    }));
   }
 
   async findPublicList(lang: string, siteId: number) {

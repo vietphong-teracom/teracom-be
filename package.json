@@ -26,7 +26,8 @@
     "db:seed:branches": "ts-node -r tsconfig-paths/register src/scripts/seed-branches.ts",
     "db:patch:branches": "ts-node -r tsconfig-paths/register src/scripts/patch-branches-business-areas.ts",
     "db:seed:product-videosnap": "ts-node -r tsconfig-paths/register src/scripts/seed-product-videosnap.ts",
-    "db:seed:service-ptpm": "ts-node -r tsconfig-paths/register src/scripts/seed-service-phat-trien-phan-mem.ts"
+    "db:seed:service-ptpm": "ts-node -r tsconfig-paths/register src/scripts/seed-service-phat-trien-phan-mem.ts",
+    "db:seed:career-section": "ts-node -r tsconfig-paths/register src/scripts/seed-career-section.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.0.0",

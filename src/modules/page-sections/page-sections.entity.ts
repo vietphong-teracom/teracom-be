@@ -35,6 +35,9 @@ export class PageSection extends BaseEntity {
   @Column({ name: 'image', type: 'varchar', length: 500, nullable: true })
   image: string;
 
+  @Column({ name: 'images', type: 'jsonb', nullable: true })
+  images: { id: string; url: string; order: number }[];
+
   @OneToMany(() => PageSectionTranslation, (t) => t.section, { cascade: true })
   translations: PageSectionTranslation[];
 }
@@ -63,4 +66,10 @@ export class PageSectionTranslation {
 
   @Column({ name: 'subheading', type: 'varchar', length: 500, nullable: true })
   subheading: string;
+
+  @Column({ name: 'content', type: 'text', nullable: true })
+  content: string;
+
+  @Column({ name: 'items', type: 'jsonb', nullable: true })
+  items: { id?: string; group?: string; icon?: string; title?: string; description?: string }[];
 }

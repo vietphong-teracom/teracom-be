@@ -7,10 +7,56 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   MaxLength,
+  Min,
   ValidateNested,
 } from 'class-validator';
 import { PaginationDto } from '../../base/base.dto';
+
+export class PageSectionImageDto {
+  @ApiPropertyOptional({ description: 'UUID do BE sinh, FE giữ lại khi update' })
+  @IsOptional()
+  @IsUUID()
+  id?: string;
+
+  @ApiProperty({ example: 'https://data-minio.teracom.vn/teracom/careers/life.jpg' })
+  @IsString()
+  @IsNotEmpty()
+  url: string;
+
+  @ApiProperty({ example: 1 })
+  @IsInt()
+  @Min(0)
+  order: number;
+}
+
+export class PageSectionItemDto {
+  @ApiPropertyOptional({ description: 'UUID do BE sinh, FE giữ lại khi update' })
+  @IsOptional()
+  @IsUUID()
+  id?: string;
+
+  @ApiPropertyOptional({ example: 'benefits', description: 'Nhóm: benefits | development' })
+  @IsOptional()
+  @IsString()
+  group?: string;
+
+  @ApiPropertyOptional({ example: 'https://data-minio.teracom.vn/icon/shield.svg' })
+  @IsOptional()
+  @IsString()
+  icon?: string;
+
+  @ApiPropertyOptional({ example: 'Bảo hiểm đầy đủ' })
+  @IsOptional()
+  @IsString()
+  title?: string;
+
+  @ApiPropertyOptional({ example: 'Mô tả ngắn' })
+  @IsOptional()
+  @IsString()
+  description?: string;
+}
 
 export class PageSectionTranslationDto {
   @ApiProperty({ example: 'vi' })
@@ -35,6 +81,18 @@ export class PageSectionTranslationDto {
   @IsString()
   @MaxLength(500)
   subheading?: string;
+
+  @ApiPropertyOptional({ description: 'Nội dung HTML dài (Life at TERACOM body)' })
+  @IsOptional()
+  @IsString()
+  content?: string;
+
+  @ApiPropertyOptional({ type: [PageSectionItemDto], description: 'Items có icon + title, phân nhóm qua group' })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => PageSectionItemDto)
+  items?: PageSectionItemDto[];
 }
 
 export class CreatePageSectionDto {
@@ -54,10 +112,17 @@ export class CreatePageSectionDto {
   @IsBoolean()
   isActive?: boolean;
 
-  @ApiPropertyOptional({ example: 'https://data-minio.teracom.vn/teracom/home/hero.png', description: 'Ảnh minh hoạ cho section (không phụ thuộc ngôn ngữ)' })
+  @ApiPropertyOptional({ example: 'https://data-minio.teracom.vn/teracom/home/hero.png', description: 'Ảnh banner chính (không phụ thuộc ngôn ngữ)' })
   @IsOptional()
   @IsString()
   image?: string;
+
+  @ApiPropertyOptional({ type: [PageSectionImageDto], description: 'Danh sách ảnh phụ có thứ tự' })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => PageSectionImageDto)
+  images?: PageSectionImageDto[];
 
   @ApiProperty({ type: [PageSectionTranslationDto] })
   @IsArray()
@@ -97,12 +162,28 @@ export class PublicPageSectionFilterDto {
 
 // ─── Response ─────────────────────────────────────────────────────────────────
 
+export class PageSectionImageResponseDto {
+  @ApiProperty() id: string;
+  @ApiProperty() url: string;
+  @ApiProperty() order: number;
+}
+
+export class PageSectionItemResponseDto {
+  @ApiProperty({ nullable: true }) id: string;
+  @ApiProperty({ nullable: true }) group: string;
+  @ApiProperty({ nullable: true }) icon: string;
+  @ApiProperty({ nullable: true }) title: string;
+  @ApiProperty({ nullable: true }) description: string;
+}
+
 export class PageSectionTranslationResponseDto {
   @ApiProperty() id: number;
   @ApiProperty() lang: string;
   @ApiProperty() tag: string;
   @ApiProperty() heading: string;
   @ApiProperty({ nullable: true }) subheading: string;
+  @ApiProperty({ nullable: true }) content: string;
+  @ApiProperty({ type: [PageSectionItemResponseDto], nullable: true }) items: PageSectionItemResponseDto[];
 }
 
 export class PageSectionResponseDto {
@@ -112,6 +193,7 @@ export class PageSectionResponseDto {
   @ApiProperty() order: number;
   @ApiProperty() isActive: boolean;
   @ApiProperty({ nullable: true }) image: string;
+  @ApiProperty({ type: [PageSectionImageResponseDto], nullable: true }) images: PageSectionImageResponseDto[];
   @ApiProperty({ type: [PageSectionTranslationResponseDto] }) translations: PageSectionTranslationResponseDto[];
   @ApiProperty() createdAt: Date;
   @ApiProperty() updatedAt: Date;
