@@ -81,6 +81,7 @@ export class AboutUsService extends BaseService {
     const item = this.repo.create({
       siteId,
       sectionKey: dto.sectionKey,
+      image: dto.image ?? null,
       images: dto.images ?? null,
       order: dto.order ?? 0,
       isActive: dto.isActive ?? true,
@@ -104,6 +105,7 @@ export class AboutUsService extends BaseService {
     }
 
     Object.assign(item, {
+      image: dto.image !== undefined ? dto.image : item.image,
       images: dto.images !== undefined ? dto.images : item.images,
       order: dto.order ?? item.order,
       isActive: dto.isActive ?? item.isActive,
@@ -134,11 +136,20 @@ export class AboutUsService extends BaseService {
 
   private flattenTranslation(section: AboutSection) {
     const t = section.translations?.[0];
+    const images = Array.isArray(section.images)
+      ? section.images.map((image, index) =>
+          typeof image === 'string'
+            ? { url: image, order: index }
+            : image,
+        )
+      : [];
+
     return {
       id: section.id,
       sectionKey: section.sectionKey,
       order: section.order,
-      ...(section.images?.length ? { images: section.images } : {}),
+      image: section.image ?? null,
+      images,
       tag: t?.tag ?? null,
       heading: t?.heading ?? null,
       ...(t?.subheading ? { subheading: t.subheading } : {}),

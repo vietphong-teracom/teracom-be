@@ -1,4 +1,4 @@
-import { ApiProperty, PartialType } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import {
   IsArray,
   IsBoolean,
@@ -10,7 +10,82 @@ import {
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { PaginationDto } from '../../base/base.dto';
-import { AboutSectionItem } from './about-us.interface';
+import { AboutSectionImage, AboutSectionItem } from './about-us.interface';
+
+export class AboutSectionImageDto {
+  @ApiPropertyOptional({ description: 'UUID do BE sinh, FE giữ lại khi update' })
+  @IsOptional()
+  @IsString()
+  id?: string;
+
+  @ApiProperty({ example: 'https://data-minio.teracom.vn/teracom/about/banner.jpg' })
+  @IsString()
+  @IsNotEmpty()
+  url: string;
+
+  @ApiProperty({ example: 1 })
+  @Type(() => Number)
+  @IsInt()
+  order: number;
+}
+
+export class AboutSectionItemDto {
+  @ApiPropertyOptional({ description: 'UUID do BE sinh, FE giữ lại khi update' })
+  @IsOptional()
+  @IsString()
+  id?: string;
+
+  @ApiPropertyOptional({ example: 'benefits', description: 'Nhóm item: benefits | development' })
+  @IsOptional()
+  @IsString()
+  group?: string;
+
+  @ApiPropertyOptional({ example: 'https://data-minio.teracom.vn/icon/shield.svg' })
+  @IsOptional()
+  @IsString()
+  icon?: string;
+
+  @ApiPropertyOptional({ example: 'Bảo hiểm đầy đủ' })
+  @IsOptional()
+  @IsString()
+  title?: string;
+
+  @ApiPropertyOptional({ example: 'Mô tả ngắn' })
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @ApiPropertyOptional({ example: 'mission', description: 'Chỉ dùng cho who-we-are' })
+  @IsOptional()
+  @IsString()
+  type?: string;
+
+  @ApiPropertyOptional({ example: 'Sứ mệnh', description: 'Chỉ dùng cho who-we-are' })
+  @IsOptional()
+  @IsString()
+  heading?: string;
+
+  @ApiPropertyOptional({ example: 'https://data-minio.teracom.vn/about/mission.png' })
+  @IsOptional()
+  @IsString()
+  image?: string;
+
+  @ApiPropertyOptional({ type: [String], example: ['bullet1', 'bullet2'] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  points?: string[];
+
+  @ApiPropertyOptional({ example: '200+' })
+  @IsOptional()
+  @IsString()
+  number?: string;
+
+  @ApiPropertyOptional({ example: 'Chuyên gia' })
+  @IsOptional()
+  @IsString()
+  label?: string;
+}
 
 // ─── Translation ──────────────────────────────────────────────────────────────
 
@@ -42,11 +117,13 @@ export class AboutSectionTranslationDto {
 
   @ApiProperty({
     required: false,
-    description: 'Danh sách động (mission bullets / values / stats)',
-    example: [{ type: 'mission', heading: 'Sứ mệnh', image: '', points: ['bullet1'] }],
+    description: 'Danh sách động (mission bullets / values / stats / benefits / development)',
+    type: [AboutSectionItemDto],
   })
   @IsOptional()
   @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => AboutSectionItemDto)
   items?: AboutSectionItem[];
 }
 
@@ -58,11 +135,17 @@ export class CreateAboutSectionDto {
   @IsNotEmpty()
   sectionKey: string;
 
-  @ApiProperty({ required: false, type: [String], example: ['https://cdn.teracom.vn/about/img1.jpg'] })
+  @ApiProperty({ required: false, example: 'https://cdn.teracom.vn/about/banner.jpg' })
+  @IsOptional()
+  @IsString()
+  image?: string;
+
+  @ApiProperty({ required: false, type: [AboutSectionImageDto], example: [{ id: 'uuid', url: 'https://cdn.teracom.vn/about/img1.jpg', order: 1 }] })
   @IsOptional()
   @IsArray()
-  @IsString({ each: true })
-  images?: string[];
+  @ValidateNested({ each: true })
+  @Type(() => AboutSectionImageDto)
+  images?: AboutSectionImageDto[];
 
   @ApiProperty({ required: false, default: 0 })
   @IsOptional()
@@ -93,14 +176,15 @@ export class AboutSectionTranslationResponseDto {
   @ApiProperty({ nullable: true }) heading: string;
   @ApiProperty({ nullable: true }) subheading: string;
   @ApiProperty({ nullable: true }) body: string;
-  @ApiProperty({ nullable: true, type: 'array', items: { type: 'object' } }) items: any[];
+  @ApiProperty({ nullable: true, type: [AboutSectionItemDto] }) items: AboutSectionItemDto[];
 }
 
 export class AboutSectionResponseDto {
   @ApiProperty() id: number;
   @ApiProperty() siteId: number;
   @ApiProperty() sectionKey: string;
-  @ApiProperty({ nullable: true, type: [String] }) images: string[];
+  @ApiProperty({ nullable: true }) image: string;
+  @ApiProperty({ nullable: true, type: [AboutSectionImageDto] }) images: AboutSectionImage[];
   @ApiProperty() order: number;
   @ApiProperty() isActive: boolean;
   @ApiProperty({ type: [AboutSectionTranslationResponseDto] }) translations: AboutSectionTranslationResponseDto[];

@@ -1,4 +1,8 @@
 export interface AboutSectionItem {
+  id?: string;
+  group?: string;
+  icon?: string;
+
   // who-we-are sub-sections (type: mission | vision)
   type?: 'mission' | 'vision';
   heading?: string;
@@ -12,4 +16,10 @@ export interface AboutSectionItem {
   // corporate-locations stats
   number?: string;
   label?: string;
+}
+
+export interface AboutSectionImage {
+  id?: string;
+  url: string;
+  order: number;
 }

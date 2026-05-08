@@ -7,6 +7,7 @@
  * Chạy: npm run db:seed:about-us
  */
 import 'reflect-metadata';
+import { randomUUID } from 'crypto';
 import { DataSource } from 'typeorm';
 import * as dotenv from 'dotenv';
 import { join } from 'path';
@@ -35,6 +36,7 @@ const SECTIONS = [
   {
     sectionKey: 'company-info',
     order: 1,
+    image: null,
     images: null,
     translations: {
       vi: {
@@ -65,6 +67,7 @@ const SECTIONS = [
   {
     sectionKey: 'who-we-are',
     order: 2,
+    image: null,
     images: null,
     translations: {
       vi: {
@@ -146,6 +149,7 @@ const SECTIONS = [
   {
     sectionKey: 'values',
     order: 3,
+    image: null,
     images: null,
     translations: {
       vi: {
@@ -191,6 +195,7 @@ const SECTIONS = [
   {
     sectionKey: 'corporate-locations',
     order: 4,
+    image: null,
     images: null,
     translations: {
       vi: {
@@ -231,6 +236,64 @@ const SECTIONS = [
       },
     },
   },
+
+  // ── 5. careers (migrated from home-sections) ────────────────────────────────
+  {
+    sectionKey: 'careers',
+    order: 5,
+    image: null,
+    images: [],
+    translations: {
+      vi: {
+        tag: 'People & Culture',
+        heading: 'Life at TERACOM',
+        subheading: 'Môi trường làm việc năng động, sáng tạo và đầy cơ hội phát triển',
+        body: '<p>Tại TERACOM, chúng tôi tin rằng con người là tài sản quý giá nhất. Chúng tôi cam kết xây dựng môi trường làm việc hỗ trợ và trao quyền, nơi mỗi cá nhân được coi trọng, phát huy và được khuyến khích phát triển.</p><p>Đội ngũ của chúng tôi là những chuyên gia đam mê, hợp tác cởi mở và chịu trách nhiệm với công việc. Chúng tôi xây dựng văn hóa doanh nghiệp trên nền tảng tin cậy, chính trực và cải tiến liên tục.</p>',
+        items: [
+          { id: randomUUID(), group: 'benefits', icon: '', title: 'Bảo hiểm đầy đủ', description: '' },
+          { id: randomUUID(), group: 'benefits', icon: '', title: 'Lương Hàng 13', description: '' },
+          { id: randomUUID(), group: 'benefits', icon: '', title: 'Thưởng ngày lễ', description: '' },
+          { id: randomUUID(), group: 'benefits', icon: '', title: 'Team Building', description: '' },
+          { id: randomUUID(), group: 'development', icon: '', title: 'Lộ trình nghề nghiệp', description: '' },
+          { id: randomUUID(), group: 'development', icon: '', title: 'Học tập liên tục', description: '' },
+          { id: randomUUID(), group: 'development', icon: '', title: 'Thăng tiến theo năng lực', description: '' },
+          { id: randomUUID(), group: 'development', icon: '', title: 'Cơ hội đa phòng ban', description: '' },
+        ],
+      },
+      en: {
+        tag: 'People & Culture',
+        heading: 'Life at TERACOM',
+        subheading: 'A dynamic, creative workplace full of growth opportunities',
+        body: '<p>At TERACOM, we believe people are our greatest asset. We are committed to building a supportive and empowering workplace where each individual is valued, empowered, and encouraged to grow.</p><p>Our team is made up of passionate professionals who collaborate openly and take ownership of their work. We promote a corporate culture built on trust, integrity, and continuous improvement.</p>',
+        items: [
+          { id: randomUUID(), group: 'benefits', icon: '', title: 'Full Insurance', description: '' },
+          { id: randomUUID(), group: 'benefits', icon: '', title: '13th Month Salary', description: '' },
+          { id: randomUUID(), group: 'benefits', icon: '', title: 'Holiday Bonus', description: '' },
+          { id: randomUUID(), group: 'benefits', icon: '', title: 'Team Building', description: '' },
+          { id: randomUUID(), group: 'development', icon: '', title: 'Career Path', description: '' },
+          { id: randomUUID(), group: 'development', icon: '', title: 'Continuous Learning', description: '' },
+          { id: randomUUID(), group: 'development', icon: '', title: 'Performance-Based Advancement', description: '' },
+          { id: randomUUID(), group: 'development', icon: '', title: 'Cross-Functional Opportunities', description: '' },
+        ],
+      },
+      ja: {
+        tag: 'ピープル & カルチャー',
+        heading: 'Life at TERACOM',
+        subheading: 'ダイナミックで創造的な、成長機会に満ちた職場環境',
+        body: '<p>TERAVOMでは、人材こそが最大の資産であると信じています。すべての個人が尊重され、力を発揮し、成長を促される職場環境を構築することに取り組んでいます。</p><p>私たちのチームは、オープンに協力し合い、仕事に責任を持つ情熱的なプロフェッショナルで構成されています。信頼、誠実さ、継続的な改善に基づく企業文化を推進しています。</p>',
+        items: [
+          { id: randomUUID(), group: 'benefits', icon: '', title: '各種保険完備', description: '' },
+          { id: randomUUID(), group: 'benefits', icon: '', title: '13か月給与', description: '' },
+          { id: randomUUID(), group: 'benefits', icon: '', title: '祝日ボーナス', description: '' },
+          { id: randomUUID(), group: 'benefits', icon: '', title: 'チームビルディング', description: '' },
+          { id: randomUUID(), group: 'development', icon: '', title: 'キャリアパス', description: '' },
+          { id: randomUUID(), group: 'development', icon: '', title: '継続的な学習', description: '' },
+          { id: randomUUID(), group: 'development', icon: '', title: '実績に基づく昇進', description: '' },
+          { id: randomUUID(), group: 'development', icon: '', title: '部門横断的な機会', description: '' },
+        ],
+      },
+    },
+  },
 ];
 
 // ─── Seed logic ───────────────────────────────────────────────────────────────
@@ -252,6 +315,7 @@ async function seed() {
       section = sectionRepo.create({
         siteId: SITE_ID,
         sectionKey: def.sectionKey,
+        image: def.image ?? null,
         images: def.images,
         order: def.order,
         isActive: true,

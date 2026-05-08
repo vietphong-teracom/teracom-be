@@ -1,10 +1,33 @@
 /**
- * Seed script: section trang Careers (key = 'careers')
+ * DEPRECATED: Seed script for careers section (key = 'careers')
  *
- * Tạo 1 section gộp banner + Life at TERACOM + benefits + development
- * cho site_id=1. Idempotent — chạy nhiều lần an toàn.
+ * ⚠️  THIS SCRIPT IS DEPRECATED - Use `npm run db:seed:about-us` instead
  *
- * Chạy: npm run db:seed:career-section
+ * Migration Context:
+ * - Careers section has been moved from home_sections (page-sections module)
+ *   to about_sections (about-us module) as of 2026-05-08.
+ * - The source-of-truth for careers section data is now managed by seed-about-us.ts
+ * - Public endpoint: /public/about-us/careers (instead of /public/home-sections/careers)
+ * - Admin endpoint: /about-us/careers (instead of /home-sections/:id)
+ *
+ * What This Script Does (Legacy):
+ * Creates 1 section for "Life at TERACOM" with benefits + development items
+ * for site_id=1. Idempotent — safe to run multiple times.
+ *
+ * Why It's Deprecated:
+ * 1. Data is now seeded by seed-about-us.ts as the canonical source
+ * 2. Running this script may recreate data in home_sections that migration deleted
+ * 3. Can cause data inconsistency if both home-sections and about-sections contain careers
+ *
+ * Migration Reference:
+ * - Migration: 1778510000000-MoveCareersSectionToAboutUs.ts
+ * - Status: Data automatically migrated and old records soft-deleted
+ *
+ * New Command:
+ * npm run db:seed:about-us
+ *
+ * Emergency Rollback (if needed):
+ * npm run db:revert  # Runs migration down() to restore home_sections careers data
  */
 import 'reflect-metadata';
 import { randomUUID } from 'crypto';
