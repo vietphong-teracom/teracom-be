@@ -14,7 +14,7 @@ async function bootstrap() {
   // CORS
   const allowedOrigins = process.env.CORS_ORIGINS
     ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())
-    : ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:5173', 'http://localhost:5174', 'https://cms-new.teracom.vn', 'https://new.teracom.vn', 'https://new-dev.teracom.vn'];
+    : ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:5173', 'http://localhost:5174', 'https://cms-new.teracom.vn', 'https://new.teracom.vn', 'https://new-dev.teracom.vn', 'https://teracom-japan.jp'];
 
   app.enableCors({
     origin: allowedOrigins,
