@@ -66,6 +66,16 @@ export class ProductTranslationDto {
   @IsString()
   @IsOptional()
   metaDescription?: string;
+
+  @ApiPropertyOptional({ description: 'Mô tả hiển thị trên home theo ngôn ngữ' })
+  @IsString()
+  @IsOptional()
+  description?: string;
+
+  @ApiPropertyOptional({ description: 'Link điều hướng theo ngôn ngữ' })
+  @IsString()
+  @IsOptional()
+  link?: string;
 }
 
 export class SectionTranslationDto {
@@ -122,6 +132,16 @@ export class CreateProductDto {
   @IsString()
   @IsOptional()
   thumbnail?: string;
+
+  @ApiPropertyOptional({ type: [String], description: 'Danh sách ảnh hiển thị ở màn home' })
+  @IsArray()
+  @IsOptional()
+  images?: string[];
+
+  @ApiPropertyOptional({ default: true, description: 'Bật/tắt hiển thị trên màn home' })
+  @IsBoolean()
+  @IsOptional()
+  isHomeActive?: boolean;
 
   @ApiPropertyOptional({ enum: ProductStatus, default: ProductStatus.DRAFT })
   @IsEnum(ProductStatus)
@@ -210,6 +230,8 @@ export class ProductTranslationResponseDto {
   @ApiProperty() name: string;
   @ApiPropertyOptional() metaTitle: string;
   @ApiPropertyOptional() metaDescription: string;
+  @ApiPropertyOptional() description: string;
+  @ApiPropertyOptional() link: string;
 }
 
 export class ProductResponseDto {
@@ -217,6 +239,8 @@ export class ProductResponseDto {
   @ApiProperty() siteId: number;
   @ApiProperty() slug: string;
   @ApiPropertyOptional() thumbnail: string;
+  @ApiPropertyOptional({ type: [String] }) images: string[];
+  @ApiProperty() isHomeActive: boolean;
   @ApiProperty({ enum: ProductStatus }) status: ProductStatus;
   @ApiProperty() order: number;
   @ApiProperty({ type: [ProductTranslationResponseDto] }) translations: ProductTranslationResponseDto[];

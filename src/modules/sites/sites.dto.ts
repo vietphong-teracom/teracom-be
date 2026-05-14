@@ -45,10 +45,26 @@ export class SiteContactConfigDto {
   gmail?: string;
 }
 
+export class SiteRecruitmentConfigDto {
+  @ApiProperty({ required: false, example: '0987654321' })
+  @IsOptional()
+  @IsString()
+  phone?: string;
+
+  @ApiProperty({ required: false, example: 'tuyendung@teracom.vn' })
+  @IsOptional()
+  @IsString()
+  email?: string;
+}
+
 export class SiteConfigDto {
   @ApiProperty({ required: false, type: () => SiteContactConfigDto })
   @IsOptional()
   contact?: SiteContactConfigDto;
+
+  @ApiProperty({ required: false, type: () => SiteRecruitmentConfigDto })
+  @IsOptional()
+  recruitment?: SiteRecruitmentConfigDto;
 }
 
 // ─── Site ─────────────────────────────────────────────────────────────────────

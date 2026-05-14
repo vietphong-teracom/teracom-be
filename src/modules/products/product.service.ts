@@ -85,6 +85,8 @@ export class ProductService extends BaseService {
       siteId,
       slug: dto.slug,
       thumbnail: dto.thumbnail,
+      images: dto.images,
+      isHomeActive: dto.isHomeActive ?? true,
       status: dto.status ?? ProductStatus.DRAFT,
       order: dto.order ?? 0,
     });
@@ -110,6 +112,8 @@ export class ProductService extends BaseService {
     Object.assign(product, {
       slug: dto.slug ?? product.slug,
       thumbnail: dto.thumbnail ?? product.thumbnail,
+      images: dto.images !== undefined ? dto.images : product.images,
+      isHomeActive: dto.isHomeActive !== undefined ? dto.isHomeActive : product.isHomeActive,
       status: dto.status ?? product.status,
       order: dto.order ?? product.order,
     });
@@ -224,13 +228,15 @@ export class ProductService extends BaseService {
       .leftJoinAndSelect('p.translations', 't', 't.lang = :lang', { lang })
       .where('p.siteId = :siteId', { siteId })
       .andWhere('p.status = :status', { status: ProductStatus.PUBLISHED })
+      .andWhere('p.isHomeActive = true')
       .andWhere('p.deletedAt IS NULL')
       .orderBy('p.order', 'ASC')
       .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 20))
       .take(filter.limit ?? 20);
 
     const [data, total] = await qb.getManyAndCount();
-    return this.paginate(data, total, filter.page, filter.limit ?? 20);
+    const localizedData = data.map((product) => this.transformPublicListProduct(product));
+    return this.paginate(localizedData as any, total, filter.page, filter.limit ?? 20);
   }
 
   async findPublicBySlug(slug: string, lang: string, siteId: number): Promise<any> {
@@ -254,9 +260,13 @@ export class ProductService extends BaseService {
       id: product.id,
       slug: product.slug,
       thumbnail: product.thumbnail,
+      images: product.images ?? null,
+      isHomeActive: product.isHomeActive,
       name: trans?.name ?? null,
       metaTitle: trans?.metaTitle ?? null,
       metaDescription: trans?.metaDescription ?? null,
+      description: trans?.description ?? null,
+      link: trans?.link ?? null,
       sections: (product.sections ?? []).map((s) => this.transformPublicSection(s)),
     };
   }
@@ -292,6 +302,25 @@ export class ProductService extends BaseService {
       ctaUrl: trans?.ctaUrl ?? null,
       content: trans?.content ?? null,
       items: trans?.items ?? [],
+    };
+  }
+
+  private transformPublicListProduct(product: Product): any {
+    const trans = product.translations?.[0];
+    return {
+      id: product.id,
+      slug: product.slug,
+      thumbnail: product.thumbnail,
+      images: product.images ?? null,
+      isHomeActive: product.isHomeActive,
+      status: product.status,
+      order: product.order,
+      name: trans?.name ?? null,
+      metaTitle: trans?.metaTitle ?? null,
+      metaDescription: trans?.metaDescription ?? null,
+      description: trans?.description ?? null,
+      link: trans?.link ?? null,
+      translations: product.translations ?? [],
     };
   }
 }

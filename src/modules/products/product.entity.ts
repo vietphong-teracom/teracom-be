@@ -25,6 +25,12 @@ export class Product extends BaseEntity {
   @Column({ name: 'thumbnail', type: 'varchar', length: 500, nullable: true })
   thumbnail: string;
 
+  @Column({ name: 'images', type: 'jsonb', nullable: true, default: [] })
+  images: string[];
+
+  @Column({ name: 'is_home_active', type: 'boolean', default: true })
+  isHomeActive: boolean;
+
   @Column({
     name: 'status',
     type: 'enum',
@@ -63,6 +69,12 @@ export class ProductTranslation {
 
   @Column({ name: 'meta_description', type: 'varchar', length: 160, nullable: true })
   metaDescription: string;
+
+  @Column({ name: 'description', type: 'text', nullable: true })
+  description: string;
+
+  @Column({ name: 'link', type: 'varchar', length: 500, nullable: true })
+  link: string;
 
   @ManyToOne(() => Product, (p) => p.translations, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'product_id' })
