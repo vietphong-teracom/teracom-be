@@ -113,12 +113,13 @@ export class ServicesController {
 
   // ─── Blocks ─────────────────────────────────────────────────────────────────
 
-  @Post(':id/blocks')
+  @Post(':id/sections')
   @RequirePermission('services:update')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
-    summary: 'Thêm block nội dung cho dịch vụ',
-    description: 'Block keys: hero | overview | features | process | why-us | technologies',
+    summary: 'Thêm section nội dung cho dịch vụ',
+    description:
+      'Section keys: hero | feature-cards | intro | service-highlight-labo | process-timeline | capabilities-grid | capabilities-accordion | value-props | contact-cta | comprehensive-dev | odc-capabilities',
   })
   @ApiCreatedResponse({ type: SuccessOf(ServiceResponseDto) })
   async createBlock(
@@ -131,32 +132,32 @@ export class ServicesController {
     return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
   }
 
-  @Patch(':id/blocks/:blockId')
+  @Patch(':id/sections/:sectionId')
   @RequirePermission('services:update')
   @ApiOperation({ summary: 'Cập nhật block nội dung' })
   @ApiOkResponse({ type: SuccessOf(ServiceResponseDto) })
   async updateBlock(
     @Param('id', ParseIntPipe) id: number,
-    @Param('blockId', ParseIntPipe) blockId: number,
+    @Param('sectionId', ParseIntPipe) sectionId: number,
     @Body() body: UpdateServiceBlockDto,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    const data = await this.service.updateBlock(id, blockId, body, lang, siteId);
+    const data = await this.service.updateBlock(id, sectionId, body, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
   }
 
-  @Delete(':id/blocks/:blockId')
+  @Delete(':id/sections/:sectionId')
   @RequirePermission('services:update')
   @ApiOperation({ summary: 'Xóa block nội dung' })
   @ApiOkResponse({ description: 'Xóa thành công' })
   async deleteBlock(
     @Param('id', ParseIntPipe) id: number,
-    @Param('blockId', ParseIntPipe) blockId: number,
+    @Param('sectionId', ParseIntPipe) sectionId: number,
     @Language() lang: string,
     @CurrentSite() siteId: number,
   ) {
-    await this.service.deleteBlock(id, blockId, lang, siteId);
+    await this.service.deleteBlock(id, sectionId, lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
   }
 }

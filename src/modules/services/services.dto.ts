@@ -12,7 +12,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { PaginationDto } from '../../base/base.dto';
-import { ServiceStatus } from './services.enum';
+import { ServiceSectionKey, ServiceStatus } from './services.enum';
 
 // ─── Block Items ──────────────────────────────────────────────────────────────
 
@@ -61,9 +61,10 @@ export class ServiceBlockTranslationDto {
 export class CreateServiceBlockDto {
   @ApiProperty({
     example: 'hero',
-    description: 'Block key: hero | overview | features | process | why-us | technologies',
+    description:
+      'Block key: hero | feature-cards | intro | service-highlight-labo | process-timeline | capabilities-grid | capabilities-accordion | value-props | contact-cta | comprehensive-dev | odc-capabilities',
   })
-  @IsString()
+  @IsEnum(ServiceSectionKey)
   @IsNotEmpty()
   @MaxLength(100)
   blockKey: string;
@@ -206,7 +207,7 @@ export class ServiceBlockTranslationResponseDto {
 
 export class ServiceBlockResponseDto {
   @ApiProperty() id: number;
-  @ApiProperty() blockKey: string;
+  @ApiProperty({ enum: ServiceSectionKey }) blockKey: ServiceSectionKey;
   @ApiProperty() order: number;
   @ApiProperty() isActive: boolean;
   @ApiPropertyOptional() image: string;

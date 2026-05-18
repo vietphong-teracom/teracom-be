@@ -147,6 +147,11 @@ export class ServicesService extends BaseService {
     const service = await this.serviceRepo.findOne({ where: { id: serviceId, siteId, deletedAt: null } });
     if (!service) throw new NotFoundException(transMessage(lang, 'SERVICES.NOT_FOUND'));
 
+    const duplicate = await this.blockRepo.findOne({
+      where: { serviceId, blockKey: dto.blockKey },
+    });
+    if (duplicate) throw new BadRequestException(transMessage(lang, 'SERVICE_SECTIONS.DUPLICATE_KEY'));
+
     const block = this.blockRepo.create({
       serviceId,
       blockKey: dto.blockKey,
@@ -172,11 +177,11 @@ export class ServicesService extends BaseService {
     return this.findOne(serviceId, lang, siteId);
   }
 
-  async updateBlock(serviceId: number, blockId: number, dto: UpdateServiceBlockDto, lang: string, siteId: number): Promise<Service> {
+  async updateBlock(serviceId: number, sectionId: number, dto: UpdateServiceBlockDto, lang: string, siteId: number): Promise<Service> {
     const block = await this.blockRepo
       .createQueryBuilder('b')
       .innerJoin('b.service', 'svc', 'svc.siteId = :siteId AND svc.deletedAt IS NULL', { siteId })
-      .where('b.id = :blockId', { blockId })
+      .where('b.id = :sectionId', { sectionId })
       .andWhere('b.serviceId = :serviceId', { serviceId })
       .getOne();
 
@@ -194,11 +199,11 @@ export class ServicesService extends BaseService {
 
     if (dto.translations?.length) {
       for (const t of dto.translations) {
-        const existing = await this.blockTransRepo.findOne({ where: { blockId, lang: t.lang } });
+        const existing = await this.blockTransRepo.findOne({ where: { blockId: sectionId, lang: t.lang } });
         await this.blockTransRepo.upsert(
           {
             ...t,
-            blockId,
+            blockId: sectionId,
             items: this.assignItemIds(t.items ?? [], existing?.items),
           },
           { conflictPaths: ['blockId', 'lang'] },
@@ -209,16 +214,16 @@ export class ServicesService extends BaseService {
     return this.findOne(serviceId, lang, siteId);
   }
 
-  async deleteBlock(serviceId: number, blockId: number, lang: string, siteId: number): Promise<void> {
+  async deleteBlock(serviceId: number, sectionId: number, lang: string, siteId: number): Promise<void> {
     const block = await this.blockRepo
       .createQueryBuilder('b')
       .innerJoin('b.service', 'svc', 'svc.siteId = :siteId AND svc.deletedAt IS NULL', { siteId })
-      .where('b.id = :blockId', { blockId })
+      .where('b.id = :sectionId', { sectionId })
       .andWhere('b.serviceId = :serviceId', { serviceId })
       .getOne();
 
     if (!block) throw new NotFoundException(transMessage(lang, 'SERVICES.BLOCK_NOT_FOUND'));
-    await this.blockRepo.delete(blockId);
+    await this.blockRepo.delete(sectionId);
   }
 
   // ─── Public ─────────────────────────────────────────────────────────────────
