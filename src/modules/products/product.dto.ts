@@ -44,6 +44,11 @@ export class GenericItemDto {
   @IsString()
   @IsOptional()
   content?: string;
+
+  @ApiPropertyOptional({ description: 'Link điều hướng của item' })
+  @IsString()
+  @IsOptional()
+  link?: string;
 }
 
 // ─── Translation DTOs ─────────────────────────────────────────────────────────
@@ -253,6 +258,7 @@ export class GenericItemResponseDto {
   @ApiPropertyOptional() title: string;
   @ApiPropertyOptional() description: string;
   @ApiPropertyOptional() content: string;
+  @ApiPropertyOptional() link: string;
 }
 
 export class SectionTranslationResponseDto {

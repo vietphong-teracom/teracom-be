@@ -14,6 +14,60 @@ import {
 import { PaginationDto } from '../../base/base.dto';
 import { ServiceSectionKey, ServiceStatus } from './services.enum';
 
+// ─── Service Group Translations ────────────────────────────────────────────────
+
+export class ServiceGroupTranslationDto {
+  @ApiProperty({ example: 'vi' })
+  @IsString()
+  @IsNotEmpty()
+  lang: string;
+
+  @ApiProperty({ example: 'Dịch vụ phát triển phần mềm' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  name: string;
+
+  @ApiPropertyOptional({ description: 'Mô tả nhóm dịch vụ' })
+  @IsOptional()
+  @IsString()
+  description?: string;
+}
+
+// ─── Service Group CRUD ───────────────────────────────────────────────────────
+
+export class CreateServiceGroupDto {
+  @ApiProperty({ example: 'software-development', description: 'slug duy nhất trong site' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  slug: string;
+
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500) icon?: string;
+
+  @ApiPropertyOptional({ example: 0 })
+  @IsOptional()
+  @IsInt()
+  @Type(() => Number)
+  order?: number;
+
+  @ApiProperty({ type: [ServiceGroupTranslationDto] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ServiceGroupTranslationDto)
+  translations: ServiceGroupTranslationDto[];
+}
+
+export class UpdateServiceGroupDto extends PartialType(CreateServiceGroupDto) {}
+
+export class ServiceGroupResponseDto {
+  @ApiProperty() id: number;
+  @ApiProperty() slug: string;
+  @ApiPropertyOptional() icon: string;
+  @ApiProperty() order: number;
+  @ApiProperty({ type: [ServiceGroupTranslationDto] }) translations: ServiceGroupTranslationDto[];
+}
+
 // ─── Block Items ──────────────────────────────────────────────────────────────
 
 export class ServiceBlockItemDto {
@@ -31,6 +85,7 @@ export class ServiceBlockItemDto {
   @ApiPropertyOptional() @IsOptional() @IsString() title?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() description?: string;
   @ApiPropertyOptional({ description: 'Nội dung HTML' }) @IsOptional() @IsString() content?: string;
+  @ApiPropertyOptional({ description: 'Link điều hướng của item' }) @IsOptional() @IsString() link?: string;
 }
 
 // ─── Block Translations ───────────────────────────────────────────────────────
@@ -131,6 +186,12 @@ export class CreateServiceDto {
   @MaxLength(255)
   slug: string;
 
+  @ApiPropertyOptional({ description: 'ID nhóm dịch vụ' })
+  @IsOptional()
+  @IsInt()
+  @Type(() => Number)
+  groupId?: number;
+
   @ApiPropertyOptional() @IsOptional() @IsString() thumbnail?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() icon?: string;
 
@@ -169,6 +230,12 @@ export class ServiceFilterDto extends PaginationDto {
   @IsString()
   lang?: string;
 
+  @ApiPropertyOptional({ description: 'ID nhóm dịch vụ' })
+  @IsOptional()
+  @IsInt()
+  @Type(() => Number)
+  groupId?: number;
+
   @ApiPropertyOptional({ enum: ServiceStatus })
   @IsOptional()
   @IsEnum(ServiceStatus)
@@ -191,6 +258,7 @@ export class ServiceBlockItemResponseDto {
   @ApiPropertyOptional() title: string;
   @ApiPropertyOptional() description: string;
   @ApiPropertyOptional() content: string;
+  @ApiPropertyOptional() link: string;
 }
 
 export class ServiceBlockTranslationResponseDto {

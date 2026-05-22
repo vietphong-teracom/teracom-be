@@ -283,6 +283,7 @@ export class ProductService extends BaseService {
       ...(item.title !== undefined && { title: item.title }),
       ...(item.description !== undefined && { description: item.description }),
       ...(item.content !== undefined && { content: item.content }),
+      ...(item.link !== undefined && { link: item.link }),
     }));
   }
 

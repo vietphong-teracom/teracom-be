@@ -5,4 +5,5 @@ export interface ServiceBlockItem {
   title?: string;
   description?: string;
   content?: string;
+  link?: string;
 }

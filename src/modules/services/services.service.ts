@@ -10,15 +10,19 @@ import {
   ServiceBlock,
   ServiceBlockTranslation,
   ServiceTranslation,
+  ServiceGroup,
+  ServiceGroupTranslation,
 } from './services.entity';
 import {
   CreateServiceBlockDto,
   CreateServiceDto,
+  CreateServiceGroupDto,
   PublicServiceFilterDto,
   ServiceBlockItemDto,
   ServiceFilterDto,
   UpdateServiceBlockDto,
   UpdateServiceDto,
+  UpdateServiceGroupDto,
 } from './services.dto';
 import { ServiceStatus } from './services.enum';
 import { ServiceBlockItem } from './services.interface';
@@ -34,8 +38,143 @@ export class ServicesService extends BaseService {
     private readonly blockRepo: Repository<ServiceBlock>,
     @InjectRepository(ServiceBlockTranslation)
     private readonly blockTransRepo: Repository<ServiceBlockTranslation>,
+    @InjectRepository(ServiceGroup)
+    private readonly groupRepo: Repository<ServiceGroup>,
+    @InjectRepository(ServiceGroupTranslation)
+    private readonly groupTransRepo: Repository<ServiceGroupTranslation>,
   ) {
     super();
+  }
+
+  // ─── Admin: Service Groups ──────────────────────────────────────────────────
+
+  async findAllGroups(siteId: number): Promise<ServiceGroup[]> {
+    return this.groupRepo
+      .createQueryBuilder('g')
+      .leftJoinAndSelect('g.translations', 't')
+      .where('g.siteId = :siteId', { siteId })
+      .andWhere('g.deletedAt IS NULL')
+      .orderBy('g.order', 'ASC')
+      .getMany();
+  }
+
+  // Public: get groups with translations filtered by lang
+  async findPublicGroups(lang: string, siteId: number): Promise<any[]> {
+    const qb = this.groupRepo
+      .createQueryBuilder('g')
+      .leftJoinAndSelect('g.translations', 't', 't.lang = :lang', { lang })
+      .where('g.siteId = :siteId', { siteId })
+      .andWhere('g.deletedAt IS NULL')
+      .orderBy('g.order', 'ASC');
+
+    const groups = await qb.getMany();
+
+    if (!groups.length) return [];
+
+    // Fetch published services that belong to these groups (filtered by lang)
+    const groupIds = groups.map((g) => g.id);
+    const services = await this.serviceRepo
+      .createQueryBuilder('s')
+      .leftJoinAndSelect('s.translations', 't', 't.lang = :lang', { lang })
+      .where('s.siteId = :siteId', { siteId })
+      .andWhere('s.status = :status', { status: ServiceStatus.PUBLISHED })
+      .andWhere('s.deletedAt IS NULL')
+      .andWhere('s.groupId IN (:...groupIds)', { groupIds })
+      .orderBy('s.order', 'ASC')
+      .getMany();
+
+    // Group services by groupId
+    const servicesByGroup = new Map<number, any[]>();
+    for (const s of services) {
+      const item = {
+        id: s.id,
+        slug: s.slug,
+        thumbnail: s.thumbnail ?? null,
+        icon: s.icon ?? null,
+        name: s.translations?.[0]?.name ?? null,
+        shortDescription: s.translations?.[0]?.shortDescription ?? null,
+        order: s.order,
+      };
+      const list = servicesByGroup.get(s.groupId) ?? [];
+      list.push(item);
+      servicesByGroup.set(s.groupId, list);
+    }
+
+    return groups.map((g) => ({
+      id: g.id,
+      slug: g.slug,
+      icon: g.icon ?? null,
+      order: g.order,
+      name: g.translations?.[0]?.name ?? null,
+      description: g.translations?.[0]?.description ?? null,
+      services: servicesByGroup.get(g.id) ?? [],
+    }));
+  }
+
+  async findOneGroup(id: number, siteId: number): Promise<ServiceGroup> {
+    const group = await this.groupRepo
+      .createQueryBuilder('g')
+      .leftJoinAndSelect('g.translations', 't')
+      .where('g.id = :id', { id })
+      .andWhere('g.siteId = :siteId', { siteId })
+      .andWhere('g.deletedAt IS NULL')
+      .getOne();
+
+    if (!group) throw new NotFoundException(transMessage('vi', 'SERVICES.GROUP_NOT_FOUND'));
+    return group;
+  }
+
+  async createGroup(dto: CreateServiceGroupDto, lang: string, siteId: number): Promise<ServiceGroup> {
+    const exists = await this.groupRepo.findOne({ where: { siteId, slug: dto.slug, deletedAt: null } });
+    if (exists) throw new BadRequestException(transMessage(lang, 'SERVICES.SLUG_ALREADY_EXISTS'));
+
+    const group = this.groupRepo.create({
+      siteId,
+      slug: dto.slug,
+      icon: dto.icon ?? null,
+      order: dto.order ?? 0,
+    });
+    const saved = await this.groupRepo.save(group);
+
+    if (dto.translations?.length) {
+      const translations = dto.translations.map((t) =>
+        this.groupTransRepo.create({ ...t, groupId: saved.id }),
+      );
+      await this.groupTransRepo.save(translations);
+    }
+
+    return this.findOneGroup(saved.id, siteId);
+  }
+
+  async updateGroup(id: number, dto: UpdateServiceGroupDto, lang: string, siteId: number): Promise<ServiceGroup> {
+    const group = await this.groupRepo.findOne({ where: { id, siteId, deletedAt: null } });
+    if (!group) throw new NotFoundException(transMessage(lang, 'SERVICES.GROUP_NOT_FOUND'));
+
+    if (dto.slug && dto.slug !== group.slug) {
+      const exists = await this.groupRepo.findOne({ where: { siteId, slug: dto.slug, deletedAt: null } });
+      if (exists) throw new BadRequestException(transMessage(lang, 'SERVICES.SLUG_ALREADY_EXISTS'));
+    }
+
+    Object.assign(group, {
+      slug: dto.slug ?? group.slug,
+      icon: dto.icon !== undefined ? dto.icon : group.icon,
+      order: dto.order ?? group.order,
+    });
+    await this.groupRepo.save(group);
+
+    if (dto.translations?.length) {
+      for (const t of dto.translations) {
+        await this.groupTransRepo.upsert({ ...t, groupId: id }, { conflictPaths: ['groupId', 'lang'] });
+      }
+    }
+
+    return this.findOneGroup(id, siteId);
+  }
+
+  async softDeleteGroup(id: number, lang: string, siteId: number): Promise<void> {
+    const group = await this.groupRepo.findOne({ where: { id, siteId, deletedAt: null } });
+    if (!group) throw new NotFoundException(transMessage(lang, 'SERVICES.GROUP_NOT_FOUND'));
+    await this.groupRepo.softDelete(id);
   }
 
   // ─── Admin: Services ────────────────────────────────────────────────────────
@@ -52,6 +191,10 @@ export class ServicesService extends BaseService {
       qb.andWhere('s.status = :status', { status: filter.status });
     }
 
+    if (filter.groupId) {
+      qb.andWhere('s.groupId = :groupId', { groupId: filter.groupId });
+    }
+
     qb.orderBy('s.order', 'ASC')
       .addOrderBy('s.createdAt', 'DESC')
       .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 10))
@@ -65,6 +208,8 @@ export class ServicesService extends BaseService {
     const service = await this.serviceRepo
       .createQueryBuilder('s')
       .leftJoinAndSelect('s.translations', 't')
+      .leftJoinAndSelect('s.group', 'g')
+      .leftJoinAndSelect('g.translations', 'gt')
       .leftJoinAndSelect('s.blocks', 'b')
       .leftJoinAndSelect('b.translations', 'bt')
       .where('s.id = :id', { id })
@@ -81,6 +226,11 @@ export class ServicesService extends BaseService {
     const exists = await this.serviceRepo.findOne({ where: { siteId, slug: dto.slug, deletedAt: null } });
     if (exists) throw new BadRequestException(transMessage(lang, 'SERVICES.SLUG_ALREADY_EXISTS'));
 
+    if (dto.groupId) {
+      const group = await this.groupRepo.findOne({ where: { id: dto.groupId, siteId, deletedAt: null } });
+      if (!group) throw new NotFoundException(transMessage(lang, 'SERVICES.GROUP_NOT_FOUND'));
+    }
+
     if (dto.translations?.length) {
       const langs = dto.translations.map((t) => t.lang);
       if (new Set(langs).size !== langs.length) {
@@ -90,6 +240,7 @@ export class ServicesService extends BaseService {
 
     const service = this.serviceRepo.create({
       siteId,
+      groupId: dto.groupId ?? null,
       slug: dto.slug,
       thumbnail: dto.thumbnail ?? null,
       icon: dto.icon ?? null,
@@ -115,6 +266,16 @@ export class ServicesService extends BaseService {
     if (dto.slug && dto.slug !== service.slug) {
       const exists = await this.serviceRepo.findOne({ where: { siteId, slug: dto.slug, deletedAt: null } });
       if (exists) throw new BadRequestException(transMessage(lang, 'SERVICES.SLUG_ALREADY_EXISTS'));
+    }
+
+    if (dto.groupId !== undefined) {
+      if (dto.groupId === null) {
+        service.groupId = null;
+      } else {
+        const group = await this.groupRepo.findOne({ where: { id: dto.groupId, siteId, deletedAt: null } });
+        if (!group) throw new NotFoundException(transMessage(lang, 'SERVICES.GROUP_NOT_FOUND'));
+        service.groupId = dto.groupId;
+      }
     }
 
     Object.assign(service, {
@@ -233,6 +394,8 @@ export class ServicesService extends BaseService {
     const qb = this.serviceRepo
       .createQueryBuilder('s')
       .leftJoinAndSelect('s.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('s.group', 'g')
+      .leftJoinAndSelect('g.translations', 'gt', 'gt.lang = :lang', { lang })
       .where('s.siteId = :siteId', { siteId })
       .andWhere('s.status = :status', { status: ServiceStatus.PUBLISHED })
       .andWhere('s.deletedAt IS NULL')
@@ -270,7 +433,15 @@ export class ServicesService extends BaseService {
       shortDescription: trans?.shortDescription ?? null,
       metaTitle: trans?.metaTitle ?? null,
       metaDescription: trans?.metaDescription ?? null,
+      order: service.order,
       blocks: (service.blocks ?? []).map((b) => this.transformPublicBlock(b)),
+      group: service.group
+        ? {
+            id: service.group.id,
+            slug: service.group.slug,
+            name: service.group.translations?.[0]?.name ?? null,
+          }
+        : null,
     };
   }
 
@@ -285,6 +456,7 @@ export class ServicesService extends BaseService {
       ...(item.title !== undefined && { title: item.title }),
       ...(item.description !== undefined && { description: item.description }),
       ...(item.content !== undefined && { content: item.content }),
+      ...(item.link !== undefined && { link: item.link }),
     }));
   }
 
@@ -297,6 +469,14 @@ export class ServicesService extends BaseService {
       icon: service.icon ?? null,
       name: trans?.name ?? null,
       shortDescription: trans?.shortDescription ?? null,
+      order: service.order,
+      group: service.group
+        ? {
+            id: service.group.id,
+            slug: service.group.slug,
+            name: service.group.translations?.[0]?.name ?? null,
+          }
+        : null,
     };
   }
 

@@ -32,6 +32,11 @@ export const SERVICES_MESSAGE = {
     en: 'Service block not found.',
     ja: 'サービスブロックが見つかりません。',
   },
+  GROUP_NOT_FOUND: {
+    vi: 'Nhóm dịch vụ không tồn tại.',
+    en: 'Service group not found.',
+    ja: 'サービスグループが見つかりません。',
+  },
   DUPLICATE_LANG: {
     vi: 'Ngôn ngữ bị trùng trong danh sách translations.',
     en: 'Duplicate language in translations list.',

@@ -12,6 +12,57 @@ import { Site } from '../sites/sites.entity';
 import { ServiceStatus } from './services.enum';
 import { ServiceBlockItem } from './services.interface';
 
+@Entity('service_groups')
+export class ServiceGroup extends BaseEntity {
+  @PrimaryGeneratedColumn('increment')
+  id: number;
+
+  @Column({ name: 'site_id', type: 'int' })
+  siteId: number;
+
+  @ManyToOne(() => Site)
+  @JoinColumn({ name: 'site_id' })
+  site: Site;
+
+  @Column({ name: 'slug', type: 'varchar', length: 255 })
+  slug: string;
+
+  @Column({ name: 'icon', type: 'varchar', length: 500, nullable: true })
+  icon: string;
+
+  @Column({ name: 'order', type: 'int', default: 0 })
+  order: number;
+
+  @OneToMany(() => ServiceGroupTranslation, (t) => t.group, { cascade: true })
+  translations: ServiceGroupTranslation[];
+
+  @OneToMany(() => Service, (s) => s.group)
+  services: Service[];
+}
+
+@Entity('service_group_translations')
+@Unique(['groupId', 'lang'])
+export class ServiceGroupTranslation {
+  @PrimaryGeneratedColumn('increment')
+  id: number;
+
+  @Column({ name: 'group_id', type: 'int' })
+  groupId: number;
+
+  @ManyToOne(() => ServiceGroup, (g) => g.translations, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'group_id' })
+  group: ServiceGroup;
+
+  @Column({ name: 'lang', type: 'varchar', length: 5 })
+  lang: string;
+
+  @Column({ name: 'name', type: 'varchar', length: 255 })
+  name: string;
+
+  @Column({ name: 'description', type: 'text', nullable: true })
+  description: string;
+}
+
 @Entity('services')
 export class Service extends BaseEntity {
   @PrimaryGeneratedColumn('increment')
@@ -23,6 +74,13 @@ export class Service extends BaseEntity {
   @ManyToOne(() => Site)
   @JoinColumn({ name: 'site_id' })
   site: Site;
+
+  @Column({ name: 'group_id', type: 'int', nullable: true })
+  groupId: number | null;
+
+  @ManyToOne(() => ServiceGroup, (g) => g.services)
+  @JoinColumn({ name: 'group_id' })
+  group: ServiceGroup;
 
   @Column({ name: 'slug', type: 'varchar', length: 255 })
   slug: string;

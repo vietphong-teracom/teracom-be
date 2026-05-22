@@ -5,4 +5,5 @@ export interface GenericItem {
   title?: string;
   description?: string;
   content?: string;
+  link?: string;
 }

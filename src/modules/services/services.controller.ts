@@ -29,14 +29,92 @@ import { RequirePermission } from '../../decorators/require-permission.decorator
 import {
   CreateServiceBlockDto,
   CreateServiceDto,
+  CreateServiceGroupDto,
   PublicServiceFilterDto,
   ServiceFilterDto,
   ServiceResponseDto,
   UpdateServiceBlockDto,
   UpdateServiceDto,
+  UpdateServiceGroupDto,
+  ServiceGroupResponseDto,
 } from './services.dto';
 
-// ─── Admin ─────────────────────────────────────────────────────────────────────
+// ─── Admin: Service Groups ─────────────────────────────────────────────────────
+
+@Controller('service-groups')
+@ApiTags('Service Groups')
+@ApiBearerAuth()
+export class ServiceGroupsController {
+  constructor(private readonly service: ServicesService) {}
+
+  @Get()
+  @RequirePermission('services:read')
+  @ApiOperation({ summary: 'Danh sách nhóm dịch vụ' })
+  @ApiOkResponse({ type: [ServiceGroupResponseDto] })
+  async findAll(
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findAllGroups(siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Get(':id')
+  @RequirePermission('services:read')
+  @ApiOperation({ summary: 'Chi tiết nhóm dịch vụ' })
+  @ApiOkResponse({ type: SuccessOf(ServiceGroupResponseDto) })
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.findOneGroup(id, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+
+  @Post()
+  @RequirePermission('services:create')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Tạo nhóm dịch vụ mới' })
+  @ApiCreatedResponse({ type: SuccessOf(ServiceGroupResponseDto) })
+  async create(
+    @Body() body: CreateServiceGroupDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.createGroup(body, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.CREATED'), data);
+  }
+
+  @Patch(':id')
+  @RequirePermission('services:update')
+  @ApiOperation({ summary: 'Cập nhật nhóm dịch vụ' })
+  @ApiOkResponse({ type: SuccessOf(ServiceGroupResponseDto) })
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateServiceGroupDto,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    const data = await this.service.updateGroup(id, body, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.UPDATED'), data);
+  }
+
+  @Delete(':id')
+  @RequirePermission('services:delete')
+  @ApiOperation({ summary: 'Xóa mềm nhóm dịch vụ' })
+  @ApiOkResponse({ description: 'Xóa thành công' })
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Language() lang: string,
+    @CurrentSite() siteId: number,
+  ) {
+    await this.service.softDeleteGroup(id, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.DELETED'));
+  }
+}
+
+// ─── Admin: Services ───────────────────────────────────────────────────────────
 
 @Controller('services')
 @ApiTags('Services')
@@ -192,6 +270,22 @@ export class PublicServicesController {
     @CurrentSite() siteId: number,
   ) {
     const data = await this.service.findPublicBySlug(slug, lang, siteId);
+    return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
+  }
+}
+
+// Public: Service Groups
+@Controller('public/service-groups')
+@ApiTags('Public Service Groups')
+export class PublicServiceGroupsController {
+  constructor(private readonly service: ServicesService) {}
+
+  @Get()
+  @Public()
+  @ApiOperation({ summary: 'Danh sách nhóm dịch vụ (public)' })
+  @ApiOkResponse({ description: 'Trả về danh sách groups' })
+  async findAll(@Language() lang: string, @CurrentSite() siteId: number) {
+    const data = await this.service.findPublicGroups(lang, siteId);
     return buildSuccess(transMessage(lang, 'COMMON.SUCCESS'), data);
   }
 }
