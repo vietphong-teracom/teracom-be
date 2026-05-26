@@ -50,16 +50,25 @@ export class AuthService extends BaseService {
       { email: dto.email, password: dto.password, fullName: dto.fullName },
       lang,
     );
+    // Reload user to ensure roles.permissions are available
+    const fullUser = await this.usersService.findOne(user.id, lang);
     const { accessToken, refreshToken } = await this._issueTokens(user.id, user.email);
     const accessibleSites = await this._loadAccessibleSites(user.id);
+    const permissionSet = new Set<string>();
+    for (const r of fullUser.roles ?? []) {
+      for (const p of r.permissions ?? []) {
+        if (p?.name) permissionSet.add(p.name);
+      }
+    }
     return {
       accessToken,
       refreshToken,
       user: {
-        id: user.id,
-        email: user.email,
-        fullName: user.fullName,
-        role: user.roles?.[0] ? { id: user.roles[0].id, name: user.roles[0].name, displayName: user.roles[0].displayName } : null,
+        id: fullUser.id,
+        email: fullUser.email,
+        fullName: fullUser.fullName,
+        roles: (fullUser.roles ?? []).map((r) => ({ id: r.id, name: r.name, displayName: r.displayName })),
+        permissions: Array.from(permissionSet),
       },
       accessibleSites,
     };
@@ -80,6 +89,12 @@ export class AuthService extends BaseService {
 
     const { accessToken, refreshToken } = await this._issueTokens(user.id, user.email);
     const accessibleSites = await this._loadAccessibleSites(user.id);
+    const permissionSet = new Set<string>();
+    for (const r of user.roles ?? []) {
+      for (const p of r.permissions ?? []) {
+        if (p?.name) permissionSet.add(p.name);
+      }
+    }
     return {
       accessToken,
       refreshToken,
@@ -87,7 +102,8 @@ export class AuthService extends BaseService {
         id: user.id,
         email: user.email,
         fullName: user.fullName,
-        role: user.roles?.[0] ? { id: user.roles[0].id, name: user.roles[0].name, displayName: user.roles[0].displayName } : null,
+        roles: (user.roles ?? []).map((r) => ({ id: r.id, name: r.name, displayName: r.displayName })),
+        permissions: Array.from(permissionSet),
       },
       accessibleSites,
     };

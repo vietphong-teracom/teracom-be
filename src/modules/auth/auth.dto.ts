@@ -69,8 +69,11 @@ export class AuthUserDto {
   @ApiProperty()
   fullName: string;
 
-  @ApiProperty({ type: () => AuthRoleDto, nullable: true })
-  role: AuthRoleDto | null;
+  @ApiProperty({ type: () => [AuthRoleDto] })
+  roles: AuthRoleDto[];
+
+  @ApiProperty({ type: () => [String] })
+  permissions?: string[];
 }
 
 /** Thông tin site user có thể truy cập */

@@ -61,7 +61,7 @@ export class UsersService extends BaseService {
   async findOne(id: number, lang: string): Promise<User> {
     const user = await this.repo.findOne({
       where: { id, deletedAt: null },
-      relations: ['roles'],
+      relations: ['roles', 'roles.permissions'],
     });
     if (!user) {
       throw new NotFoundException(transMessage(lang, 'USERS.NOT_FOUND'));
@@ -70,7 +70,7 @@ export class UsersService extends BaseService {
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    return this.repo.findOne({ where: { email, deletedAt: null }, relations: ['roles'] });
+    return this.repo.findOne({ where: { email, deletedAt: null }, relations: ['roles', 'roles.permissions'] });
   }
 
   async validatePassword(plain: string, hashed: string): Promise<boolean> {
