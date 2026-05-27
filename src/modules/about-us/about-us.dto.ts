@@ -142,6 +142,13 @@ export class CreateAboutSectionDto {
 
   @ApiProperty({ required: false, type: [AboutSectionImageDto], example: [{ id: 'uuid', url: 'https://cdn.teracom.vn/about/img1.jpg', order: 1 }] })
   @IsOptional()
+  @Transform(({ value }) =>
+    Array.isArray(value)
+      ? value.map((image, index) =>
+          typeof image === 'string' ? { url: image, order: index } : image,
+        )
+      : value,
+  )
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => AboutSectionImageDto)

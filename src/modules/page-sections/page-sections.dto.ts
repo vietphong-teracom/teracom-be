@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
@@ -26,6 +26,7 @@ export class PageSectionImageDto {
   url: string;
 
   @ApiProperty({ example: 1 })
+  @Type(() => Number)
   @IsInt()
   @Min(0)
   order: number;
@@ -119,6 +120,13 @@ export class CreatePageSectionDto {
 
   @ApiPropertyOptional({ type: [PageSectionImageDto], description: 'Danh sách ảnh phụ có thứ tự' })
   @IsOptional()
+  @Transform(({ value }) =>
+    Array.isArray(value)
+      ? value.map((image, index) =>
+          typeof image === 'string' ? { url: image, order: index } : image,
+        )
+      : value,
+  )
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => PageSectionImageDto)
