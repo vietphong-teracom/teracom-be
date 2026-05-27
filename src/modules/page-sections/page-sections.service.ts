@@ -80,7 +80,7 @@ export class PageSectionsService extends BaseService {
       order: dto.order ?? 0,
       isActive: dto.isActive ?? true,
       image: dto.image ?? null,
-      images: this.assignImageIds(dto.images),
+      images: this.normalizeImages(dto.images),
     });
     const saved = await this.sectionRepo.save(section);
 
@@ -107,7 +107,7 @@ export class PageSectionsService extends BaseService {
       order: dto.order ?? section.order,
       isActive: dto.isActive ?? section.isActive,
       image: dto.image !== undefined ? dto.image : section.image,
-      images: dto.images !== undefined ? this.assignImageIds(dto.images, section.images) : section.images,
+      images: dto.images !== undefined ? this.normalizeImages(dto.images) : section.images,
     });
     await this.sectionRepo.save(section);
 
@@ -150,16 +150,20 @@ export class PageSectionsService extends BaseService {
     };
   }
 
-  private assignImageIds(
-    incoming: { id?: string; url: string; order: number }[] | undefined,
-    existing: { id: string; url: string; order: number }[] = [],
-  ) {
-    if (!incoming) return undefined;
-    const existingIds = new Set(existing.map((e) => e.id));
-    return incoming.map((img) => ({
-      ...img,
-      id: img.id && existingIds.has(img.id) ? img.id : randomUUID(),
-    }));
+  private normalizeImages(incoming: unknown): string[] | undefined {
+    if (incoming === undefined || incoming === null) return undefined;
+    const parsed = typeof incoming === 'string' ? this.tryParseJson(incoming) : incoming;
+    if (!Array.isArray(parsed)) return undefined;
+
+    return parsed.filter((image): image is string => typeof image === 'string');
+  }
+
+  private tryParseJson(value: string): unknown {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return value;
+    }
   }
 
   private assignItemIds(

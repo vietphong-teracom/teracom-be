@@ -82,7 +82,7 @@ export class AboutUsService extends BaseService {
       siteId,
       sectionKey: dto.sectionKey,
       image: dto.image ?? null,
-      images: dto.images ?? null,
+      images: this.normalizeImages(dto.images),
       order: dto.order ?? 0,
       isActive: dto.isActive ?? true,
     });
@@ -106,7 +106,7 @@ export class AboutUsService extends BaseService {
 
     Object.assign(item, {
       image: dto.image !== undefined ? dto.image : item.image,
-      images: dto.images !== undefined ? dto.images : item.images,
+      images: dto.images !== undefined ? this.normalizeImages(dto.images) : item.images,
       order: dto.order ?? item.order,
       isActive: dto.isActive ?? item.isActive,
     });
@@ -136,13 +136,7 @@ export class AboutUsService extends BaseService {
 
   private flattenTranslation(section: AboutSection) {
     const t = section.translations?.[0];
-    const images = Array.isArray(section.images)
-      ? section.images.map((image, index) =>
-          typeof image === 'string'
-            ? { url: image, order: index }
-            : image,
-        )
-      : [];
+    const images = Array.isArray(section.images) ? section.images : [];
 
     return {
       id: section.id,
@@ -156,6 +150,23 @@ export class AboutUsService extends BaseService {
       ...(t?.body ? { body: t.body } : {}),
       ...(t?.items ? { items: t.items } : {}),
     };
+  }
+
+  private normalizeImages(images: unknown): string[] | null {
+    if (images === undefined || images === null) return null;
+
+    const parsed = typeof images === 'string' ? this.tryParseJson(images) : images;
+    if (!Array.isArray(parsed)) return null;
+
+    return parsed.filter((image): image is string => typeof image === 'string');
+  }
+
+  private tryParseJson(value: string): unknown {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return value;
+    }
   }
 
   async findPublicList(lang: string, siteId: number) {

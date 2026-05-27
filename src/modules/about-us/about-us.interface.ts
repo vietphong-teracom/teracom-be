@@ -17,9 +17,3 @@ export interface AboutSectionItem {
   number?: string;
   label?: string;
 }
-
-export interface AboutSectionImage {
-  id?: string;
-  url: string;
-  order: number;
-}

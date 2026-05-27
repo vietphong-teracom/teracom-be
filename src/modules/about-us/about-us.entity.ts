@@ -9,7 +9,7 @@ import {
 } from 'typeorm';
 import { BaseEntity } from '../../base/base.entity';
 import { Site } from '../sites/sites.entity';
-import { AboutSectionImage, AboutSectionItem } from './about-us.interface';
+import { AboutSectionItem } from './about-us.interface';
 
 @Entity('about_sections')
 export class AboutSection extends BaseEntity {
@@ -30,7 +30,7 @@ export class AboutSection extends BaseEntity {
   image: string;
 
   @Column({ name: 'images', type: 'jsonb', nullable: true })
-  images: AboutSectionImage[];
+  images: string[];
 
   @Column({ name: 'order', type: 'int', default: 0 })
   order: number;

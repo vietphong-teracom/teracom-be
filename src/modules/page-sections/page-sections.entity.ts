@@ -36,7 +36,7 @@ export class PageSection extends BaseEntity {
   image: string;
 
   @Column({ name: 'images', type: 'jsonb', nullable: true })
-  images: { id: string; url: string; order: number }[];
+  images: string[];
 
   @OneToMany(() => PageSectionTranslation, (t) => t.section, { cascade: true })
   translations: PageSectionTranslation[];

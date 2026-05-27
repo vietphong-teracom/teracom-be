@@ -9,28 +9,9 @@ import {
   IsString,
   IsUUID,
   MaxLength,
-  Min,
   ValidateNested,
 } from 'class-validator';
 import { PaginationDto } from '../../base/base.dto';
-
-export class PageSectionImageDto {
-  @ApiPropertyOptional({ description: 'UUID do BE sinh, FE giữ lại khi update' })
-  @IsOptional()
-  @IsUUID()
-  id?: string;
-
-  @ApiProperty({ example: 'https://data-minio.teracom.vn/teracom/careers/life.jpg' })
-  @IsString()
-  @IsNotEmpty()
-  url: string;
-
-  @ApiProperty({ example: 1 })
-  @Type(() => Number)
-  @IsInt()
-  @Min(0)
-  order: number;
-}
 
 export class PageSectionItemDto {
   @ApiPropertyOptional({ description: 'UUID do BE sinh, FE giữ lại khi update' })
@@ -118,19 +99,22 @@ export class CreatePageSectionDto {
   @IsString()
   image?: string;
 
-  @ApiPropertyOptional({ type: [PageSectionImageDto], description: 'Danh sách ảnh phụ có thứ tự' })
+  @ApiPropertyOptional({ type: [String], description: 'Danh sách link ảnh phụ' })
   @IsOptional()
   @Transform(({ value }) =>
-    Array.isArray(value)
-      ? value.map((image, index) =>
-          typeof image === 'string' ? { url: image, order: index } : image,
-        )
+    typeof value === 'string'
+      ? (() => {
+          try {
+            return JSON.parse(value);
+          } catch {
+            return value;
+          }
+        })()
       : value,
   )
   @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => PageSectionImageDto)
-  images?: PageSectionImageDto[];
+  @IsString({ each: true })
+  images?: string[];
 
   @ApiProperty({ type: [PageSectionTranslationDto] })
   @IsArray()
@@ -170,12 +154,6 @@ export class PublicPageSectionFilterDto {
 
 // ─── Response ─────────────────────────────────────────────────────────────────
 
-export class PageSectionImageResponseDto {
-  @ApiProperty() id: string;
-  @ApiProperty() url: string;
-  @ApiProperty() order: number;
-}
-
 export class PageSectionItemResponseDto {
   @ApiProperty({ nullable: true }) id: string;
   @ApiProperty({ nullable: true }) group: string;
@@ -201,7 +179,7 @@ export class PageSectionResponseDto {
   @ApiProperty() order: number;
   @ApiProperty() isActive: boolean;
   @ApiProperty({ nullable: true }) image: string;
-  @ApiProperty({ type: [PageSectionImageResponseDto], nullable: true }) images: PageSectionImageResponseDto[];
+  @ApiProperty({ type: [String], nullable: true }) images: string[];
   @ApiProperty({ type: [PageSectionTranslationResponseDto] }) translations: PageSectionTranslationResponseDto[];
   @ApiProperty() createdAt: Date;
   @ApiProperty() updatedAt: Date;

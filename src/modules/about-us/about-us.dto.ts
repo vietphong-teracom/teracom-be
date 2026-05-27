@@ -10,24 +10,7 @@ import {
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { PaginationDto } from '../../base/base.dto';
-import { AboutSectionImage, AboutSectionItem } from './about-us.interface';
-
-export class AboutSectionImageDto {
-  @ApiPropertyOptional({ description: 'UUID do BE sinh, FE giữ lại khi update' })
-  @IsOptional()
-  @IsString()
-  id?: string;
-
-  @ApiProperty({ example: 'https://data-minio.teracom.vn/teracom/about/banner.jpg' })
-  @IsString()
-  @IsNotEmpty()
-  url: string;
-
-  @ApiProperty({ example: 1 })
-  @Type(() => Number)
-  @IsInt()
-  order: number;
-}
+import { AboutSectionItem } from './about-us.interface';
 
 export class AboutSectionItemDto {
   @ApiPropertyOptional({ description: 'UUID do BE sinh, FE giữ lại khi update' })
@@ -140,19 +123,22 @@ export class CreateAboutSectionDto {
   @IsString()
   image?: string;
 
-  @ApiProperty({ required: false, type: [AboutSectionImageDto], example: [{ id: 'uuid', url: 'https://cdn.teracom.vn/about/img1.jpg', order: 1 }] })
+  @ApiProperty({ required: false, type: [String], example: ['https://cdn.teracom.vn/about/img1.jpg'] })
   @IsOptional()
   @Transform(({ value }) =>
-    Array.isArray(value)
-      ? value.map((image, index) =>
-          typeof image === 'string' ? { url: image, order: index } : image,
-        )
+    typeof value === 'string'
+      ? (() => {
+          try {
+            return JSON.parse(value);
+          } catch {
+            return value;
+          }
+        })()
       : value,
   )
   @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => AboutSectionImageDto)
-  images?: AboutSectionImageDto[];
+  @IsString({ each: true })
+  images?: string[];
 
   @ApiProperty({ required: false, default: 0 })
   @IsOptional()
@@ -191,7 +177,7 @@ export class AboutSectionResponseDto {
   @ApiProperty() siteId: number;
   @ApiProperty() sectionKey: string;
   @ApiProperty({ nullable: true }) image: string;
-  @ApiProperty({ nullable: true, type: [AboutSectionImageDto] }) images: AboutSectionImage[];
+  @ApiProperty({ nullable: true, type: [String] }) images: string[];
   @ApiProperty() order: number;
   @ApiProperty() isActive: boolean;
   @ApiProperty({ type: [AboutSectionTranslationResponseDto] }) translations: AboutSectionTranslationResponseDto[];
