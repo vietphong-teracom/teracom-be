@@ -16,6 +16,7 @@ dotenv.config();
 
 const SITE_ID = 1;
 const LANGS = ['vi', 'en', 'ja'] as const;
+const UPDATE_EXISTING = process.env.ABOUT_US_SEED_UPDATE_EXISTING === 'true';
 
 const AppDataSource = new DataSource({
   type: 'postgres',
@@ -294,6 +295,37 @@ const SECTIONS = [
       },
     },
   },
+
+  // 6. home-page
+  {
+    sectionKey: 'home-page',
+    order: 6,
+    image: null,
+    images: [],
+    translations: {
+      vi: {
+        tag: 'Home Page',
+        heading: 'Home Page',
+        subheading: null,
+        body: null,
+        items: null,
+      },
+      en: {
+        tag: 'Home Page',
+        heading: 'Home Page',
+        subheading: null,
+        body: null,
+        items: null,
+      },
+      ja: {
+        tag: 'Home Page',
+        heading: 'Home Page',
+        subheading: null,
+        body: null,
+        items: null,
+      },
+    },
+  },
 ];
 
 // ─── Seed logic ───────────────────────────────────────────────────────────────
@@ -323,7 +355,11 @@ async function seed() {
       section = await sectionRepo.save(section);
       console.log(`  ✚ Created section: ${def.sectionKey}`);
     } else {
-      console.log(`  ~ Section exists: ${def.sectionKey} — updating translations only`);
+      console.log(
+        UPDATE_EXISTING
+          ? `  ~ Section exists: ${def.sectionKey} - updating translations`
+          : `  ~ Section exists: ${def.sectionKey} - keeping existing data`,
+      );
     }
 
     // Upsert translations
@@ -334,6 +370,11 @@ async function seed() {
       });
 
       if (existing) {
+        if (!UPDATE_EXISTING) {
+          console.log(`    · Kept [${lang}]`);
+          continue;
+        }
+
         Object.assign(existing, {
           tag: tData.tag,
           heading: tData.heading,
