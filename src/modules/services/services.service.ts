@@ -76,11 +76,14 @@ export class ServicesService extends BaseService {
     const services = await this.serviceRepo
       .createQueryBuilder('s')
       .leftJoinAndSelect('s.translations', 't', 't.lang = :lang', { lang })
+      .leftJoinAndSelect('s.blocks', 'b', 'b.isActive = true')
+      .leftJoinAndSelect('b.translations', 'bt', 'bt.lang = :lang', { lang })
       .where('s.siteId = :siteId', { siteId })
       .andWhere('s.status = :status', { status: ServiceStatus.PUBLISHED })
       .andWhere('s.deletedAt IS NULL')
       .andWhere('s.groupId IN (:...groupIds)', { groupIds })
       .orderBy('s.order', 'ASC')
+      .addOrderBy('b.order', 'ASC')
       .getMany();
 
     // Group services by groupId
@@ -94,6 +97,7 @@ export class ServicesService extends BaseService {
         name: s.translations?.[0]?.name ?? null,
         shortDescription: s.translations?.[0]?.shortDescription ?? null,
         order: s.order,
+        blocks: (s.blocks ?? []).map((b) => this.transformPublicBlock(b)),
       };
       const list = servicesByGroup.get(s.groupId) ?? [];
       list.push(item);
@@ -184,6 +188,8 @@ export class ServicesService extends BaseService {
     const qb = this.serviceRepo
       .createQueryBuilder('s')
       .leftJoinAndSelect('s.translations', 't', lang ? 't.lang = :lang' : undefined, lang ? { lang } : undefined)
+      .leftJoinAndSelect('s.blocks', 'b')
+      .leftJoinAndSelect('b.translations', 'bt', lang ? 'bt.lang = :lang' : undefined, lang ? { lang } : undefined)
       .where('s.siteId = :siteId', { siteId })
       .andWhere('s.deletedAt IS NULL');
 
@@ -196,6 +202,7 @@ export class ServicesService extends BaseService {
     }
 
     qb.orderBy('s.order', 'ASC')
+      .addOrderBy('b.order', 'ASC')
       .addOrderBy('s.createdAt', 'DESC')
       .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 10))
       .take(filter.limit ?? 10);
@@ -396,10 +403,13 @@ export class ServicesService extends BaseService {
       .leftJoinAndSelect('s.translations', 't', 't.lang = :lang', { lang })
       .leftJoinAndSelect('s.group', 'g')
       .leftJoinAndSelect('g.translations', 'gt', 'gt.lang = :lang', { lang })
+      .leftJoinAndSelect('s.blocks', 'b', 'b.isActive = true')
+      .leftJoinAndSelect('b.translations', 'bt', 'bt.lang = :lang', { lang })
       .where('s.siteId = :siteId', { siteId })
       .andWhere('s.status = :status', { status: ServiceStatus.PUBLISHED })
       .andWhere('s.deletedAt IS NULL')
       .orderBy('s.order', 'ASC')
+      .addOrderBy('b.order', 'ASC')
       .skip(((filter.page ?? 1) - 1) * (filter.limit ?? 20))
       .take(filter.limit ?? 20);
 
@@ -470,6 +480,7 @@ export class ServicesService extends BaseService {
       name: trans?.name ?? null,
       shortDescription: trans?.shortDescription ?? null,
       order: service.order,
+      blocks: (service.blocks ?? []).map((b) => this.transformPublicBlock(b)),
       group: service.group
         ? {
             id: service.group.id,
