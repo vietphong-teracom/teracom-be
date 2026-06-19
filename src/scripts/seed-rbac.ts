@@ -36,6 +36,7 @@ import { UPLOADS_PERMISSIONS } from '../modules/uploads/uploads.permissions';
 import { COMPANY_PROFILES_PERMISSIONS } from '../modules/company-profiles/company-profiles.permissions';
 import { BRANCHES_PERMISSIONS } from '../modules/branches/branches.permissions';
 import { DOMAINS_PERMISSIONS } from '../modules/domains/domains.permissions';
+import { SOLUTIONS_PERMISSIONS } from '../modules/solutions/solutions.permissions';
 
 // ---- All permissions aggregated ----
 const ALL_PERMISSIONS = [
@@ -59,6 +60,7 @@ const ALL_PERMISSIONS = [
   ...COMPANY_PROFILES_PERMISSIONS,
   ...BRANCHES_PERMISSIONS,
   ...DOMAINS_PERMISSIONS,
+  ...SOLUTIONS_PERMISSIONS,
 ];
 
 // ---- Permissions excluded from the 'admin' role ----

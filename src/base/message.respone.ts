@@ -19,6 +19,7 @@ import { SERVICE_SECTIONS_MESSAGE, SERVICES_MESSAGE } from './message/services.m
 import { COMPANY_PROFILES_MESSAGE } from './message/company-profiles.message';
 import { BRANCHES_MESSAGE } from './message/branches.message';
 import { DOMAINS_MESSAGE } from './message/domains.message';
+import { SOLUTION_SECTIONS_MESSAGE, SOLUTIONS_MESSAGE } from './message/solutions.message';
 
 export const MESSAGE_KEYS = {
   AUTH: AUTH_MESSAGE,
@@ -44,6 +45,8 @@ export const MESSAGE_KEYS = {
   COMPANY_PROFILES: COMPANY_PROFILES_MESSAGE,
   BRANCHES: BRANCHES_MESSAGE,
   DOMAINS: DOMAINS_MESSAGE,
+  SOLUTION_SECTIONS: SOLUTION_SECTIONS_MESSAGE,
+  SOLUTIONS: SOLUTIONS_MESSAGE,
 };
 
 export type MessageDomain = keyof typeof MESSAGE_KEYS;
