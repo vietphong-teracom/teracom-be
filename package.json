@@ -28,6 +28,7 @@
     "db:seed:product-videosnap": "ts-node -r tsconfig-paths/register src/scripts/seed-product-videosnap.ts",
     "db:seed:service-ptpm": "ts-node -r tsconfig-paths/register src/scripts/seed-service-phat-trien-phan-mem.ts",
     "db:seed:solution-ioc": "ts-node -r tsconfig-paths/register src/scripts/seed-solution-ioc.ts",
+    "db:restore:solution-translations": "ts-node -r tsconfig-paths/register src/scripts/restore-solution-translations.ts",
     "db:seed:career-section": "ts-node -r tsconfig-paths/register src/scripts/seed-career-section.ts"
   },
   "dependencies": {

@@ -1,47 +1,36 @@
 # Database & Migration
 
-## Thông tin kết nối
+## Kết nối
 
-| Thuộc tính | Giá trị |
-|---|---|
-| Host | `125.212.225.148` |
-| Port | `5342` |
-| Database | `greentalk_claudebuild` |
-| Username | `greentalk` |
+TypeORM đọc cấu hình từ `.env`; cấu hình CLI nằm tại `src/config/database.config.ts`.
 
-> DB server dùng chung với hệ thống khác (có sẵn nhiều bảng legacy).
-> Các bảng của GreenTalk (`users`, `chats`, `chat_members`, `messages`) được tạo qua migration.
+- PostgreSQL: `125.212.225.148:5342`
+- Database mặc định của dự án: `teracom`
+- `synchronize: false` trên mọi môi trường
+- Đây là database bên ngoài/có thể dùng chung. Phải có xác nhận rõ trước khi chạy migration hoặc script ghi dữ liệu.
 
-## Bảng của GreenTalk
+Không ghi password vào tài liệu hoặc source.
 
-| Bảng | Entity | Mô tả |
-|---|---|---|
-| `users` | `User` | Tài khoản người dùng |
-| `chats` | `Chat` | Phòng chat (direct / group) |
-| `chat_members` | `ChatMember` | Thành viên trong phòng chat |
-| `messages` | `Message` | Tin nhắn |
-
-## Lệnh Migration
+## Lệnh
 
 ```bash
-# Tạo migration mới (tên dạng PascalCase)
-npm run db:generate <TênMigration>
-
-# Chạy tất cả migration chưa chạy
+npm run db:generate <PascalCaseName>
 npm run db:migrate
-
-# Rollback migration gần nhất
 npm run db:revert
-
-# Xem trạng thái các migration
 npm run db:show
 ```
 
 ## Quy tắc bắt buộc
 
-- **Không bao giờ** dùng `synchronize: true` trong production / staging
-- **Không sửa tay** file migration đã chạy trên môi trường thật
-- Tên migration dùng **PascalCase**: `CreateUsersTable`, `AddAvatarToUsers`
-- File migration tự động đặt trong `src/migrations/<timestamp>-<TênMigration>.ts`
-- Luôn kiểm tra nội dung migration trước khi chạy `db:migrate`
-- Khi rollback, chạy `db:revert` — không xoá file migration thủ công
+- Không dùng `synchronize: true` trong production/staging.
+- Không sửa migration đã chạy trên database thật; tạo migration tiếp nối để sửa schema.
+- Kiểm tra SQL, hướng `down()` và nguy cơ mất dữ liệu trước khi chạy.
+- Migration schema và script phục hồi dữ liệu phải idempotent khi có thể.
+- Không xóa file migration để ép TypeORM chạy lại.
+- Dùng PascalCase cho tên migration.
+
+## Schema Drift Đã Biết
+
+Ngày 2026-06-22, bảng `solution_translations` bị thiếu dù migration `CreateSolutionsTables1781601507862` đã được ghi nhận là đã chạy. Recovery migration `RestoreSolutionTranslations1782100000000` đã được áp dụng để tạo lại bảng, unique `(solution_id, lang)` và FK cascade tới `solutions`.
+
+`down()` của recovery migration cố ý là no-op: migration này cũng chạy trên môi trường khỏe, nơi bảng đã tồn tại, nên rollback không được phép xóa bảng và dữ liệu sẵn có.
