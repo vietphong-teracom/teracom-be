@@ -6,6 +6,7 @@ import {
   IsInt,
   IsNotEmpty,
   IsOptional,
+  Matches,
   IsString,
   IsUUID,
   MaxLength,
@@ -29,6 +30,19 @@ export class PageSectionItemDto {
   @IsString()
   icon?: string;
 
+  @ApiPropertyOptional({
+    example: 'https://data-minio.teracom.vn/hitex/home/services/web-development.jpg',
+    description: 'Ảnh đại diện của item, dùng cho các thẻ dịch vụ trang chủ',
+  })
+  @IsOptional()
+  @IsString()
+  image?: string;
+
+  @ApiPropertyOptional({ example: '/services/web-development', description: 'Đường dẫn khi chọn item' })
+  @IsOptional()
+  @IsString()
+  href?: string;
+
   @ApiPropertyOptional({ example: 'Bảo hiểm đầy đủ' })
   @IsOptional()
   @IsString()
@@ -38,6 +52,11 @@ export class PageSectionItemDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @ApiPropertyOptional({ example: '500+', description: 'Giá trị thống kê của Hero section' })
+  @IsOptional()
+  @IsString()
+  value?: string;
 }
 
 export class PageSectionTranslationDto {
@@ -99,6 +118,12 @@ export class CreatePageSectionDto {
   @IsString()
   image?: string;
 
+  @ApiPropertyOptional({ example: '#FFFFFF', description: 'Màu nền dạng hex #RRGGBB; dùng khi không có ảnh nền' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^#[0-9A-Fa-f]{6}$/, { message: 'backgroundColor must be a 6-digit hex color' })
+  backgroundColor?: string | null;
+
   @ApiPropertyOptional({ type: [String], description: 'Danh sách link ảnh phụ' })
   @IsOptional()
   @Transform(({ value }) =>
@@ -158,8 +183,11 @@ export class PageSectionItemResponseDto {
   @ApiProperty({ nullable: true }) id: string;
   @ApiProperty({ nullable: true }) group: string;
   @ApiProperty({ nullable: true }) icon: string;
+  @ApiProperty({ nullable: true }) image: string;
+  @ApiProperty({ nullable: true }) href: string;
   @ApiProperty({ nullable: true }) title: string;
   @ApiProperty({ nullable: true }) description: string;
+  @ApiProperty({ nullable: true, example: '500+' }) value: string;
 }
 
 export class PageSectionTranslationResponseDto {
@@ -179,6 +207,7 @@ export class PageSectionResponseDto {
   @ApiProperty() order: number;
   @ApiProperty() isActive: boolean;
   @ApiProperty({ nullable: true }) image: string;
+  @ApiProperty({ nullable: true, example: '#FFFFFF' }) backgroundColor: string | null;
   @ApiProperty({ type: [String], nullable: true }) images: string[];
   @ApiProperty({ type: [PageSectionTranslationResponseDto] }) translations: PageSectionTranslationResponseDto[];
   @ApiProperty() createdAt: Date;

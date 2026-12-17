@@ -35,6 +35,9 @@ export class PageSection extends BaseEntity {
   @Column({ name: 'image', type: 'varchar', length: 500, nullable: true })
   image: string;
 
+  @Column({ name: 'background_color', type: 'varchar', length: 7, nullable: true })
+  backgroundColor: string | null;
+
   @Column({ name: 'images', type: 'jsonb', nullable: true })
   images: string[];
 
@@ -71,5 +74,14 @@ export class PageSectionTranslation {
   content: string;
 
   @Column({ name: 'items', type: 'jsonb', nullable: true })
-  items: { id?: string; group?: string; icon?: string; title?: string; description?: string }[];
+  items: {
+    id?: string;
+    group?: string;
+    icon?: string;
+    image?: string;
+    href?: string;
+    title?: string;
+    description?: string;
+    value?: string;
+  }[];
 }

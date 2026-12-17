@@ -80,6 +80,7 @@ export class PageSectionsService extends BaseService {
       order: dto.order ?? 0,
       isActive: dto.isActive ?? true,
       image: dto.image ?? null,
+      backgroundColor: dto.backgroundColor ?? null,
       images: this.normalizeImages(dto.images),
     });
     const saved = await this.sectionRepo.save(section);
@@ -107,6 +108,8 @@ export class PageSectionsService extends BaseService {
       order: dto.order ?? section.order,
       isActive: dto.isActive ?? section.isActive,
       image: dto.image !== undefined ? dto.image : section.image,
+      backgroundColor:
+        dto.backgroundColor !== undefined ? dto.backgroundColor : section.backgroundColor,
       images: dto.images !== undefined ? this.normalizeImages(dto.images) : section.images,
     });
     await this.sectionRepo.save(section);
@@ -141,6 +144,7 @@ export class PageSectionsService extends BaseService {
       sectionKey: section.sectionKey,
       order: section.order,
       image: section.image ?? null,
+      backgroundColor: section.backgroundColor ?? null,
       images: section.images ?? [],
       tag: t?.tag ?? null,
       heading: t?.heading ?? null,
